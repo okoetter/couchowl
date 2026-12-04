@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-04
+
+For the full list of changes see the release candidates below
+(https://github.com/okoetter/couchowl/releases/tag/v1.1.0-rc.1).
+
 ### Added
 - Following a link shows that the next page is loading: the tapped or clicked entry stays
   highlighted, and after a moment a thin bar runs along the top of the window. The
