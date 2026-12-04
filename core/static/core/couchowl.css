@@ -340,6 +340,74 @@ textarea + .errorlist {
   }
 }
 
+/* The followed link keeps its hover look while the next page loads (couchowl.js): on
+   touch screens the only sign that the tap arrived. Outside the hover query above, so
+   touch screens get it too. */
+.list-index a[data-pending],
+.search-results li:has(> .result-link[data-pending]),
+.compact-list li:has(> .result-link[data-pending]) {
+  background-color: var(--app-hover-tint);
+}
+
+.list-index a[data-pending] strong,
+.result-link[data-pending] strong,
+.watching-text a[data-pending] strong,
+.poster-grid a[data-pending] strong {
+  color: var(--pico-primary);
+}
+
+.poster-grid a[data-pending] .poster-frame {
+  box-shadow: 0 0 0 2px var(--pico-primary);
+}
+
+.watching-list li:has(a[data-pending]) {
+  background-image: linear-gradient(var(--app-hover-tint), var(--app-hover-tint));
+}
+
+/* Loading bar at the top while the next page loads (couchowl.js). It only appears after
+   a short delay (animation-delay; until then the base opacity 0 applies), so fast pages
+   don't flash it. */
+body[data-navigating]::before {
+  content: "";
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 3px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--pico-primary) 30% 70%, transparent)
+    no-repeat;
+  background-size: 40% 100%;
+  animation: app-loading-bar 1.2s ease-in-out 200ms infinite;
+}
+
+/* With a background 40% wide, -70% and 170% place it just outside the left and right edge */
+@keyframes app-loading-bar {
+  from {
+    opacity: 1;
+    background-position: -70% 0;
+  }
+  to {
+    opacity: 1;
+    background-position: 170% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-navigating]::before {
+    background: var(--pico-primary);
+    animation: app-loading-bar-still 0s 200ms forwards;
+  }
+}
+
+@keyframes app-loading-bar-still {
+  to {
+    opacity: 1;
+  }
+}
+
 /* Links for a whole entry and the navigation have their own hover effect */
 .app-nav a,
 .list-index a,

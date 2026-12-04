@@ -57,6 +57,41 @@ document.addEventListener("submit", (event) => {
   }
 });
 
+// Following a link to another page: the link keeps its hover look and a loading bar
+// appears at the top (after a short delay, see couchowl.css). An installed app
+// ("standalone", no browser interface) shows no loading indicator of its own, and on
+// touch screens nothing else shows that the tap arrived. Clicks handled by the page
+// itself (htmx, zoom dialog) have already called preventDefault() and are skipped.
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href]");
+  if (
+    !link ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey ||
+    (link.target && link.target !== "_self") ||
+    link.hasAttribute("download") ||
+    link.origin !== location.origin ||
+    // Only jumps to an anchor on this page (a link to the page itself reloads it)
+    (link.hash && link.pathname === location.pathname && link.search === location.search)
+  ) {
+    return;
+  }
+  link.dataset.pending = "";
+  document.body.dataset.navigating = "";
+});
+
+// Back to a page that was left by a link (bfcache): remove the loading state again
+function clearNavigating() {
+  delete document.body.dataset.navigating;
+  for (const link of document.querySelectorAll("a[data-pending]")) {
+    delete link.dataset.pending;
+  }
+}
+
 // The back button shows the previous page from the browser's caches (bfcache or HTTP cache)
 // without asking the server. If something changed since the page was made (e.g. a show was
 // followed on the next page), load the page again and morph its content into place, so
@@ -107,6 +142,7 @@ window.addEventListener("pageshow", (event) => {
   leaving = false; // back from the bfcache: the page was left, but is shown again
   syncZoom(); // reloaded or came back (forward) to an open zoom dialog
   if (event.persisted) {
+    clearNavigating();
     // Restored from the bfcache with the spinner still running: reset it
     for (const form of document.querySelectorAll("form[data-busy]")) {
       delete form.dataset.busyActive;

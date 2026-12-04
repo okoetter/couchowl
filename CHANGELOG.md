@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Following a link shows that the next page is loading: the tapped or clicked entry stays
+  highlighted, and after a moment a thin bar runs along the top of the window. The
+  installed app has no browser loading indicator, and on phones nothing showed that a tap
+  arrived
+
 ## [1.1.0-rc.2] - 2026-11-27
 
 ### Fixed

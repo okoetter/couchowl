@@ -295,6 +295,23 @@ def show_hover(show, locator):
     return run
 
 
+def show_loading(show, locator):
+    """`show` while the page behind the link `locator` loads: the link keeps its hover
+    look, the loading bar shows at the top. With reduced motion, as the screenshot stops
+    endless animations (the moving bar wouldn't show)."""
+
+    def run(page, url):
+        show(page, url)
+        page.emulate_media(reduced_motion="reduce")
+        # Keep the page: cancel the navigation after couchowl.js has handled the click
+        # (window listeners run after the document listener)
+        page.evaluate("addEventListener('click', (event) => event.preventDefault())")
+        locator(page).click()
+        page.wait_for_timeout(400)  # the bar appears after a short delay
+
+    return run
+
+
 def show_dashboard(page, url):
     login(page, url, "anna")
     page.goto(f"{url}/")
@@ -492,6 +509,9 @@ PAGES = {
     ),
     "upcoming-hover": show_hover(show_upcoming, lambda p: p.locator(".result-link").first),
     "about-hover": show_hover(show_about, lambda p: p.get_by_role("link", name="JustWatch")),
+    # Loading state after following a link: link tinted, loading bar at the top
+    "search-loading": show_loading(show_search, lambda p: p.locator(".result-link").nth(1)),
+    "list-grid-loading": show_loading(show_list_grid, lambda p: p.locator(".poster-grid a").nth(1)),
     "list-toast": show_list_toast,
     "followed": show_followed,
     "dashboard": show_dashboard,
