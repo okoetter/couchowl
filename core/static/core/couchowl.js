@@ -60,13 +60,15 @@ document.addEventListener("submit", (event) => {
 // Following a link to another page: the link keeps its hover look and a loading bar
 // appears at the top (after a short delay, see couchowl.css). An installed app
 // ("standalone", no browser interface) shows no loading indicator of its own, and on
-// touch screens nothing else shows that the tap arrived. Clicks handled by the page
-// itself (htmx, zoom dialog) have already called preventDefault() and are skipped.
+// touch screens nothing else shows that the tap arrived. Clicks handled by htmx have
+// already called preventDefault() (htmx listens on the link itself) and are skipped.
+// Zoom links are skipped by name: their listener (below) runs after this one.
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[href]");
   if (
     !link ||
     event.defaultPrevented ||
+    link.hasAttribute("data-zoom") ||
     event.button !== 0 ||
     event.ctrlKey ||
     event.metaKey ||

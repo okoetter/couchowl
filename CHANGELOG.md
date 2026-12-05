@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Detail pages: after the enlarged poster was closed, the loading bar kept running at the
+  top of the window (#2)
+
 ## [1.1.0] - 2026-12-04
 
 For the full list of changes see the release candidates below

@@ -442,9 +442,10 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   A 3px bar in the accent color runs along the top of the window, but only after 200 ms
   (CSS `animation-delay`), so fast pages don't flash it; with reduced motion it stands
   still. Desktop gets the same: one code path, and the installed desktop app lacks the
-  browser's indicator too. Skipped: clicks the page handles itself (htmx, poster zoom:
-  `preventDefault()`), modifier clicks, new tabs, downloads, other sites and jumps to an
-  anchor on the same page. Coming back from the bfcache resets the state (`pageshow`).
+  browser's indicator too. Skipped: clicks the page handles itself (htmx via
+  `preventDefault()`; poster zoom links by their `data-zoom` attribute, because their
+  document listener runs after the loading one and `preventDefault()` comes too late),
+  modifier clicks, new tabs, downloads, other sites and jumps to an anchor on the same page. Coming back from the bfcache resets the state (`pageshow`).
   Rejected: letting the entry blink (looks like an error, restless) and `:active` alone
   (only lasts while the finger is down, not while the page loads).
 - Pico CSS (classless, no build step), color scheme follows the system and can be set in

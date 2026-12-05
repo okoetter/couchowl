@@ -211,6 +211,9 @@ def test_poster_opens_large_on_the_detail_page(live_server, member, page, fake_t
     expect(dialog).to_be_hidden()
     # Closing also left the dialog's history entry: none piles up
     page.wait_for_function("history.state === null")  # history.back() is asynchronous
+    # Opening the dialog is no page load: no loading bar, the poster link isn't marked
+    assert page.evaluate("document.body.dataset.navigating") is None
+    expect(enlarge).not_to_have_attribute("data-pending", "")
 
     # The back button closes it (and stays on the page), forward opens it again
     enlarge.click()
