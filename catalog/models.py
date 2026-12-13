@@ -15,6 +15,22 @@ class MediaType(models.TextChoices):
     TV = "tv", _("TV show")
 
 
+# Overviews (search, lists) hide ratings with fewer votes: "10.0 from 2 votes" says little.
+# Sorting by rating treats them as unrated, so the order matches what is shown.
+MIN_VOTES = 10
+
+
+class ListSort(models.TextChoices):
+    """Order of a list's entries, saved per list (catalog.sorting does the sorting)."""
+
+    ADDED_DESC = "added_desc", _("Recently added")
+    ADDED_ASC = "added_asc", _("First added")
+    TITLE = "title", _("Title A–Z")
+    RELEASE_DESC = "release_desc", _("Release: newest first")
+    RELEASE_ASC = "release_asc", _("Release: oldest first")
+    RATING = "rating", _("Rating")
+
+
 class Title(models.Model):
     """A movie or show from TMDB: the language-independent data.
 
@@ -143,6 +159,9 @@ class UserList(models.Model):
     )
     name = models.CharField(_("name"), max_length=100)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    sort = models.CharField(
+        _("sort order"), max_length=20, choices=ListSort.choices, default=ListSort.ADDED_DESC
+    )
 
     class Meta:
         verbose_name = _("list")
@@ -172,7 +191,8 @@ class ListItem(models.Model):
     class Meta:
         verbose_name = _("list entry")
         verbose_name_plural = _("list entries")
-        ordering = ["-added_at", "-pk"]  # newest first
+        # Newest first; the list page sorts by UserList.sort (catalog.sorting)
+        ordering = ["-added_at", "-pk"]
         constraints = [
             models.UniqueConstraint(fields=["user_list", "title"], name="unique_title_per_list")
         ]

@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Lists can be sorted: recently or first added, title A–Z, release (newest or oldest
+  first) or TMDB rating. The choice is saved per list
+
 ### Fixed
 - Detail pages: after the enlarged poster was closed, the loading bar kept running at the
   top of the window (#2)

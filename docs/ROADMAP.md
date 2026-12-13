@@ -63,7 +63,9 @@ The reasons behind finished work are in [design.md](design.md).
   - filter movies / shows; links to the detail pages
 - [ ] Data export (JSON) and self-service account deletion (can reuse the reset from 7c)
 - [ ] Search: toggle "relevance / newest first"
-- [ ] Lists: sort (date added, title, year, TMDB rating); "already on list X" in search; note per list entry
+- [x] Lists: sort (date added, title, release, TMDB rating), saved per list
+- [ ] Lists: manual order by drag and drop (another sort order "Manual")
+- [ ] "Already on list X" in search; note per list entry
 - [ ] Lists: multi-select with bulk actions (select all/none, mark as watched, remove)
   (more important once lists grow through the batch import)
 - [ ] Reorder lists by drag and drop (sorted alphabetically for now)

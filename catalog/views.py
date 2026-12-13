@@ -20,10 +20,11 @@ from accounts.regions import country_name
 from accounts.throttle import hit
 
 from . import lists as list_rules
-from . import posters, providers, services, shows, tmdb
+from . import posters, providers, services, shows, sorting, tmdb
 from .forms import ListForm, RestoreItemForm, WatchedDateForm
 from .models import (
     Episode,
+    ListSort,
     MediaType,
     Season,
     Title,
@@ -206,7 +207,9 @@ def _list_context(request, user_list: UserList) -> dict:
         if (filters["type"] == "all" or item.title.media_type == filters["type"])
         and (filters["status"] == "all" or item.watched == (filters["status"] == "watched"))
     ]
+    items = sorting.sort_items(items, user_list.sort)
     query = _filter_query(filters)
+    sort_choices = sorting.sort_choices(user_list)
     return {
         "list": user_list,
         "items": items,
@@ -224,6 +227,8 @@ def _list_context(request, user_list: UserList) -> dict:
             (MediaType.TV, _("TV shows"), _filter_query({**filters, "type": MediaType.TV})),
         ],
         "layouts": User.ListLayout,
+        "sort_choices": sort_choices,
+        "sort_label": dict(sort_choices).get(user_list.sort, sort_choices[0][1]),
     }
 
 
@@ -326,6 +331,16 @@ def list_layout(request, pk):
     if layout in User.ListLayout.values:
         request.user.list_layout = layout
         request.user.save(update_fields=["list_layout"])
+    return _list_response(request, user_list)
+
+
+@require_POST
+def list_sort(request, pk):
+    """Choose the sort order of a list (saved per list)."""
+    user_list = _user_list(request, pk)
+    sort = request.POST.get("sort")
+    if sort in ListSort.values:
+        list_rules.set_sort(user_list, sort)
     return _list_response(request, user_list)
 
 

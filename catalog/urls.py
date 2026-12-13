@@ -41,6 +41,7 @@ urlpatterns = [
     path("lists/<int:pk>/rename/", views.list_rename, name="list_rename"),
     path("lists/<int:pk>/delete/", views.list_delete, name="list_delete"),
     path("lists/<listkey:pk>/layout/", views.list_layout, name="list_layout"),
+    path("lists/<listkey:pk>/sort/", views.list_sort, name="list_sort"),
     path(
         "lists/<listkey:pk>/items/<int:item_pk>/remove/",
         views.list_item_remove,

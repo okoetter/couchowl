@@ -68,7 +68,7 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
 
 - Any number of private lists per user, each holding movies **and** shows mixed. Names are
   unique per user regardless of case; lists are sorted alphabetically (drag-and-drop
-  ordering is in the backlog), entries newest first.
+  ordering is in the backlog).
 - **The first list creates itself:** without any list, the "Add to list" menu offers
   "Watchlist", created on the first click. It's an ordinary list afterwards. The Lists page
   never creates it, otherwise a deleted watchlist would come right back.
@@ -79,6 +79,30 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   (`User.list_layout`). **Filters** "All / Unwatched / Watched" and "All / Movies / Shows"
   live in the URL (bookmarkable, back button works) and aren't saved; every list starts
   at "All". Actions keep the filter, so a title marked under "Unwatched" disappears.
+- **Sort order** of the entries, chosen in a dropdown in the toolbar ("⇅ Title A–Z"):
+  recently added (default, the order before sorting existed), first added, title A–Z,
+  release newest first / oldest first, TMDB rating. Saved **per list** (`UserList.sort`),
+  because it belongs to the list's purpose (a watchlist by date added, a movie series by
+  release); "Followed shows" has no row of its own, so its choice is saved on the user
+  (`User.followed_list_sort`) and says "followed" instead of "added". The menu entries
+  are submit buttons (works without JavaScript); htmx morphs the content, so posters
+  don't flicker. Lists are loaded completely anyway, so `catalog/sorting.py` sorts in
+  Python after filtering, by what the user sees:
+  - title: the shown name (translation, else original title); case and accents ignored
+    ("Ärger" next to "Arger"), numbers by value ("Saw 9" before "Saw 10"); articles count
+    ("Der Herr der Ringe" under D: stripping them needs article lists per language and
+    makes the order harder to follow)
+  - release: shows by their first air date (the year shown in the list); announced
+    titles are "newest"
+  - rating: below `MIN_VOTES` counts as unrated, like the lists don't show it
+  - entries without a value (no date, no rating) come last in both directions; ties and
+    those entries are ordered by name
+  Directions are fixed per entry instead of a separate up/down switch (only the dates
+  need both). Rejected: the sort order in the URL like the filters (every visit would
+  start at the default, but a list's order is part of the list); "recently watched"
+  (in lists mostly unwatched titles without a date; for shows the same order as
+  "Continue watching" on the dashboard; a history belongs to the planned watch history
+  page). A manual order (drag and drop) is planned as another entry.
 - **Watched button in lists:** one round button per entry, on the poster (grid) or at
   the end of the row (compact). For movies it toggles watched with today's date (an existing date is kept).
   For shows it is the same round check and marks the next episode, followed by a toast

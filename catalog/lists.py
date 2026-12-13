@@ -30,12 +30,27 @@ class FollowedShows:
         return _("Followed shows")
 
     @property
+    def sort(self) -> str:
+        """Sort order (catalog.models.ListSort), saved on the user: there is no list row."""
+        return self.user.followed_list_sort
+
+    @property
     def items(self):
         """UserSeries rows; like ListItem they have `pk` and `title`."""
         return shows.followed_shows(self.user)
 
     def get_absolute_url(self):
         return reverse("catalog:list_detail", args=[self.pk])
+
+
+def set_sort(user_list: UserList | FollowedShows, sort: str) -> None:
+    """Save the sort order of a list ("Followed shows": on the user)."""
+    if user_list.is_system:
+        user_list.user.followed_list_sort = sort
+        user_list.user.save(update_fields=["followed_list_sort"])
+    else:
+        user_list.sort = sort
+        user_list.save(update_fields=["sort"])
 
 
 def lists_for_title(user, title: Title | None) -> list[UserList]:

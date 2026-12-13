@@ -6,6 +6,7 @@ from django.utils.html import format_html
 from django.utils.translation import get_language, gettext, ngettext
 
 from accounts.regions import country_name
+from catalog.models import MIN_VOTES
 from catalog.posters import poster_url
 
 register = template.Library()
@@ -15,10 +16,6 @@ register = template.Library()
 def poster(poster_path, size="w185"):
     """URL of a poster via our proxy, e.g. {% poster result.poster_path "w92" %}."""
     return poster_url(poster_path or "", size)
-
-
-# Overviews (search, lists) hide ratings with fewer votes: "10.0 from 2 votes" says little
-MIN_VOTES = 10
 
 
 @register.simple_tag

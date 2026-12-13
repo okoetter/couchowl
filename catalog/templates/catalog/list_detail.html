@@ -74,6 +74,33 @@
               <span class="visually-hidden">{{ layouts.COMPACT.label }}</span>
             </button>
           </form>
+          {% comment %}
+            Sort order, saved per list. The menu entries are the form's submit buttons
+            (works without JavaScript); "morph" moves the entries without rebuilding them.
+          {% endcomment %}
+          <form method="post" action="{% url 'catalog:list_sort' list.pk %}{{ filter_query }}"
+                hx-post="{% url 'catalog:list_sort' list.pk %}{{ filter_query }}" hx-target="#list-content" hx-swap="morph:innerHTML"
+                class="sort-form">
+            {% csrf_token %}
+            <details class="dropdown sort-menu" x-data @click.outside="$el.open = false" @keydown.escape="$el.open = false">
+              <summary role="button" class="outline secondary"
+                       aria-label="{% blocktranslate %}Sort order: {{ sort_label }}{% endblocktranslate %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>
+                <span>{{ sort_label }}</span>
+              </summary>
+              <ul>
+                {% for value, label in sort_choices %}
+                  <li>
+                    <button type="submit" name="sort" value="{{ value }}"
+                            aria-pressed="{% if value == list.sort %}true{% else %}false{% endif %}">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M5 12l5 5L20 7"/></svg>
+                      {{ label }}
+                    </button>
+                  </li>
+                {% endfor %}
+              </ul>
+            </details>
+          </form>
           {% if not list.is_system %}{# Nothing to remove from "Followed shows" (unfollow with the bell) #}
             <button type="button" class="outline secondary edit-toggle" @click="editing = !editing">
               <span class="edit-start"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>{% translate "Edit" %}</span>

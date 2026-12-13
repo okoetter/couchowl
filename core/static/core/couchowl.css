@@ -1150,6 +1150,66 @@ svg.play-icon {
   color: var(--pico-secondary-inverse);
 }
 
+/* Sort order: dropdown in the list toolbar, its entries are submit buttons */
+.sort-form,
+.sort-menu {
+  margin: 0;
+}
+
+details.dropdown.sort-menu > summary[role="button"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: auto;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+/* Pico's chevron is one root line high, taller than the smaller text: the button would
+   be higher than its neighbors */
+details.dropdown.sort-menu > summary::after {
+  height: calc(1em * var(--pico-line-height));
+}
+
+/* Like Pico's links in dropdown menus */
+details.dropdown.sort-menu > summary + ul li button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: calc(100% + var(--pico-form-element-spacing-horizontal) * 2);
+  margin: calc(var(--pico-form-element-spacing-vertical) * -0.5)
+    calc(var(--pico-form-element-spacing-horizontal) * -1);
+  padding: calc(var(--pico-form-element-spacing-vertical) * 0.5)
+    var(--pico-form-element-spacing-horizontal);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--pico-dropdown-color);
+  font-size: inherit;
+  text-align: left;
+}
+
+details.dropdown.sort-menu > summary + ul li button:is(:hover, :focus-visible) {
+  background-color: var(--pico-dropdown-hover-background-color);
+}
+
+details.dropdown.sort-menu > summary + ul li button[aria-pressed="true"] {
+  font-weight: 600;
+}
+
+/* The check mark keeps its space on every entry, so the texts line up */
+.sort-menu li button .icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.sort-menu li button[aria-pressed="false"] .icon {
+  visibility: hidden;
+}
+
 /* ---- Detail page (movie / show) ---------------------------------------------------- */
 
 .title-detail {

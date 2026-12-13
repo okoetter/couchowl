@@ -122,6 +122,21 @@ def show_list_compact(page, url):
     page.wait_for_load_state("networkidle")
 
 
+def show_list_sort_menu(page, url):
+    show_list_grid(page, url)
+    page.get_by_role("button", name="Sortierung: Zuletzt hinzugefügt").click()
+    page.get_by_role("button", name="Titel A–Z").wait_for()
+
+
+def show_list_sorted(page, url):
+    """After choosing "Title A–Z": the entries move, the menu closes."""
+    show_list_sort_menu(page, url)
+    page.get_by_role("button", name="Titel A–Z").click()
+    page.get_by_role("button", name="Sortierung: Titel A–Z").wait_for()
+    wait_for_htmx(page)
+    page.wait_for_load_state("networkidle")
+
+
 def show_list_grid_edit(page, url):
     show_list_grid(page, url)
     page.get_by_role("button", name="Bearbeiten").click()
@@ -477,6 +492,8 @@ PAGES = {
     "list-grid-hover-show-unfollowed": show_list_grid_hover_show,
     "list-compact-unfollowed": show_list_compact,
     "list-compact": show_list_compact,
+    "list-sort-menu": show_list_sort_menu,
+    "list-sorted": show_list_sorted,
     "list-grid-edit": show_list_grid_edit,
     "list-compact-edit": show_list_compact_edit,
     "list-remove-toast": show_list_remove_toast,

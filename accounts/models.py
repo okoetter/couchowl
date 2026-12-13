@@ -8,6 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from catalog.models import ListSort
+
 from .regions import default_region, tmdb_language_for_region, ui_language_for_region
 
 
@@ -54,6 +56,13 @@ class User(AbstractUser):
     # Switched on the list page itself, applies to all lists
     list_layout = models.CharField(
         _("list layout"), max_length=10, choices=ListLayout.choices, default=ListLayout.GRID
+    )
+    # Sort order of the system list "Followed shows" (normal lists save it themselves)
+    followed_list_sort = models.CharField(
+        _("sort order of “Followed shows”"),
+        max_length=20,
+        choices=ListSort.choices,
+        default=ListSort.ADDED_DESC,
     )
     show_followed_list = models.BooleanField(
         _("show “Followed shows” list"),
