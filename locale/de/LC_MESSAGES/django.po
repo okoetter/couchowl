@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Couch Owl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 19:21+0100\n"
+"POT-Creation-Date: 2026-12-13 19:59+0100\n"
 "PO-Revision-Date: 2026-11-06 18:50+0100\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -28,8 +28,8 @@ msgstr "Link zum Zurücksetzen des Passworts erzeugen"
 msgid "Password reset link for %(user)s"
 msgstr "Link zum Zurücksetzen des Passworts für %(user)s"
 
-#: accounts/admin.py:38 accounts/admin.py:64 catalog/models.py:48
-#: catalog/models.py:371 imports/models.py:76
+#: accounts/admin.py:38 accounts/admin.py:64 catalog/models.py:49
+#: catalog/models.py:375 imports/models.py:76
 msgid "status"
 msgstr "Status"
 
@@ -207,7 +207,7 @@ msgstr "Nur für Admins sichtbar."
 msgid "created by"
 msgstr "erstellt von"
 
-#: accounts/models.py:126 catalog/models.py:161 imports/models.py:35
+#: accounts/models.py:126 catalog/models.py:162 imports/models.py:35
 msgid "created at"
 msgstr "erstellt am"
 
@@ -593,7 +593,7 @@ msgstr "Gib ein Datum ein oder wähle „Datum unbekannt“."
 msgid "The date can't be in the future."
 msgstr "Das Datum darf nicht in der Zukunft liegen."
 
-#: catalog/lists.py:30
+#: catalog/lists.py:31
 msgid "Followed shows"
 msgstr "Gefolgte Serien"
 
@@ -601,7 +601,7 @@ msgstr "Gefolgte Serien"
 msgid "Movie"
 msgstr "Film"
 
-#: catalog/models.py:15 catalog/models.py:242 catalog/models.py:363
+#: catalog/models.py:15 catalog/models.py:246 catalog/models.py:367
 msgid "TV show"
 msgstr "Serie"
 
@@ -629,254 +629,262 @@ msgstr "Erscheinung: älteste zuerst"
 msgid "Rating"
 msgstr "Bewertung"
 
-#: catalog/models.py:41
+#: catalog/models.py:32
+msgid "Manual"
+msgstr "Manuell"
+
+#: catalog/models.py:42
 msgid "type"
 msgstr "Typ"
 
-#: catalog/models.py:42 catalog/models.py:293
+#: catalog/models.py:43 catalog/models.py:297
 msgid "TMDB ID"
 msgstr "TMDB-ID"
 
-#: catalog/models.py:43
+#: catalog/models.py:44
 msgid "original title"
 msgstr "Originaltitel"
 
-#: catalog/models.py:44
+#: catalog/models.py:45
 msgid "original language"
 msgstr "Originalsprache"
 
-#: catalog/models.py:46
+#: catalog/models.py:47
 msgid "release date"
 msgstr "Erscheinungsdatum"
 
-#: catalog/models.py:50
+#: catalog/models.py:51
 msgid "networks"
 msgstr "Sender"
 
-#: catalog/models.py:55
+#: catalog/models.py:56
 msgid "streaming providers"
 msgstr "Streaming-Anbieter"
 
-#: catalog/models.py:59
+#: catalog/models.py:60
 msgid "release dates"
 msgstr "Veröffentlichungstermine"
 
-#: catalog/models.py:63
+#: catalog/models.py:64
 msgid "age ratings"
 msgstr "Altersfreigaben"
 
-#: catalog/models.py:65
+#: catalog/models.py:66
 msgid "TMDB rating"
 msgstr "TMDB-Bewertung"
 
-#: catalog/models.py:66
+#: catalog/models.py:67
 msgid "TMDB votes"
 msgstr "TMDB-Stimmen"
 
-#: catalog/models.py:67
+#: catalog/models.py:68
 msgid "updated at"
 msgstr "aktualisiert am"
 
-#: catalog/models.py:70 catalog/models.py:108 catalog/models.py:187
+#: catalog/models.py:71 catalog/models.py:109 catalog/models.py:188
 msgid "title"
 msgstr "Titel"
 
-#: catalog/models.py:71
+#: catalog/models.py:72
 msgid "titles"
 msgstr "Titel"
 
-#: catalog/models.py:111 catalog/models.py:272 catalog/models.py:325
+#: catalog/models.py:112 catalog/models.py:276 catalog/models.py:329
 msgid "language"
 msgstr "Sprache"
 
-#: catalog/models.py:112 catalog/models.py:160 catalog/models.py:273
-#: catalog/models.py:326
+#: catalog/models.py:113 catalog/models.py:161 catalog/models.py:277
+#: catalog/models.py:330
 msgid "name"
 msgstr "Name"
 
-#: catalog/models.py:113 catalog/models.py:274 catalog/models.py:327
+#: catalog/models.py:114 catalog/models.py:278 catalog/models.py:331
 msgid "description"
 msgstr "Beschreibung"
 
-#: catalog/models.py:115
+#: catalog/models.py:116
 msgid "poster"
 msgstr "Poster"
 
-#: catalog/models.py:116
+#: catalog/models.py:117
 msgid "loaded from TMDB at"
 msgstr "von TMDB geladen am"
 
-#: catalog/models.py:119
+#: catalog/models.py:120
 msgid "translation"
 msgstr "Übersetzung"
 
-#: catalog/models.py:120
+#: catalog/models.py:121
 msgid "translations"
 msgstr "Übersetzungen"
 
-#: catalog/models.py:131
+#: catalog/models.py:132
 msgid "Released"
 msgstr "Veröffentlicht"
 
-#: catalog/models.py:132
+#: catalog/models.py:133
 msgid "Rumored"
 msgstr "Gerücht"
 
-#: catalog/models.py:133
+#: catalog/models.py:134
 msgid "Planned"
 msgstr "Geplant"
 
-#: catalog/models.py:134
+#: catalog/models.py:135
 msgid "In production"
 msgstr "In Produktion"
 
-#: catalog/models.py:135
+#: catalog/models.py:136
 msgid "Post-production"
 msgstr "Postproduktion"
 
-#: catalog/models.py:136
+#: catalog/models.py:137
 msgid "Canceled"
 msgstr "Abgesetzt"
 
-#: catalog/models.py:137
+#: catalog/models.py:138
 msgid "Returning series"
 msgstr "Wird fortgesetzt"
 
-#: catalog/models.py:138
+#: catalog/models.py:139
 msgid "Ended"
 msgstr "Beendet"
 
-#: catalog/models.py:139
+#: catalog/models.py:140
 msgid "Pilot"
 msgstr "Pilotfolge"
 
-#: catalog/models.py:156 catalog/models.py:209 catalog/models.py:356
-#: catalog/models.py:387 imports/models.py:22
+#: catalog/models.py:157 catalog/models.py:213 catalog/models.py:360
+#: catalog/models.py:391 imports/models.py:22
 msgid "user"
 msgstr "Benutzer"
 
-#: catalog/models.py:163
+#: catalog/models.py:164
 msgid "sort order"
 msgstr "Sortierung"
 
-#: catalog/models.py:167 catalog/models.py:184 imports/models.py:31
+#: catalog/models.py:168 catalog/models.py:185 imports/models.py:31
 msgid "list"
 msgstr "Liste"
 
-#: catalog/models.py:168
+#: catalog/models.py:169
 msgid "lists"
 msgstr "Listen"
 
-#: catalog/models.py:189
+#: catalog/models.py:190
 msgid "added at"
 msgstr "hinzugefügt am"
 
-#: catalog/models.py:192
+#: catalog/models.py:193 imports/models.py:70
+msgid "position"
+msgstr "Position"
+
+#: catalog/models.py:196
 msgid "list entry"
 msgstr "Listeneintrag"
 
-#: catalog/models.py:193
+#: catalog/models.py:197
 msgid "list entries"
 msgstr "Listeneinträge"
 
-#: catalog/models.py:215
+#: catalog/models.py:219
 msgid "movie"
 msgstr "Film"
 
-#: catalog/models.py:221 catalog/models.py:395
+#: catalog/models.py:225 catalog/models.py:399
 msgid "watched on"
 msgstr "gesehen am"
 
-#: catalog/models.py:224
+#: catalog/models.py:228
 msgid "watched movie"
 msgstr "gesehener Film"
 
-#: catalog/models.py:225
+#: catalog/models.py:229
 msgid "watched movies"
 msgstr "gesehene Filme"
 
-#: catalog/models.py:247 catalog/models.py:291
+#: catalog/models.py:251 catalog/models.py:295
 msgid "number"
 msgstr "Nummer"
 
-#: catalog/models.py:248 catalog/models.py:295
+#: catalog/models.py:252 catalog/models.py:299
 msgid "air date"
 msgstr "Ausstrahlung"
 
-#: catalog/models.py:251 catalog/models.py:270 catalog/models.py:289
+#: catalog/models.py:255 catalog/models.py:274 catalog/models.py:293
 msgid "season"
 msgstr "Staffel"
 
-#: catalog/models.py:252
+#: catalog/models.py:256
 msgid "seasons"
 msgstr "Staffeln"
 
-#: catalog/models.py:277
+#: catalog/models.py:281
 msgid "season translation"
 msgstr "Staffel-Übersetzung"
 
-#: catalog/models.py:278
+#: catalog/models.py:282
 msgid "season translations"
 msgstr "Staffel-Übersetzungen"
 
-#: catalog/models.py:296
+#: catalog/models.py:300
 msgid "runtime (minutes)"
 msgstr "Laufzeit (Minuten)"
 
-#: catalog/models.py:299 catalog/models.py:323 catalog/models.py:392
+#: catalog/models.py:303 catalog/models.py:327 catalog/models.py:396
 msgid "episode"
 msgstr "Folge"
 
-#: catalog/models.py:300
+#: catalog/models.py:304
 msgid "episodes"
 msgstr "Folgen"
 
-#: catalog/models.py:312
+#: catalog/models.py:316
 #, python-format
 msgid "S%(season)s E%(episode)s"
 msgstr "S%(season)s E%(episode)s"
 
-#: catalog/models.py:330
+#: catalog/models.py:334
 msgid "episode translation"
 msgstr "Folgen-Übersetzung"
 
-#: catalog/models.py:331
+#: catalog/models.py:335
 msgid "episode translations"
 msgstr "Folgen-Übersetzungen"
 
-#: catalog/models.py:350
+#: catalog/models.py:354
 msgid "Watching"
 msgstr "Schaue gerade"
 
-#: catalog/models.py:351
+#: catalog/models.py:355
 msgid "Paused"
 msgstr "Pausiert"
 
-#: catalog/models.py:352
+#: catalog/models.py:356
 msgid "Finished"
 msgstr "Fertig"
 
-#: catalog/models.py:368
+#: catalog/models.py:372
 msgid "following"
 msgstr "gefolgt"
 
-#: catalog/models.py:369
+#: catalog/models.py:373
 msgid "followed since"
 msgstr "gefolgt seit"
 
-#: catalog/models.py:374
+#: catalog/models.py:378
 msgid "user show"
 msgstr "Serie eines Nutzers"
 
-#: catalog/models.py:375
+#: catalog/models.py:379
 msgid "user shows"
 msgstr "Serien der Nutzer"
 
-#: catalog/models.py:398
+#: catalog/models.py:402
 msgid "watched episode"
 msgstr "gesehene Folge"
 
-#: catalog/models.py:399
+#: catalog/models.py:403
 msgid "watched episodes"
 msgstr "gesehene Folgen"
 
@@ -910,11 +918,11 @@ msgstr "Staffel %(number)s"
 msgid "Episode %(number)s"
 msgstr "Folge %(number)s"
 
-#: catalog/sorting.py:18
+#: catalog/sorting.py:21
 msgid "Recently followed"
 msgstr "Zuletzt gefolgt"
 
-#: catalog/sorting.py:19
+#: catalog/sorting.py:22
 msgid "First followed"
 msgstr "Zuerst gefolgt"
 
@@ -1016,6 +1024,28 @@ msgstr "Name der neuen Liste"
 #: catalog/templates/catalog/_list_menu.html:42
 msgid "Create list"
 msgstr "Liste anlegen"
+
+#: catalog/templates/catalog/_move_controls.html:10
+msgid "Drag to move"
+msgstr "Ziehen zum Verschieben"
+
+#: catalog/templates/catalog/_move_controls.html:21
+#, python-format
+msgid "Move “%(name)s” to the top"
+msgstr "„%(name)s“ nach ganz oben schieben"
+
+#: catalog/templates/catalog/_move_controls.html:22
+msgid "To the top"
+msgstr "Ganz nach oben"
+
+#: catalog/templates/catalog/_move_controls.html:26
+#, python-format
+msgid "Move “%(name)s” to the bottom"
+msgstr "„%(name)s“ nach ganz unten schieben"
+
+#: catalog/templates/catalog/_move_controls.html:27
+msgid "To the bottom"
+msgstr "Ganz nach unten"
 
 #: catalog/templates/catalog/_poster_progress.html:9
 #: catalog/templates/catalog/_watched_badge.html:24
@@ -1241,7 +1271,7 @@ msgstr "Bearbeiten"
 msgid "Done"
 msgstr "Fertig"
 
-#: catalog/templates/catalog/list_detail.html:115
+#: catalog/templates/catalog/list_detail.html:116
 msgid ""
 "Removes titles from this list only – watched status, progress and followed "
 "shows stay."
@@ -1249,21 +1279,32 @@ msgstr ""
 "Entfernt Titel nur aus dieser Liste – Gesehen-Status, Fortschritt und "
 "gefolgte Serien bleiben."
 
-#: catalog/templates/catalog/list_detail.html:181
+#: catalog/templates/catalog/list_detail.html:118
+msgid ""
+"Drag titles to change the order (on touch screens: touch and hold first)."
+msgstr ""
+"Ziehe Titel, um die Reihenfolge zu ändern (auf Touchscreens erst gedrückt "
+"halten)."
+
+#: catalog/templates/catalog/list_detail.html:120
+msgid "To arrange the titles yourself, choose the sort order “Manual”."
+msgstr "Um die Titel selbst anzuordnen, wähle die Sortierung „Manuell“."
+
+#: catalog/templates/catalog/list_detail.html:190
 msgid "No titles match this filter."
 msgstr "Keine Titel für diesen Filter."
 
-#: catalog/templates/catalog/list_detail.html:182
+#: catalog/templates/catalog/list_detail.html:191
 msgid "Show all"
 msgstr "Alle anzeigen"
 
-#: catalog/templates/catalog/list_detail.html:185
+#: catalog/templates/catalog/list_detail.html:194
 msgid "You don't follow any shows. Use the “Follow” button on a show's page."
 msgstr ""
 "Du folgst keiner Serie. Auf der Seite einer Serie gibt es dafür den Button "
 "„Folgen“."
 
-#: catalog/templates/catalog/list_detail.html:189
+#: catalog/templates/catalog/list_detail.html:198
 #, python-format
 msgid ""
 "This list is empty. Use the <a href=\"%(search_url)s\">search</a> to add "
@@ -1272,7 +1313,7 @@ msgstr ""
 "Diese Liste ist leer. Über die <a href=\"%(search_url)s\">Suche</a> fügst du "
 "Filme und Serien hinzu."
 
-#: catalog/templates/catalog/list_detail.html:191
+#: catalog/templates/catalog/list_detail.html:200
 #, python-format
 msgid ""
 "Or <a href=\"%(import_url)s?list=%(list_pk)s\">import a list of titles</a>."
@@ -1522,7 +1563,7 @@ msgstr ""
 "Die Suche ist nicht verfügbar: Der Administrator hat TMDB noch nicht "
 "eingerichtet."
 
-#: catalog/views.py:66 catalog/views.py:493 catalog/views.py:546
+#: catalog/views.py:66 catalog/views.py:521 catalog/views.py:574
 #: core/views.py:135 imports/views.py:39
 msgid "TMDB can't be reached right now. Please try again later."
 msgstr ""
@@ -1549,49 +1590,49 @@ msgstr "Filme"
 msgid "TV shows"
 msgstr "Serien"
 
-#: catalog/views.py:262 core/views.py:72
+#: catalog/views.py:263 core/views.py:72
 #, python-format
 msgid "%(episode)s watched."
 msgstr "%(episode)s gesehen."
 
-#: catalog/views.py:290 core/views.py:96
+#: catalog/views.py:291 core/views.py:96
 #, python-format
 msgid "%(code)s watched"
 msgstr "%(code)s gesehen"
 
-#: catalog/views.py:305
+#: catalog/views.py:306
 msgid "List renamed."
 msgstr "Liste umbenannt."
 
-#: catalog/views.py:317
+#: catalog/views.py:318
 #, python-format
 msgid "List “%(name)s” deleted."
 msgstr "Liste „%(name)s“ gelöscht."
 
-#: catalog/views.py:358
+#: catalog/views.py:381
 #, python-format
 msgid "“%(name)s” removed"
 msgstr "„%(name)s“ entfernt"
 
-#: catalog/views.py:490 catalog/views.py:543 core/views.py:132
+#: catalog/views.py:518 catalog/views.py:571 core/views.py:132
 #: imports/views.py:38
 msgid "The administrator has not set up TMDB yet."
 msgstr "Der Administrator hat TMDB noch nicht eingerichtet."
 
-#: catalog/views.py:536
+#: catalog/views.py:564
 msgid "Too many refreshes in a short time. Please wait a moment."
 msgstr "Zu viele Aktualisierungen in kurzer Zeit. Bitte warte einen Moment."
 
-#: catalog/views.py:548
+#: catalog/views.py:576
 msgid "Refreshed from TMDB."
 msgstr "Von TMDB aktualisiert."
 
-#: catalog/views.py:601
+#: catalog/views.py:629
 #, python-format
 msgid "Please enter a name (at most %(max)s characters)."
 msgstr "Bitte gib einen Namen ein (höchstens %(max)s Zeichen)."
 
-#: catalog/views.py:940
+#: catalog/views.py:968
 #, python-format
 msgid "%(count)s episode marked as watched."
 msgid_plural "%(count)s episodes marked as watched."
@@ -1612,7 +1653,7 @@ msgstr "Dashboard"
 msgid "Upcoming"
 msgstr "Demnächst"
 
-#: core/templates/core/about.html:4 templates/base.html:48
+#: core/templates/core/about.html:4 templates/base.html:50
 msgid "About"
 msgstr "Über"
 
@@ -1679,11 +1720,11 @@ msgstr "Streaming-Anbieter:"
 msgid "Legal"
 msgstr "Rechtliches"
 
-#: core/templates/core/about.html:61 templates/base.html:49
+#: core/templates/core/about.html:61 templates/base.html:51
 msgid "Legal notice"
 msgstr "Impressum"
 
-#: core/templates/core/about.html:64 templates/base.html:50
+#: core/templates/core/about.html:64 templates/base.html:52
 msgid "Privacy"
 msgstr "Datenschutz"
 
@@ -1923,10 +1964,6 @@ msgstr "Von dir übersprungen"
 #: imports/models.py:61
 msgid "Not imported"
 msgstr "Nicht importiert"
-
-#: imports/models.py:70
-msgid "position"
-msgstr "Position"
 
 #: imports/models.py:72
 msgid "line"

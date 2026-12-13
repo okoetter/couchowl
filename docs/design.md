@@ -102,7 +102,7 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   start at the default, but a list's order is part of the list); "recently watched"
   (in lists mostly unwatched titles without a date; for shows the same order as
   "Continue watching" on the dashboard; a history belongs to the planned watch history
-  page). A manual order (drag and drop) is planned as another entry.
+  page).
 - **Watched button in lists:** one round button per entry, on the poster (grid) or at
   the end of the row (compact). For movies it toggles watched with today's date (an existing date is kept).
   For shows it is the same round check and marks the next episode, followed by a toast
@@ -145,6 +145,34 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   Rejected: collecting removals and saving them with "Done": leaving the page without
   "Done" would lose them, and filters reload the content from the server, so the marks
   would have to be kept and reapplied in JavaScript.
+- **Manual order** (sort order "Manual", not in "Followed shows", which stores no entries):
+  - **Arranged in edit mode only**, in both views: outside it the list stays calm and
+    nothing moves by accident. A drag handle covers the whole entry (no links while
+    arranging) with a grip on the poster (grid: top left, where the bell is otherwise;
+    compact: on the thumbnail). On touch screens dragging starts after touching and
+    holding, so swiping still scrolls. Without the sort order "Manual" edit mode says how
+    to get there instead of offering handles.
+  - **"To the top" / "To the bottom"** buttons per entry: long lists (imports) would need
+    long drags, and the drag library can't be used with the keyboard. Grid: at the bottom
+    of the poster; compact: before the trash button.
+  - **Dragging** uses Alpine's sort plugin (`vendor/alpine-sort.min.js`, SortableJS, the
+    same pointer handling for mouse and touch). After a drop `couchowlListMoved` sends
+    which visible entry is now above the moved one (none: the top), and the server puts
+    it right after that entry, so with a filter the hidden entries keep their order. The
+    answer is the list content, morphed (a no-op when the browser already shows the
+    order). Rejected: the browser's own drag and drop (hardly works on phones), a
+    self-written version (touch, long press and auto-scroll are a lot of code).
+  - **Stored as `ListItem.position`** (0 = top), renumbered on every move with one
+    `bulk_update`, fine for lists of a few hundred entries (fractional positions would
+    only pay off for huge lists). Removing leaves a gap, so "Undo" puts the entry back at
+    its old position (the toast's form carries it).
+  - **The first switch to "Manual" starts from the order shown** before (e.g. a movie
+    series by release), so little has to be moved; later switches keep the arranged
+    order. Positions are empty until then, which is what marks "never arranged".
+  - **New entries go to the end**: an arranged top (a ranking, "watch next") stays as it
+    is, and a batch import keeps the order of its lines (at the top they would end up
+    reversed); like playlists. "To the top" is one tap. Rejected: new entries at the top
+    (they would push themselves above the user's number one).
 - **System list "Followed shows"** (`/lists/followed/`): computed, not stored; appears as
   soon as the user follows a show; same view as other lists without rename, delete,
   remove and type filter; most recently followed first; can be hidden in the profile

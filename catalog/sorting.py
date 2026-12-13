@@ -16,6 +16,8 @@ def sort_choices(user_list) -> list[tuple[str, str]]:
     """(value, label) of every sort order; "Followed shows" says "followed", not "added"."""
     labels = dict(ListSort.choices)
     if user_list.is_system:
+        # Computed list: no entries of its own whose order could be stored
+        del labels[ListSort.MANUAL]
         labels[ListSort.ADDED_DESC] = _("Recently followed")
         labels[ListSort.ADDED_ASC] = _("First followed")
     return list(labels.items())
@@ -38,6 +40,9 @@ def sort_items(items: list, sort: str) -> list:
         # Python's sort is stable (also with reverse=True): same date stays in name order
         known.sort(key=lambda item: item.title.release_date, reverse=sort == ListSort.RELEASE_DESC)
         return known + [item for item in by_name if not item.title.release_date]
+    if sort == ListSort.MANUAL:
+        # Entries without a position (shouldn't happen once "Manual" was chosen) at the end
+        return sorted(items, key=_position_key)
     if sort == ListSort.RATING:
         rated = [item for item in by_name if _has_rating(item.title)]
         rated.sort(key=lambda item: item.title.vote_average, reverse=True)
@@ -67,6 +72,10 @@ def _added_key(item) -> tuple:
     # ListItem: added to the list; UserSeries ("Followed shows"): followed (may be empty)
     added = getattr(item, "added_at", None) or getattr(item, "followed_at", None)
     return (added is not None, added or 0, item.pk)
+
+
+def _position_key(item) -> tuple:
+    return (item.position is None, item.position or 0, *_added_key(item)[1:])
 
 
 def _has_rating(title) -> bool:

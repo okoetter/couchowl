@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Lists can be sorted: recently or first added, title A–Z, release (newest or oldest
   first) or TMDB rating. The choice is saved per list
+- Lists can be arranged by hand: with the sort order "Manual", edit mode moves titles by
+  dragging (on touch screens: touch and hold) or with "To the top" / "To the bottom".
+  The first switch to "Manual" starts from the order shown before; new titles go to the
+  end
 
 ### Fixed
 - Detail pages: after the enlarged poster was closed, the loading bar kept running at the

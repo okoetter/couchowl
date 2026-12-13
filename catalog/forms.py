@@ -63,3 +63,4 @@ class RestoreItemForm(forms.Form):
 
     title = forms.ModelChoiceField(queryset=Title.objects.all())
     added_at = forms.DateTimeField()
+    position = forms.IntegerField(min_value=0, required=False)  # manual order

@@ -64,7 +64,7 @@ The reasons behind finished work are in [design.md](design.md).
 - [ ] Data export (JSON) and self-service account deletion (can reuse the reset from 7c)
 - [ ] Search: toggle "relevance / newest first"
 - [x] Lists: sort (date added, title, release, TMDB rating), saved per list
-- [ ] Lists: manual order by drag and drop (another sort order "Manual")
+- [x] Lists: manual order by drag and drop (sort order "Manual", arranged in edit mode)
 - [ ] "Already on list X" in search; note per list entry
 - [ ] Lists: multi-select with bulk actions (select all/none, mark as watched, remove)
   (more important once lists grow through the batch import)

@@ -57,11 +57,12 @@ class User(AbstractUser):
     list_layout = models.CharField(
         _("list layout"), max_length=10, choices=ListLayout.choices, default=ListLayout.GRID
     )
-    # Sort order of the system list "Followed shows" (normal lists save it themselves)
+    # Sort order of the system list "Followed shows" (normal lists save it themselves);
+    # no manual order there: the list is computed and has no entries of its own
     followed_list_sort = models.CharField(
         _("sort order of “Followed shows”"),
         max_length=20,
-        choices=ListSort.choices,
+        choices=[choice for choice in ListSort.choices if choice[0] != ListSort.MANUAL],
         default=ListSort.ADDED_DESC,
     )
     show_followed_list = models.BooleanField(

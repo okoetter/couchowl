@@ -21,6 +21,8 @@
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   {# "morph" swaps change only what differs, so unchanged posters don't flicker #}
   <script src="{% static 'vendor/idiomorph-ext.min.js' %}" defer></script>
+  {# Alpine plugins load before Alpine: they register on its "alpine:init" event #}
+  <script src="{% static 'vendor/alpine-sort.min.js' %}" defer></script>
   <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
   <script src="{% static 'core/couchowl.js' %}" defer></script>
 </head>

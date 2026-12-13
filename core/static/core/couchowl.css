@@ -909,6 +909,122 @@ button.remove-button:is(:hover, :focus-visible) {
 }
 
 
+/* ---- Edit mode with the sort order "Manual": drag handle, "to the top / bottom" ---- */
+
+.drag-handle,
+.move-form {
+  display: none;
+}
+
+/* The handle covers the whole entry (no links while arranging); the buttons lie above */
+#list-content.is-editing .drag-handle {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none; /* touch and hold starts dragging, not the iOS menu */
+}
+
+#list-content.is-editing .move-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#list-content.is-editing :is(.move-form, .remove-form) {
+  z-index: 2;
+}
+
+.compact-list :is(.move-form, .remove-form) {
+  position: relative;
+}
+
+/* Grip on the poster: top left in the grid (where the bell is otherwise), on the
+   thumbnail in the compact list */
+.drag-grip {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+}
+
+.drag-grip .icon {
+  stroke-width: 3.5;
+}
+
+.drag-handle-corner .drag-grip {
+  top: 0.35rem;
+  left: 0.35rem;
+}
+
+.drag-handle:not(.drag-handle-corner) .drag-grip {
+  top: 50%;
+  left: calc(var(--app-hover-bleed) + 1.4375rem); /* middle of the 46px thumbnail */
+  transform: translate(-50%, -50%);
+}
+
+/* Round like the remove button, neutral color */
+button.move-button {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  --pico-background-color: transparent;
+  --pico-border-color: var(--pico-secondary-border);
+  --pico-color: var(--pico-secondary);
+}
+
+button.move-button:is(:hover, :focus-visible) {
+  --pico-background-color: var(--pico-secondary-focus);
+}
+
+/* Grid: a box as large as the poster, buttons at its bottom edge; clicks between the
+   buttons reach the drag handle */
+.move-form-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  aspect-ratio: 2 / 3;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.35rem;
+  pointer-events: none;
+}
+
+.move-form-corner button.move-button {
+  pointer-events: auto;
+  border: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+  --pico-background-color: rgb(0 0 0 / 55%);
+  --pico-color: #fff;
+}
+
+.move-form-corner button.move-button:is(:hover, :focus-visible) {
+  --pico-background-color: rgb(0 0 0 / 75%);
+}
+
+/* While dragging (SortableJS): the entry follows the pointer, its new place stays empty */
+body.sorting,
+body.sorting * {
+  cursor: grabbing !important;
+}
+
+.compact-list li.sortable-fallback {
+  background-color: var(--pico-background-color);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+}
+
 /* Poster grid: as many columns as fit (3 on a phone) */
 .poster-grid {
   display: grid;

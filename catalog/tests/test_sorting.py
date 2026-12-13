@@ -223,3 +223,164 @@ def test_followed_shows_sort_is_saved_on_the_user(auth_client, user, show, fake_
     assert "Sortierung: Bewertung" in content
     assert "Zuletzt gefolgt" in content
     assert "Zuletzt hinzugefügt" not in content
+
+
+# --- Manual order ----------------------------------------------------------------------------
+
+
+def move_url(user_list, item):
+    return reverse("catalog:list_item_move", args=[user_list.pk, item.pk])
+
+
+def order(user_list):
+    """Names in the manual order."""
+    items = user_list.items.select_related("title").order_by("position")
+    return [item.title.original_title for item in items]
+
+
+@pytest.fixture
+def manual_list(auth_client, user, movies):
+    """Heat, Arrival, Casablanca (added in this order), switched to "Manual" while sorted
+    by title: Arrival, Casablanca, Heat."""
+    user_list = user.lists.create(name="Ranking", sort=ListSort.TITLE)
+    for movie in movies:
+        list_rules.add_to_list(user_list, movie)
+    auth_client.post(reverse("catalog:list_sort", args=[user_list.pk]), {"sort": "manual"})
+    user_list.refresh_from_db()
+    return user_list
+
+
+def item_of(user_list, name):
+    return user_list.items.get(title__original_title=name)
+
+
+def test_manual_sorts_by_position():
+    items = [entry(1, "C"), entry(2, "A"), entry(3, "B")]
+    for item, position in zip(items, [2, None, 0], strict=True):
+        item.position = position
+
+    assert names(sorting.sort_items(items, ListSort.MANUAL)) == ["B", "C", "A"]
+
+
+def test_first_switch_to_manual_keeps_the_shown_order(manual_list):
+    assert manual_list.sort == ListSort.MANUAL
+    assert order(manual_list) == ["Arrival", "Casablanca", "Heat"]
+
+
+def test_manual_order_stays_when_switching_away_and_back(auth_client, manual_list):
+    url = reverse("catalog:list_sort", args=[manual_list.pk])
+    auth_client.post(move_url(manual_list, item_of(manual_list, "Heat")), {"to": "top"})
+
+    auth_client.post(url, {"sort": "release_asc"})
+    content = auth_client.get(manual_list.get_absolute_url()).content.decode()
+    assert shown_names(content) == ["Casablanca", "Heat", "Arrival"]
+    auth_client.post(url, {"sort": "manual"})
+
+    content = auth_client.get(manual_list.get_absolute_url()).content.decode()
+    assert shown_names(content) == ["Heat", "Arrival", "Casablanca"]
+
+
+def test_new_entries_go_to_the_end_of_a_manual_list(manual_list, show):
+    list_rules.add_to_list(manual_list, show)
+
+    assert order(manual_list)[-1] == "Dark"
+
+
+def test_lists_without_manual_order_get_no_positions(user, movies):
+    user_list = user.lists.create(name="Watchlist")
+    for movie in movies:
+        list_rules.add_to_list(user_list, movie)
+
+    assert not user_list.items.filter(position__isnull=False).exists()
+
+
+def test_move_after_dragging(auth_client, manual_list):
+    heat = item_of(manual_list, "Heat")
+    arrival = item_of(manual_list, "Arrival")
+
+    response = auth_client.post(move_url(manual_list, heat), {"after": arrival.pk}, headers=HTMX)
+
+    assert order(manual_list) == ["Arrival", "Heat", "Casablanca"]
+    assert shown_names(response.content.decode()) == ["Arrival", "Heat", "Casablanca"]
+
+    # Dropped at the very top: no entry above it
+    auth_client.post(move_url(manual_list, item_of(manual_list, "Casablanca")), {"after": ""})
+    assert order(manual_list) == ["Casablanca", "Arrival", "Heat"]
+
+
+def test_move_to_the_top_and_bottom(auth_client, manual_list):
+    url = move_url(manual_list, item_of(manual_list, "Casablanca"))
+
+    response = auth_client.post(url + "?type=movie", {"to": "top"})
+
+    assert order(manual_list) == ["Casablanca", "Arrival", "Heat"]
+    # Without JavaScript: back to the list, with its filter
+    assert response["Location"] == manual_list.get_absolute_url() + "?type=movie"
+    auth_client.post(url, {"to": "bottom"})
+    assert order(manual_list) == ["Arrival", "Heat", "Casablanca"]
+
+
+def test_move_with_a_filter_keeps_hidden_entries_in_place(auth_client, user, manual_list):
+    """Filter "Unwatched" hides Casablanca: Arrival, (Casablanca), Heat. Dragging Heat
+    above Arrival sends "after: nothing" (top); dragging Arrival below Heat sends
+    "after: Heat"."""
+    list_rules.mark_watched(user, item_of(manual_list, "Casablanca").title)
+
+    auth_client.post(move_url(manual_list, item_of(manual_list, "Arrival")), {"after": ""})
+    assert order(manual_list) == ["Arrival", "Casablanca", "Heat"]
+    heat = item_of(manual_list, "Heat")
+    auth_client.post(move_url(manual_list, item_of(manual_list, "Arrival")), {"after": heat.pk})
+    assert order(manual_list) == ["Casablanca", "Heat", "Arrival"]
+
+
+def test_move_only_in_manual_order(auth_client, user, movies):
+    user_list = user.lists.create(name="Watchlist")
+    for movie in movies:
+        list_rules.add_to_list(user_list, movie)
+
+    auth_client.post(move_url(user_list, user_list.items.last()), {"to": "top"})
+
+    assert not user_list.items.filter(position__isnull=False).exists()
+
+
+def test_other_users_entries_cant_be_moved(auth_client, other_user, movies):
+    user_list = other_user.lists.create(name="Secret", sort=ListSort.MANUAL)
+    list_rules.add_to_list(user_list, movies[0])
+
+    response = auth_client.post(move_url(user_list, user_list.items.get()), {"to": "top"})
+
+    assert response.status_code == 404
+
+
+def test_followed_shows_have_no_manual_order(auth_client, user):
+    auth_client.post(reverse("catalog:list_sort", args=["followed"]), {"sort": "manual"})
+
+    user.refresh_from_db()
+    assert user.followed_list_sort == ListSort.ADDED_DESC
+    assert "manual" not in dict(sorting.sort_choices(list_rules.FollowedShows(user)))
+
+
+def test_undo_remove_restores_the_position(auth_client, manual_list):
+    arrival = item_of(manual_list, "Arrival")
+    response = auth_client.post(
+        reverse("catalog:list_item_remove", args=[manual_list.pk, arrival.pk]), headers=HTMX
+    )
+    fields = dict(re.findall(r'name="(\w+)" value="([^"]*)"', response.content.decode()))
+    assert fields["position"] == "0"
+
+    auth_client.post(reverse("catalog:list_item_restore", args=[manual_list.pk]), fields)
+
+    assert order(manual_list) == ["Arrival", "Casablanca", "Heat"]
+
+
+def test_edit_mode_offers_moving_only_in_manual_order(auth_client, user, manual_list):
+    content = auth_client.get(manual_list.get_absolute_url()).content.decode()
+    assert content.count("x-sort:handle") == 3
+    assert "„Heat“ nach ganz oben schieben" in content
+    assert 'x-sort="couchowlListMoved($key)"' in content
+
+    manual_list.sort = ListSort.TITLE
+    manual_list.save()
+    content = auth_client.get(manual_list.get_absolute_url()).content.decode()
+    assert "x-sort" not in content
+    assert "Sortierung „Manuell“" in content

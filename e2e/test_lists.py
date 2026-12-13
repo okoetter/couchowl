@@ -231,3 +231,53 @@ def test_poster_opens_large_on_the_detail_page(live_server, member, page, fake_t
     dialog.locator("img").click()
     expect(dialog).to_be_hidden()
     page.wait_for_function("history.state === null")  # history.back() is asynchronous
+
+
+def drag(page, handle, target):
+    """Drag with the mouse in small steps (SortableJS reacts to the movement)."""
+    start = handle.bounding_box()
+    end = target.bounding_box()
+    page.mouse.move(start["x"] + start["width"] / 2, start["y"] + start["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(end["x"] + end["width"] * 0.25, end["y"] + end["height"] / 2, steps=20)
+    page.mouse.up()
+
+
+def test_manual_order(live_server, member, page, fake_tmdb):
+    """ "Manual" starts with the order shown before; in edit mode entries move by dragging
+    and with the buttons, in both layouts; the order is saved."""
+    from e2e.conftest import wait_for_htmx
+    from e2e.test_screenshots import sample_lists, show_list_grid
+
+    sample_lists(fake_tmdb, member)
+    show_list_grid(page, live_server.url)
+    names = page.locator(".poster-grid strong")
+    before = names.all_text_contents()
+    page.get_by_role("button", name="Sortierung: Zuletzt hinzugefügt").click()
+    page.get_by_role("button", name="Manuell").click()
+    expect(page.get_by_role("button", name="Sortierung: Manuell")).to_be_visible()
+    expect(names).to_have_text(before)
+    entries = page.locator(".poster-grid li")
+    expect(entries.first.locator(".drag-handle")).to_be_hidden()
+
+    page.get_by_role("button", name="Bearbeiten").click()
+    drag(page, entries.last.locator(".drag-handle"), entries.first)
+    expected = [before[-1], *before[:-1]]
+    expect(names).to_have_text(expected)
+    wait_for_htmx(page)
+    page.reload()
+    expect(names).to_have_text(expected)
+
+    page.get_by_role("button", name="Kompakte Liste").click()
+    names = page.locator(".compact-list strong")
+    page.get_by_role("button", name="Bearbeiten").click()
+    page.get_by_role("button", name=f"„{expected[0]}“ nach ganz unten schieben").click()
+    expected = [*expected[1:], expected[0]]
+    expect(names).to_have_text(expected)
+    entries = page.locator(".compact-list li")
+    drag(page, entries.nth(1).locator(".drag-handle"), entries.first)
+    expected = [expected[1], expected[0], *expected[2:]]
+    expect(names).to_have_text(expected)
+    wait_for_htmx(page)
+    page.reload()
+    expect(names).to_have_text(expected)

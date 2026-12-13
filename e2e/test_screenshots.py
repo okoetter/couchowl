@@ -137,6 +137,24 @@ def show_list_sorted(page, url):
     page.wait_for_load_state("networkidle")
 
 
+def show_list_manual_edit(page, url):
+    """Sort order "Manual" in edit mode: drag handles and "to the top / bottom"."""
+    show_list_grid(page, url)
+    page.get_by_role("button", name="Sortierung: Zuletzt hinzugefügt").click()
+    page.get_by_role("button", name="Manuell").click()
+    page.get_by_role("button", name="Sortierung: Manuell").wait_for()
+    wait_for_htmx(page)
+    page.get_by_role("button", name="Bearbeiten").click()
+
+
+def show_list_compact_manual_edit(page, url):
+    show_list_manual_edit(page, url)
+    page.get_by_role("button", name="Kompakte Liste").click()
+    page.locator(".compact-list").wait_for()
+    wait_for_htmx(page)
+    page.wait_for_load_state("networkidle")
+
+
 def show_list_grid_edit(page, url):
     show_list_grid(page, url)
     page.get_by_role("button", name="Bearbeiten").click()
@@ -494,6 +512,8 @@ PAGES = {
     "list-compact": show_list_compact,
     "list-sort-menu": show_list_sort_menu,
     "list-sorted": show_list_sorted,
+    "list-grid-manual-edit": show_list_manual_edit,
+    "list-compact-manual-edit": show_list_compact_manual_edit,
     "list-grid-edit": show_list_grid_edit,
     "list-compact-edit": show_list_compact_edit,
     "list-remove-toast": show_list_remove_toast,

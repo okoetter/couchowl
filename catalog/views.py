@@ -228,6 +228,7 @@ def _list_context(request, user_list: UserList) -> dict:
         ],
         "layouts": User.ListLayout,
         "sort_choices": sort_choices,
+        "manual": user_list.sort == ListSort.MANUAL,
         "sort_label": dict(sort_choices).get(user_list.sort, sort_choices[0][1]),
     }
 
@@ -339,8 +340,30 @@ def list_sort(request, pk):
     """Choose the sort order of a list (saved per list)."""
     user_list = _user_list(request, pk)
     sort = request.POST.get("sort")
-    if sort in ListSort.values:
+    if sort in dict(sorting.sort_choices(user_list)):
+        if sort == ListSort.MANUAL:
+            list_rules.start_manual_order(
+                user_list, user_list.sort, request.user.effective_tmdb_language
+            )
         list_rules.set_sort(user_list, sort)
+    return _list_response(request, user_list)
+
+
+@require_POST
+def list_item_move(request, pk, item_pk):
+    """Manual order (edit mode): `after=<entry id>` after dragging (empty: to the top),
+    or the buttons `to=top` / `to=bottom`. Answers with the list content."""
+    user_list = _editable_list(request, pk)
+    item = get_object_or_404(user_list.items, pk=item_pk)
+    to = request.POST.get("to")
+    after = request.POST.get("after", "")
+    if user_list.sort == ListSort.MANUAL:
+        if to == "top" or (to is None and after == ""):
+            list_rules.move_item(user_list, item, after=None)
+        elif to == "bottom":
+            list_rules.move_item(user_list, item, after=list_rules.END)
+        elif after.isdigit():
+            list_rules.move_item(user_list, item, after=int(after))
     return _list_response(request, user_list)
 
 
@@ -349,7 +372,7 @@ def list_item_remove(request, pk, item_pk):
     """Trash button (edit mode); the message "“Heat” removed" offers "Undo"."""
     user_list = _editable_list(request, pk)
     item = get_object_or_404(user_list.items.select_related("title"), pk=item_pk)
-    added_at = item.added_at
+    added_at, position = item.added_at, item.position
     item.delete()
     translation = services.best_translations(
         [item.title], request.user.effective_tmdb_language
@@ -364,7 +387,11 @@ def list_item_remove(request, pk, item_pk):
             "message": message,
             "undo_url": reverse("catalog:list_item_restore", args=[user_list.pk])
             + _filter_query(_list_filters(request)),
-            "undo_fields": {"title": item.title_id, "added_at": added_at.isoformat()},
+            "undo_fields": {
+                "title": item.title_id,
+                "added_at": added_at.isoformat(),
+                "position": "" if position is None else position,
+            },
         }
         response.content += render_to_string(
             "catalog/_toast.html", context, request=request
@@ -379,7 +406,8 @@ def list_item_restore(request, pk):
     form = RestoreItemForm(request.POST)
     if not form.is_valid():
         return HttpResponseBadRequest()
-    list_rules.restore_item(user_list, form.cleaned_data["title"], form.cleaned_data["added_at"])
+    data = form.cleaned_data
+    list_rules.restore_item(user_list, data["title"], data["added_at"], data["position"])
     response = _list_response(request, user_list)
     if _is_htmx_fragment_request(request):
         response.content += render_to_string("catalog/_toast.html", request=request).encode()

@@ -29,6 +29,7 @@ class ListSort(models.TextChoices):
     RELEASE_DESC = "release_desc", _("Release: newest first")
     RELEASE_ASC = "release_asc", _("Release: oldest first")
     RATING = "rating", _("Rating")
+    MANUAL = "manual", _("Manual")
 
 
 class Title(models.Model):
@@ -187,6 +188,9 @@ class ListItem(models.Model):
         Title, verbose_name=_("title"), on_delete=models.CASCADE, related_name="list_items"
     )
     added_at = models.DateTimeField(_("added at"), auto_now_add=True)
+    # Manual order (ListSort.MANUAL), 0 = top. Empty until the list is first switched to
+    # "Manual"; from then on new entries go to the end (catalog.lists).
+    position = models.PositiveIntegerField(_("position"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("list entry")

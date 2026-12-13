@@ -1,11 +1,12 @@
 """Lists and "watched" state of a user. Views stay thin; the rules live here."""
 
 from django.db import IntegrityError, transaction
+from django.db.models import F, Max
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import shows
+from . import services, shows, sorting
 from .models import ListItem, Title, UserList, WatchedMovie
 
 
@@ -82,21 +83,89 @@ def find_or_create_list(user, name: str) -> UserList:
 
 
 def add_to_list(user_list: UserList, title: Title) -> None:
-    """Add `title`; adding it a second time changes nothing."""
-    ListItem.objects.get_or_create(user_list=user_list, title=title)
+    """Add `title`; adding it a second time changes nothing. In a list with a manual
+    order it goes to the end (a batch import keeps the order of its lines)."""
+    item, created = ListItem.objects.get_or_create(user_list=user_list, title=title)
+    if created:
+        _append(user_list, item)
 
 
 def remove_from_list(user_list: UserList, title: Title) -> None:
     ListItem.objects.filter(user_list=user_list, title=title).delete()
 
 
-def restore_item(user_list: UserList, title: Title, added_at) -> None:
-    """Undo for removing: the entry comes back with its old date, so at its old place
-    (newest first). Already back in the list (added again meanwhile): nothing changes."""
+def restore_item(user_list: UserList, title: Title, added_at, position=None) -> None:
+    """Undo for removing: the entry comes back with its old date and position, so at its
+    old place (removing leaves a gap in the positions). Already back in the list (added
+    again meanwhile): nothing changes."""
     item, created = ListItem.objects.get_or_create(user_list=user_list, title=title)
     if created:
         # `auto_now_add` ignores a given value when creating; set it afterwards
         ListItem.objects.filter(pk=item.pk).update(added_at=added_at)
+        if position is not None and _has_manual_order(user_list):
+            ListItem.objects.filter(pk=item.pk).update(position=position)
+        else:
+            _append(user_list, item)
+
+
+# --- Manual order ----------------------------------------------------------------------------
+
+
+def start_manual_order(user_list: UserList, shown_sort: str, language: str) -> None:
+    """First switch to "Manual": the order shown so far (`shown_sort`) becomes the manual
+    order. Later switches keep the manual order that was arranged."""
+    if _has_manual_order(user_list):
+        return
+    items = list(user_list.items.select_related("title"))
+    translations = services.best_translations([item.title for item in items], language)
+    for item in items:
+        item.translation = translations.get(item.title_id)
+    _renumber(sorting.sort_items(items, shown_sort))
+
+
+END = -1  # move_item(after=END): to the end of the list
+
+
+def move_item(user_list: UserList, item: ListItem, *, after: int | None) -> None:
+    """Manual order: put `item` right after the entry with pk `after`; None = at the top,
+    END = at the end. With a filter, `after` is the visible entry above the drop place;
+    hidden entries keep their order."""
+    items = [
+        other
+        for other in user_list.items.order_by(F("position").asc(nulls_last=True), "added_at", "pk")
+        if other.pk != item.pk
+    ]
+    if after is None:
+        index = 0
+    elif after == END:
+        index = len(items)
+    else:
+        pks = [other.pk for other in items]
+        index = pks.index(after) + 1 if after in pks else len(items)
+    items.insert(index, item)
+    _renumber(items)
+
+
+def _has_manual_order(user_list: UserList) -> bool:
+    return user_list.items.filter(position__isnull=False).exists()
+
+
+def _append(user_list: UserList, item: ListItem) -> None:
+    """New entry of a list with a manual order: at the end. Other lists: no position."""
+    last = user_list.items.aggregate(last=Max("position"))["last"]
+    if last is not None:
+        item.position = last + 1
+        item.save(update_fields=["position"])
+
+
+def _renumber(items: list[ListItem]) -> None:
+    """Positions 0, 1, 2, … in the order of `items`; saves only the changed ones."""
+    changed = []
+    for position, item in enumerate(items):
+        if item.position != position:
+            item.position = position
+            changed.append(item)
+    ListItem.objects.bulk_update(changed, ["position"])
 
 
 # --- Watched movies ------------------------------------------------------------------------
