@@ -249,21 +249,25 @@ document.addEventListener(
 
 window.addEventListener("popstate", syncZoom);
 
-// List page, sort order "Manual": an entry was dragged to a new place (Alpine's x-sort,
-// see catalog/_sortable.html). Tell the server which entry is now above it (none: at the
-// top); the answer is the list content, morphed, so nothing flickers.
-window.couchowlListMoved = (key) => {
-  const item = document.getElementById(`item-${key}`);
+// Arranging by hand (list with the sort order "Manual", dashboard): an entry was dragged
+// to a new place (Alpine's x-sort, see catalog/_sortable.html). Tell the server which
+// entry is now above it (none: at the top); the answer is the region in the list's
+// data-move-target, morphed, so nothing flickers.
+window.couchowlListMoved = (list, key) => {
+  const isEntry = (element) => element.hasAttribute("x-sort:item");
+  const item = [...list.children].find(
+    (child) => isEntry(child) && child.getAttribute("x-sort:item") === String(key),
+  );
   if (!item) {
     return;
   }
   let previous = item.previousElementSibling;
-  while (previous && !previous.hasAttribute("x-sort:item")) {
+  while (previous && !isEntry(previous)) {
     previous = previous.previousElementSibling;
   }
   htmx.ajax("POST", item.dataset.moveUrl, {
     source: item,
-    target: "#list-content",
+    target: list.dataset.moveTarget,
     swap: "morph:innerHTML",
     values: { after: previous ? previous.getAttribute("x-sort:item") : "" },
   });

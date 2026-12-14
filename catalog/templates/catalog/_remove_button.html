@@ -1,7 +1,7 @@
 {% load i18n %}
 {% comment %}
   Edit mode on the list page: removes the entry from the list (watched data stays).
-  Only visible while editing (CSS: #list-content.is-editing), in place of the watched button.
+  Only visible while editing (CSS: .is-editing), in place of the watched button.
   `corner`: on the poster (grid view).
 {% endcomment %}
 <form method="post" class="remove-form{% if corner %} remove-form-corner{% endif %}"

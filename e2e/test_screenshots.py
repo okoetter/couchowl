@@ -357,6 +357,12 @@ def show_dashboard_toast(page, url):
     page.locator(".toast").wait_for()
 
 
+def show_dashboard_arrange(page, url):
+    """ "Arrange": drag handles and "to the top / bottom" instead of the check buttons."""
+    show_dashboard(page, url)
+    page.get_by_role("button", name="Anordnen").click()
+
+
 def show_upcoming(page, url):
     login(page, url, "anna")
     page.goto(f"{url}/upcoming/")
@@ -553,6 +559,7 @@ PAGES = {
     "followed": show_followed,
     "dashboard": show_dashboard,
     "dashboard-toast": show_dashboard_toast,
+    "dashboard-arrange": show_dashboard_arrange,
     "dashboard-empty": show_dashboard_empty,
     "upcoming": show_upcoming,
     "upcoming-busy": show_upcoming_busy,

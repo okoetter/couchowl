@@ -573,6 +573,32 @@ def test_show_button_without_javascript(auth_client, user, show):
     assert "S1 E1 gesehen." in response.content.decode()
 
 
+def test_undo_puts_the_show_back_at_its_dashboard_place(auth_client, user, show):
+    """Marking puts the show first on the dashboard; "Undo" brings back its old place."""
+    from catalog import dashboard, services, shows
+    from conftest import dark_seasons
+
+    data = {**load_tmdb_fixture("tv_70523"), "id": 2, "original_name": "Second"}
+    second = services.save_title("tv", data, "de-DE", seasons=dark_seasons("de-DE")).title
+    for title in (show, second):
+        shows.mark_episodes(user, [title.seasons.get(number=1).episodes.get(number=1)])
+    user_list = user.lists.create(name="Watchlist")
+    list_rules.add_to_list(user_list, show)
+    url = reverse("catalog:list_item_watched", args=[user_list.pk, user_list.items.get().pk])
+
+    def order():
+        return [e.show.pk for e in dashboard.continue_watching(user, "de-DE")]
+
+    content = auth_client.post(url, {"next": "1"}, headers=HTMX).content.decode()
+    assert order() == [show.pk, second.pk]
+    fields = dict(re.findall(r'name="(\w+)" value="([^"]*)"', content))
+    assert fields["place"] == str(second.pk)
+
+    auth_client.post(url, fields, headers=HTMX)
+
+    assert order() == [second.pk, show.pk]
+
+
 def test_undo_only_accepts_episodes_of_this_show(auth_client, user, show, movie):
     from catalog.models import Episode
 

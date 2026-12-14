@@ -122,10 +122,11 @@
 
       {% if items %}
         {% if user.list_layout == layouts.COMPACT %}
-          <ul class="compact-list"{% if manual %} {% include "catalog/_sortable.html" %}{% endif %}>
+          <ul class="compact-list"{% if manual %} {% include "catalog/_sortable.html" with move_target="#list-content" %}{% endif %}>
             {% for item in items %}
               {% with name=item.translation.name|default:item.title.original_title %}
-                <li id="item-{{ item.pk }}"{% if manual %} x-sort:item="{{ item.pk }}" data-move-url="{% url 'catalog:list_item_move' list.pk item.pk %}{{ filter_query }}"{% endif %}>
+                {% url 'catalog:list_item_move' list.pk item.pk as move_path %}
+                <li id="item-{{ item.pk }}"{% if manual %} x-sort:item="{{ item.pk }}" data-move-url="{{ move_path }}{{ filter_query }}"{% endif %}>
                   <a class="result-link" href="{{ item.title.get_absolute_url }}">
                     {% poster item.translation.poster_path "w92" as thumb %}
                     {% if thumb %}
@@ -145,17 +146,18 @@
                   </a>
                   {% include "catalog/_follow_button.html" %}
                   {% include "catalog/_watched_button.html" %}
-                  {% include "catalog/_move_controls.html" %}
+                  {% if manual %}{% include "catalog/_move_controls.html" with move_url=move_path|add:filter_query move_target="#list-content" %}{% endif %}
                   {% if not list.is_system %}{% include "catalog/_remove_button.html" %}{% endif %}
                 </li>
               {% endwith %}
             {% endfor %}
           </ul>
         {% else %}
-          <ul class="poster-grid"{% if manual %} {% include "catalog/_sortable.html" %}{% endif %}>
+          <ul class="poster-grid"{% if manual %} {% include "catalog/_sortable.html" with move_target="#list-content" %}{% endif %}>
             {% for item in items %}
               {% with name=item.translation.name|default:item.title.original_title %}
-                <li id="item-{{ item.pk }}"{% if manual %} x-sort:item="{{ item.pk }}" data-move-url="{% url 'catalog:list_item_move' list.pk item.pk %}{{ filter_query }}"{% endif %}>
+                {% url 'catalog:list_item_move' list.pk item.pk as move_path %}
+                <li id="item-{{ item.pk }}"{% if manual %} x-sort:item="{{ item.pk }}" data-move-url="{{ move_path }}{{ filter_query }}"{% endif %}>
                   <a href="{{ item.title.get_absolute_url }}">
                     <span class="poster-frame">
                       {% poster item.translation.poster_path "w185" as thumb %}
@@ -175,7 +177,7 @@
                   {# Outside the link (a button inside a link is invalid), placed on the poster #}
                   {% include "catalog/_follow_button.html" with corner=True %}
                   {% include "catalog/_watched_button.html" with corner=True %}
-                  {% include "catalog/_move_controls.html" with corner=True %}
+                  {% if manual %}{% include "catalog/_move_controls.html" with move_url=move_path|add:filter_query move_target="#list-content" corner=True %}{% endif %}
                   {% if not list.is_system %}{% include "catalog/_remove_button.html" with corner=True %}{% endif %}
                 </li>
               {% endwith %}

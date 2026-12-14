@@ -246,7 +246,6 @@ def drag(page, handle, target):
 def test_manual_order(live_server, member, page, fake_tmdb):
     """ "Manual" starts with the order shown before; in edit mode entries move by dragging
     and with the buttons, in both layouts; the order is saved."""
-    from e2e.conftest import wait_for_htmx
     from e2e.test_screenshots import sample_lists, show_list_grid
 
     sample_lists(fake_tmdb, member)
@@ -261,10 +260,10 @@ def test_manual_order(live_server, member, page, fake_tmdb):
     expect(entries.first.locator(".drag-handle")).to_be_hidden()
 
     page.get_by_role("button", name="Bearbeiten").click()
-    drag(page, entries.last.locator(".drag-handle"), entries.first)
+    with page.expect_response(lambda response: "/move/" in response.url):
+        drag(page, entries.last.locator(".drag-handle"), entries.first)
     expected = [before[-1], *before[:-1]]
     expect(names).to_have_text(expected)
-    wait_for_htmx(page)
     page.reload()
     expect(names).to_have_text(expected)
 
@@ -275,9 +274,9 @@ def test_manual_order(live_server, member, page, fake_tmdb):
     expected = [*expected[1:], expected[0]]
     expect(names).to_have_text(expected)
     entries = page.locator(".compact-list li")
-    drag(page, entries.nth(1).locator(".drag-handle"), entries.first)
+    with page.expect_response(lambda response: "/move/" in response.url):
+        drag(page, entries.nth(1).locator(".drag-handle"), entries.first)
     expected = [expected[1], expected[0], *expected[2:]]
     expect(names).to_have_text(expected)
-    wait_for_htmx(page)
     page.reload()
     expect(names).to_have_text(expected)

@@ -826,11 +826,11 @@ details.dropdown.list-dropdown-compact > summary + ul {
 }
 
 .edit-toggle .edit-done,
-#list-content.is-editing .edit-toggle .edit-start {
+:is(#list-content, #continue-watching).is-editing .edit-toggle .edit-start {
   visibility: hidden;
 }
 
-#list-content.is-editing .edit-toggle .edit-done {
+:is(#list-content, #continue-watching).is-editing .edit-toggle .edit-done {
   visibility: visible;
 }
 
@@ -849,12 +849,13 @@ details.dropdown.list-dropdown-compact > summary + ul {
 }
 
 #list-content.is-editing .list-edit-hint,
+#continue-watching.is-editing .list-edit-hint,
 #list-content.is-editing .remove-form {
   display: block;
 }
 
 /* "Done" stands out: the page is in a different mode */
-#list-content.is-editing button.edit-toggle {
+:is(#list-content, #continue-watching).is-editing button.edit-toggle {
   --pico-background-color: var(--pico-primary-background);
   --pico-border-color: var(--pico-primary-border);
   --pico-color: var(--pico-primary-inverse);
@@ -917,7 +918,7 @@ button.remove-button:is(:hover, :focus-visible) {
 }
 
 /* The handle covers the whole entry (no links while arranging); the buttons lie above */
-#list-content.is-editing .drag-handle {
+:is(#list-content, #continue-watching).is-editing .drag-handle {
   display: block;
   position: absolute;
   inset: 0;
@@ -928,17 +929,32 @@ button.remove-button:is(:hover, :focus-visible) {
   -webkit-touch-callout: none; /* touch and hold starts dragging, not the iOS menu */
 }
 
-#list-content.is-editing .move-form {
+:is(#list-content, #continue-watching).is-editing .move-form {
   display: flex;
   gap: 0.5rem;
 }
 
-#list-content.is-editing :is(.move-form, .remove-form) {
+:is(#list-content, #continue-watching).is-editing :is(.move-form, .remove-form) {
   z-index: 2;
 }
 
 .compact-list :is(.move-form, .remove-form) {
   position: relative;
+}
+
+/* Dashboard: the arrange buttons take the check button's place */
+.watching-list .move-form {
+  position: relative;
+  flex: none;
+}
+
+#continue-watching.is-editing .watching-body form {
+  display: none;
+}
+
+/* Waiting for their next episode: they keep their place */
+#continue-watching.is-editing .watching-list li:not([x-sort\:item]) {
+  opacity: 0.55;
 }
 
 /* Grip on the poster: top left in the grid (where the bell is otherwise), on the
@@ -967,6 +983,10 @@ button.remove-button:is(:hover, :focus-visible) {
   top: 50%;
   left: calc(var(--app-hover-bleed) + 1.4375rem); /* middle of the 46px thumbnail */
   transform: translate(-50%, -50%);
+}
+
+.watching-list .drag-handle .drag-grip {
+  left: calc(0.6rem + 32px); /* middle of the 64px poster */
 }
 
 /* Round like the remove button, neutral color */
@@ -1020,7 +1040,8 @@ body.sorting * {
   cursor: grabbing !important;
 }
 
-.compact-list li.sortable-fallback {
+.compact-list li.sortable-fallback,
+.watching-list li.sortable-fallback {
   background-color: var(--pico-background-color);
   box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
 }
@@ -1791,6 +1812,10 @@ details.episode-watched > summary::after {
 .dashboard-section h2 {
   margin-bottom: var(--pico-spacing);
   font-size: 1.35rem;
+}
+
+.dashboard-section .page-header h2 {
+  margin-bottom: 0;
 }
 
 .dashboard-section hgroup {

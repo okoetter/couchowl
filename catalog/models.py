@@ -373,6 +373,11 @@ class UserSeries(models.Model):
     followed_at = models.DateTimeField(_("followed since"), null=True, blank=True)
     # Empty until the first episode is marked as watched; used by the dashboard
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, blank=True)
+    # Order of "Continue watching" on the dashboard (catalog.dashboard), smallest first.
+    # Set when an episode is marked or the dashboard is arranged; `positioned_on` is that
+    # day: a next episode that airs later brings the show back to the top.
+    position = models.IntegerField(_("position"), null=True, blank=True)
+    positioned_on = models.DateField(_("positioned on"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("user show")

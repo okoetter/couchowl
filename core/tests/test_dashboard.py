@@ -1,5 +1,6 @@
 """Dashboard page and its "next episode watched" button."""
 
+import re
 from datetime import timedelta
 
 import pytest
@@ -254,3 +255,70 @@ def test_dashboard_needs_login(client, db):
 
     assert response.status_code == 302
     assert response["Location"].startswith(reverse("accounts:login"))
+
+
+# --- Arranging ---------------------------------------------------------------------------------
+
+
+def order(user):
+    from catalog import dashboard
+
+    return [e.show.original_title for e in dashboard.continue_watching(user, "de-DE")]
+
+
+def test_arrange_needs_two_shows_with_a_next_episode(auth_client, user, show, second_show):
+    shows.mark_episode(user, episode(show, 1, 1))
+    content = auth_client.get(reverse("core:dashboard")).content.decode()
+    assert "Anordnen" not in content
+    assert "x-sort" not in content
+
+    shows.mark_episode(user, episode(second_show, 1, 1))
+    content = auth_client.get(reverse("core:dashboard")).content.decode()
+    assert "Anordnen" in content
+    assert content.count("x-sort:handle") == 2
+    assert "„Dark“ nach ganz oben schieben" in content
+
+
+def test_move_buttons_and_dragging(auth_client, user, show, second_show):
+    shows.mark_episode(user, episode(show, 1, 1))
+    shows.mark_episode(user, episode(second_show, 1, 1))
+    assert order(user) == ["Second", "Dark"]
+    url = reverse("core:watching_move", args=[70523])
+
+    response = auth_client.post(url, {"to": "top"}, headers=HTMX)
+
+    assert order(user) == ["Dark", "Second"]
+    content = response.content.decode()
+    assert content.index(f'id="watching-{show.pk}"') < content.index(
+        f'id="watching-{second_show.pk}"'
+    )
+
+    auth_client.post(url, {"after": second_show.pk}, headers=HTMX)
+    assert order(user) == ["Second", "Dark"]
+    auth_client.post(url, {"after": ""}, headers=HTMX)
+    assert order(user) == ["Dark", "Second"]
+    response = auth_client.post(url, {"to": "bottom"})
+    assert response.status_code == 302
+    assert order(user) == ["Second", "Dark"]
+
+
+def test_undo_puts_the_show_back_at_its_place(auth_client, user, show, second_show):
+    shows.mark_episode(user, episode(show, 1, 1))
+    shows.mark_episode(user, episode(second_show, 1, 1))
+    assert order(user) == ["Second", "Dark"]
+
+    response = auth_client.post(reverse("core:watch_next", args=[70523]), headers=HTMX)
+
+    assert order(user) == ["Dark", "Second"]
+    fields = dict(re.findall(r'name="(\w+)" value="([^"]*)"', response.content.decode()))
+    assert fields["place"] == str(second_show.pk)
+
+    auth_client.post(reverse("core:watch_next", args=[70523]), fields, headers=HTMX)
+
+    assert order(user) == ["Second", "Dark"]
+    assert watched(user, show) == {(1, 1)}
+
+
+def test_move_needs_post_and_a_show(auth_client):
+    assert auth_client.get(reverse("core:watching_move", args=[70523])).status_code == 405
+    assert auth_client.post(reverse("core:watching_move", args=[999])).status_code == 404

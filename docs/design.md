@@ -145,7 +145,8 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   Rejected: collecting removals and saving them with "Done": leaving the page without
   "Done" would lose them, and filters reload the content from the server, so the marks
   would have to be kept and reapplied in JavaScript.
-- **Manual order** (sort order "Manual", not in "Followed shows", which stores no entries):
+- **Manual order** (sort order "Manual", not in "Followed shows", which stores no entries;
+  the dashboard uses the same controls, see "Continue watching order"):
   - **Arranged in edit mode only**, in both views: outside it the list stays calm and
     nothing moves by accident. A drag handle covers the whole entry (no links while
     arranging) with a grip on the poster (grid: top left, where the bell is otherwise;
@@ -239,7 +240,7 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   stay followed: nobody knows whether a new season comes after all.
 - **The dashboard never asks TMDB**; it only shows what's in the database.
 - **Continue watching:** followed shows with status "watching" that have at least one
-  watched episode and a next episode; most recently watched first. A check button marks
+  watched episode and a next episode (order: see "Continue watching order"). A check button marks
   the next episode (today) with "Undo"; only the card's text is replaced (the poster must
   not flicker). Caught-up shows whose current season is still airing stay as a "waiting"
   card with the next air date ("in 3 days") instead of the button, after the watchable
@@ -248,6 +249,30 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   two lines at most, then "…": on one line a phone only showed about 15 characters of the
   episode name. Rejected: the name on a line of its own with the code next to the progress
   bar (the code is what you look for when you continue, and it read as part of "23/30").
+- **Continue watching order:** always by hand, no sort setting; three rules decide it
+  (`catalog.dashboard._order`):
+  - **Marking an episode puts the show first**, wherever it is marked (dashboard, list,
+    detail page, a whole season). The dashboard card itself stays where it is until the
+    page is loaded again, so a second tap doesn't hit another card. "Undo" puts the show
+    back at its old place (the toast's form carries the show that was above it). The
+    batch import doesn't move anything (it would shuffle the order by its lines).
+  - **The user arranges the shows** with "Arrange" / "Done" next to the heading (only
+    with two or more movable shows), like the edit mode of lists: drag handle with grip
+    on the poster, "To the top" / "To the bottom" instead of the check button, a hint
+    while arranging. The dashboard is the most used page, so the handles are not always
+    there; and since marking keeps the order fresh, arranging is rare.
+  - **A new episode brings a show back to the top:** a next episode that aired after the
+    show got its place (caught up, then a new episode came out), newest first, above the
+    placed shows, until the show is marked or arranged. Detected by date, no job: the
+    dashboard only reads the database.
+  Waiting shows (next episode not out yet) keep their place at the end, soonest first,
+  and can't be moved (dimmed while arranging): their date is the useful order. Stored as
+  `UserSeries.position` and `positioned_on` (the day of the last mark or move); every
+  change renumbers the shown order. Shows never placed (from before this, or imported)
+  come last, most recently watched first; for existing data that is the old order.
+  Rejected: a sort setting like lists (one dashboard, and "most recently watched" was
+  already what marking does); keeping "most recently watched" by watched date (a date
+  entered for an old episode would move the show).
 - **Announcements:** seasons (no specials) of followed shows starting between today and
   `ANNOUNCEMENT_MONTHS` months ahead (default 3; months because that's how people think
   about it), earliest first. A season starts with its first episode; TMDB's season date

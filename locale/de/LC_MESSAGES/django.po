@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Couch Owl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 19:59+0100\n"
+"POT-Creation-Date: 2026-12-13 20:33+0100\n"
 "PO-Revision-Date: 2026-11-06 18:50+0100\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -169,69 +169,69 @@ msgstr "Kompakte Liste"
 msgid "list layout"
 msgstr "Listenansicht"
 
-#: accounts/models.py:62
+#: accounts/models.py:63
 msgid "sort order of “Followed shows”"
 msgstr "Sortierung von „Gefolgte Serien“"
 
-#: accounts/models.py:68
+#: accounts/models.py:69
 msgid "show “Followed shows” list"
 msgstr "Liste „Gefolgte Serien“ anzeigen"
 
-#: accounts/models.py:70
+#: accounts/models.py:71
 msgid "A list of all shows you follow, shown on the “Lists” page."
 msgstr "Eine Liste aller Serien, denen du folgst, auf der Seite „Listen“."
 
-#: accounts/models.py:107
+#: accounts/models.py:108
 msgid "token"
 msgstr "Token"
 
-#: accounts/models.py:110
+#: accounts/models.py:111
 msgid "e-mail"
 msgstr "E-Mail"
 
-#: accounts/models.py:112
+#: accounts/models.py:113
 msgid "Optional. Pre-fills the registration form and is used to send the link."
 msgstr ""
 "Optional. Wird im Registrierungsformular vorausgefüllt und zum Versenden des "
 "Links verwendet."
 
-#: accounts/models.py:115
+#: accounts/models.py:116
 msgid "note"
 msgstr "Notiz"
 
-#: accounts/models.py:115
+#: accounts/models.py:116
 msgid "Only visible to admins."
 msgstr "Nur für Admins sichtbar."
 
-#: accounts/models.py:119
+#: accounts/models.py:120
 msgid "created by"
 msgstr "erstellt von"
 
-#: accounts/models.py:126 catalog/models.py:162 imports/models.py:35
+#: accounts/models.py:127 catalog/models.py:162 imports/models.py:35
 msgid "created at"
 msgstr "erstellt am"
 
-#: accounts/models.py:127
+#: accounts/models.py:128
 msgid "expires at"
 msgstr "gültig bis"
 
-#: accounts/models.py:130
+#: accounts/models.py:131
 msgid "used by"
 msgstr "benutzt von"
 
-#: accounts/models.py:137
+#: accounts/models.py:138
 msgid "used at"
 msgstr "benutzt am"
 
-#: accounts/models.py:142
+#: accounts/models.py:143
 msgid "invitation"
 msgstr "Einladung"
 
-#: accounts/models.py:143
+#: accounts/models.py:144
 msgid "invitations"
 msgstr "Einladungen"
 
-#: accounts/models.py:147
+#: accounts/models.py:148
 #, python-format
 msgid "Invitation #%(id)s"
 msgstr "Einladung #%(id)s"
@@ -755,7 +755,7 @@ msgid "Pilot"
 msgstr "Pilotfolge"
 
 #: catalog/models.py:157 catalog/models.py:213 catalog/models.py:360
-#: catalog/models.py:391 imports/models.py:22
+#: catalog/models.py:396 imports/models.py:22
 msgid "user"
 msgstr "Benutzer"
 
@@ -775,7 +775,7 @@ msgstr "Listen"
 msgid "added at"
 msgstr "hinzugefügt am"
 
-#: catalog/models.py:193 imports/models.py:70
+#: catalog/models.py:193 catalog/models.py:379 imports/models.py:70
 msgid "position"
 msgstr "Position"
 
@@ -791,7 +791,7 @@ msgstr "Listeneinträge"
 msgid "movie"
 msgstr "Film"
 
-#: catalog/models.py:225 catalog/models.py:399
+#: catalog/models.py:225 catalog/models.py:404
 msgid "watched on"
 msgstr "gesehen am"
 
@@ -831,7 +831,7 @@ msgstr "Staffel-Übersetzungen"
 msgid "runtime (minutes)"
 msgstr "Laufzeit (Minuten)"
 
-#: catalog/models.py:303 catalog/models.py:327 catalog/models.py:396
+#: catalog/models.py:303 catalog/models.py:327 catalog/models.py:401
 msgid "episode"
 msgstr "Folge"
 
@@ -872,19 +872,23 @@ msgstr "gefolgt"
 msgid "followed since"
 msgstr "gefolgt seit"
 
-#: catalog/models.py:378
+#: catalog/models.py:380
+msgid "positioned on"
+msgstr "positioniert am"
+
+#: catalog/models.py:383
 msgid "user show"
 msgstr "Serie eines Nutzers"
 
-#: catalog/models.py:379
+#: catalog/models.py:384
 msgid "user shows"
 msgstr "Serien der Nutzer"
 
-#: catalog/models.py:402
+#: catalog/models.py:407
 msgid "watched episode"
 msgstr "gesehene Folge"
 
-#: catalog/models.py:403
+#: catalog/models.py:408
 msgid "watched episodes"
 msgstr "gesehene Folgen"
 
@@ -904,16 +908,16 @@ msgstr "Leihen"
 msgid "Buy"
 msgstr "Kaufen"
 
-#: catalog/shows.py:308
+#: catalog/shows.py:313
 msgid "Specials"
 msgstr "Specials"
 
-#: catalog/shows.py:309
+#: catalog/shows.py:314
 #, python-format
 msgid "Season %(number)s"
 msgstr "Staffel %(number)s"
 
-#: catalog/shows.py:325
+#: catalog/shows.py:330
 #, python-format
 msgid "Episode %(number)s"
 msgstr "Folge %(number)s"
@@ -1029,21 +1033,21 @@ msgstr "Liste anlegen"
 msgid "Drag to move"
 msgstr "Ziehen zum Verschieben"
 
-#: catalog/templates/catalog/_move_controls.html:21
+#: catalog/templates/catalog/_move_controls.html:19
 #, python-format
 msgid "Move “%(name)s” to the top"
 msgstr "„%(name)s“ nach ganz oben schieben"
 
-#: catalog/templates/catalog/_move_controls.html:22
+#: catalog/templates/catalog/_move_controls.html:20
 msgid "To the top"
 msgstr "Ganz nach oben"
 
-#: catalog/templates/catalog/_move_controls.html:26
+#: catalog/templates/catalog/_move_controls.html:24
 #, python-format
 msgid "Move “%(name)s” to the bottom"
 msgstr "„%(name)s“ nach ganz unten schieben"
 
-#: catalog/templates/catalog/_move_controls.html:27
+#: catalog/templates/catalog/_move_controls.html:25
 msgid "To the bottom"
 msgstr "Ganz nach unten"
 
@@ -1051,7 +1055,7 @@ msgstr "Ganz nach unten"
 #: catalog/templates/catalog/_watched_badge.html:24
 #: catalog/templates/catalog/_watched_button.html:24
 #: catalog/templates/catalog/title_detail.html:81
-#: core/templates/core/dashboard.html:38
+#: core/templates/core/dashboard.html:57
 #, python-format
 msgid "%(watched)s of %(aired)s episodes watched"
 msgstr "%(watched)s von %(aired)s Folgen gesehen"
@@ -1171,7 +1175,7 @@ msgstr "%(code)s als nicht gesehen markieren"
 
 #: catalog/templates/catalog/_seasons.html:117
 #: catalog/templates/catalog/_watched_button.html:34
-#: core/templates/core/dashboard.html:56
+#: core/templates/core/dashboard.html:75
 #, python-format
 msgid "Mark %(code)s as watched"
 msgstr "%(code)s als gesehen markieren"
@@ -1207,7 +1211,7 @@ msgid "Next:"
 msgstr "Als Nächstes:"
 
 #: catalog/templates/catalog/_watched_button.html:33
-#: core/templates/core/dashboard.html:55
+#: core/templates/core/dashboard.html:74
 #, python-format
 msgid "Mark %(code)s of “%(name)s” as watched"
 msgstr "%(code)s von „%(name)s“ als gesehen markieren"
@@ -1267,7 +1271,8 @@ msgstr "Sortierung: %(sort_label)s"
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: catalog/templates/catalog/list_detail.html:110 imports/models.py:18
+#: catalog/templates/catalog/list_detail.html:110
+#: core/templates/core/dashboard.html:22 imports/models.py:18
 msgid "Done"
 msgstr "Fertig"
 
@@ -1290,21 +1295,21 @@ msgstr ""
 msgid "To arrange the titles yourself, choose the sort order “Manual”."
 msgstr "Um die Titel selbst anzuordnen, wähle die Sortierung „Manuell“."
 
-#: catalog/templates/catalog/list_detail.html:190
+#: catalog/templates/catalog/list_detail.html:192
 msgid "No titles match this filter."
 msgstr "Keine Titel für diesen Filter."
 
-#: catalog/templates/catalog/list_detail.html:191
+#: catalog/templates/catalog/list_detail.html:193
 msgid "Show all"
 msgstr "Alle anzeigen"
 
-#: catalog/templates/catalog/list_detail.html:194
+#: catalog/templates/catalog/list_detail.html:196
 msgid "You don't follow any shows. Use the “Follow” button on a show's page."
 msgstr ""
 "Du folgst keiner Serie. Auf der Seite einer Serie gibt es dafür den Button "
 "„Folgen“."
 
-#: catalog/templates/catalog/list_detail.html:198
+#: catalog/templates/catalog/list_detail.html:200
 #, python-format
 msgid ""
 "This list is empty. Use the <a href=\"%(search_url)s\">search</a> to add "
@@ -1313,7 +1318,7 @@ msgstr ""
 "Diese Liste ist leer. Über die <a href=\"%(search_url)s\">Suche</a> fügst du "
 "Filme und Serien hinzu."
 
-#: catalog/templates/catalog/list_detail.html:200
+#: catalog/templates/catalog/list_detail.html:202
 #, python-format
 msgid ""
 "Or <a href=\"%(import_url)s?list=%(list_pk)s\">import a list of titles</a>."
@@ -1358,7 +1363,7 @@ msgstr ""
 "Suche hinzu: Dann wird automatisch eine „Watchlist“ angelegt."
 
 #: catalog/templates/catalog/lists.html:36
-#: core/templates/core/dashboard.html:73
+#: core/templates/core/dashboard.html:95
 #, python-format
 msgid ""
 "Moving from another app? <a href=\"%(import_url)s\">Import a list of titles."
@@ -1563,8 +1568,8 @@ msgstr ""
 "Die Suche ist nicht verfügbar: Der Administrator hat TMDB noch nicht "
 "eingerichtet."
 
-#: catalog/views.py:66 catalog/views.py:521 catalog/views.py:574
-#: core/views.py:135 imports/views.py:39
+#: catalog/views.py:66 catalog/views.py:527 catalog/views.py:580
+#: core/views.py:163 imports/views.py:39
 msgid "TMDB can't be reached right now. Please try again later."
 msgstr ""
 "TMDB ist gerade nicht erreichbar. Bitte versuche es später noch einmal."
@@ -1590,49 +1595,49 @@ msgstr "Filme"
 msgid "TV shows"
 msgstr "Serien"
 
-#: catalog/views.py:263 core/views.py:72
+#: catalog/views.py:266 core/views.py:80
 #, python-format
 msgid "%(episode)s watched."
 msgstr "%(episode)s gesehen."
 
-#: catalog/views.py:291 core/views.py:96
+#: catalog/views.py:294 core/views.py:124
 #, python-format
 msgid "%(code)s watched"
 msgstr "%(code)s gesehen"
 
-#: catalog/views.py:306
+#: catalog/views.py:309
 msgid "List renamed."
 msgstr "Liste umbenannt."
 
-#: catalog/views.py:318
+#: catalog/views.py:321
 #, python-format
 msgid "List “%(name)s” deleted."
 msgstr "Liste „%(name)s“ gelöscht."
 
-#: catalog/views.py:381
+#: catalog/views.py:384
 #, python-format
 msgid "“%(name)s” removed"
 msgstr "„%(name)s“ entfernt"
 
-#: catalog/views.py:518 catalog/views.py:571 core/views.py:132
+#: catalog/views.py:524 catalog/views.py:577 core/views.py:160
 #: imports/views.py:38
 msgid "The administrator has not set up TMDB yet."
 msgstr "Der Administrator hat TMDB noch nicht eingerichtet."
 
-#: catalog/views.py:564
+#: catalog/views.py:570
 msgid "Too many refreshes in a short time. Please wait a moment."
 msgstr "Zu viele Aktualisierungen in kurzer Zeit. Bitte warte einen Moment."
 
-#: catalog/views.py:576
+#: catalog/views.py:582
 msgid "Refreshed from TMDB."
 msgstr "Von TMDB aktualisiert."
 
-#: catalog/views.py:629
+#: catalog/views.py:635
 #, python-format
 msgid "Please enter a name (at most %(max)s characters)."
 msgstr "Bitte gib einen Namen ein (höchstens %(max)s Zeichen)."
 
-#: catalog/views.py:968
+#: catalog/views.py:974
 #, python-format
 msgid "%(count)s episode marked as watched."
 msgid_plural "%(count)s episodes marked as watched."
@@ -1728,11 +1733,25 @@ msgstr "Impressum"
 msgid "Privacy"
 msgstr "Datenschutz"
 
-#: core/templates/core/dashboard.html:10
+#: core/templates/core/dashboard.html:18
 msgid "Continue watching"
 msgstr "Weiterschauen"
 
-#: core/templates/core/dashboard.html:70
+#: core/templates/core/dashboard.html:21
+msgid "Arrange"
+msgstr "Anordnen"
+
+#: core/templates/core/dashboard.html:27
+msgid ""
+"Drag shows to change the order (on touch screens: touch and hold first). "
+"Shows waiting for their next episode stay at the end. Marking an episode "
+"puts a show first."
+msgstr ""
+"Ziehe Serien, um die Reihenfolge zu ändern (auf Touchscreens erst gedrückt "
+"halten). Serien, die auf die nächste Folge warten, bleiben am Ende. Eine "
+"abgehakte Folge holt eine Serie nach vorn."
+
+#: core/templates/core/dashboard.html:92
 #, python-format
 msgid ""
 "Shows you are watching appear here with their next episode. Find a show in "
@@ -1743,22 +1762,22 @@ msgstr ""
 "Such dir eine Serie über die <a href=\"%(search_url)s\">Suche</a> und hak "
 "die erste Folge ab."
 
-#: core/templates/core/dashboard.html:83
+#: core/templates/core/dashboard.html:105
 msgid "Announcements"
 msgstr "Ankündigungen"
 
-#: core/templates/core/dashboard.html:84
+#: core/templates/core/dashboard.html:106
 #, python-format
 msgid "New seasons of followed shows in the next month"
 msgid_plural "New seasons of followed shows in the next %(months)s months"
 msgstr[0] "Neue Staffeln gefolgter Serien im nächsten Monat"
 msgstr[1] "Neue Staffeln gefolgter Serien in den nächsten %(months)s Monaten"
 
-#: core/templates/core/dashboard.html:92
+#: core/templates/core/dashboard.html:114
 msgid "All upcoming dates"
 msgstr "Alle Termine"
 
-#: core/templates/core/dashboard.html:94
+#: core/templates/core/dashboard.html:116
 #, python-format
 msgid "No new seasons announced for the next month."
 msgid_plural "No new seasons announced for the next %(months)s months."
@@ -1766,7 +1785,7 @@ msgstr[0] "Keine neuen Staffeln im nächsten Monat angekündigt."
 msgstr[1] ""
 "Keine neuen Staffeln in den nächsten %(months)s Monaten angekündigt."
 
-#: core/templates/core/dashboard.html:96 core/templates/core/upcoming.html:36
+#: core/templates/core/dashboard.html:118 core/templates/core/upcoming.html:36
 msgid ""
 "Follow shows to see their new seasons here. Use the “Follow” button on a "
 "show's page."
@@ -1790,11 +1809,11 @@ msgstr ""
 "Noch keine Termine bekannt. Neue Staffeln und Folgen erscheinen hier, sobald "
 "TMDB ein Datum für sie hat."
 
-#: core/views.py:127
+#: core/views.py:155
 msgid "Everything was just refreshed. Please wait a few minutes."
 msgstr "Gerade erst aktualisiert. Bitte warte ein paar Minuten."
 
-#: core/views.py:141
+#: core/views.py:169
 #, python-format
 msgid ""
 "%(updated)s of %(total)s show refreshed. The others could not be loaded."
@@ -1807,14 +1826,14 @@ msgstr[1] ""
 "%(updated)s von %(total)s Serien aktualisiert. Die übrigen konnten nicht "
 "geladen werden."
 
-#: core/views.py:150
+#: core/views.py:178
 #, python-format
 msgid "%(count)s show refreshed."
 msgid_plural "%(count)s shows refreshed."
 msgstr[0] "%(count)s Serie aktualisiert."
 msgstr[1] "%(count)s Serien aktualisiert."
 
-#: core/views.py:193
+#: core/views.py:221
 msgid "Your watchlist for movies and TV shows"
 msgstr "Deine Watchlist für Filme und Serien"
 

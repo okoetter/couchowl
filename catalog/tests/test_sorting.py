@@ -377,7 +377,7 @@ def test_edit_mode_offers_moving_only_in_manual_order(auth_client, user, manual_
     content = auth_client.get(manual_list.get_absolute_url()).content.decode()
     assert content.count("x-sort:handle") == 3
     assert "„Heat“ nach ganz oben schieben" in content
-    assert 'x-sort="couchowlListMoved($key)"' in content
+    assert 'x-sort="couchowlListMoved($el, $key)"' in content
 
     manual_list.sort = ListSort.TITLE
     manual_list.save()

@@ -19,8 +19,8 @@ from accounts.models import User
 from accounts.regions import country_name
 from accounts.throttle import hit
 
+from . import dashboard, posters, providers, services, shows, sorting, tmdb
 from . import lists as list_rules
-from . import posters, providers, services, shows, sorting, tmdb
 from .forms import ListForm, RestoreItemForm, WatchedDateForm
 from .models import (
     Episode,
@@ -249,14 +249,17 @@ def _list_response(request, user_list: UserList):
     return redirect(user_list.get_absolute_url() + _filter_query(_list_filters(request)))
 
 
-def _item_response(request, user_list: UserList, item_pk: int, *, toast: Episode | None = None):
+def _item_response(
+    request, user_list: UserList, item_pk: int, *, toast: Episode | None = None, place=None
+):
     """After an action on one entry: update as little as possible (htmx).
 
     Replacing the whole list would rebuild every poster image, which flickers. So:
     - entry still shown: only its watched button (and the compact view's "watched" text)
     - entry gone (removed, or no longer matching the filter): only this entry disappears
     - nothing left to show: the whole content, with the "empty" message
-    `toast`: an episode that was just marked; a message with "undo" is added.
+    `toast`: an episode that was just marked; a message with "undo" is added (`place`:
+    the show's place on the dashboard before, see catalog.dashboard.place).
     """
     if not _is_htmx_fragment_request(request):
         if toast is not None:
@@ -280,18 +283,18 @@ def _item_response(request, user_list: UserList, item_pk: int, *, toast: Episode
         )
         response = render(request, "catalog/_watched_toggle_response.html", context)
     if toast is not None:
-        response.content += _toast(request, user_list, item_pk, toast).encode()
+        response.content += _toast(request, user_list, item_pk, toast, place).encode()
     patch_vary_headers(response, ["HX-Request"])
     return response
 
 
-def _toast(request, user_list, item_pk, episode: Episode | None) -> str:
+def _toast(request, user_list, item_pk, episode: Episode | None, place=None) -> str:
     """The "S2 E5 watched · Undo" message (htmx puts it in place by its id)."""
     context = {
         "message": _("%(code)s watched") % {"code": episode.code} if episode else "",
         "undo_url": reverse("catalog:list_item_watched", args=[user_list.pk, item_pk])
         + _filter_query(_list_filters(request)),
-        "undo_fields": {"undo": episode.pk} if episode else {},
+        "undo_fields": dashboard.undo_fields(episode, place),
     }
     return render_to_string("catalog/_toast.html", context, request=request)
 
@@ -482,6 +485,8 @@ def _show_item_watched(request, user_list, item):
     if undo := request.POST.get("undo"):
         episode = get_object_or_404(Episode, pk=undo, season__show=item.title)
         shows.unmark_episodes(request.user, [episode])
+        if (place := request.POST.get("place")) is not None:
+            dashboard.restore(request.user, item.title_id, place)
         if not _is_htmx_fragment_request(request):
             return _list_response(request, user_list)
         # The whole content, because the entry may have left the filter in the meantime
@@ -496,8 +501,9 @@ def _show_item_watched(request, user_list, item):
             # An "S3 E10 watched · Undo" still shown would undo nothing any more
             response.content += _toast(request, user_list, item.pk, None).encode()
         return response
+    place = dashboard.place(request.user, item.title_id)
     episode = shows.watch_next(request.user, item.title)
-    return _item_response(request, user_list, item.pk, toast=episode)
+    return _item_response(request, user_list, item.pk, toast=episode, place=place)
 
 
 # --- Movies and shows ------------------------------------------------------------------------

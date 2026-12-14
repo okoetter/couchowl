@@ -6,18 +6,36 @@
 {% block content %}
   <h1 class="visually-hidden">{% translate "Dashboard" %}</h1>
 
-  <section class="dashboard-section" aria-labelledby="watching-heading">
-    <h2 id="watching-heading">{% translate "Continue watching" %}</h2>
+  {% comment %}
+    "Arrange" / "Done": drag handles and "to the top / bottom" instead of the check buttons
+    (like the edit mode of lists: only a class, no request). Shows waiting for their next
+    episode keep their place (soonest first) and can't be moved.
+  {% endcomment %}
+  <section class="dashboard-section" id="continue-watching" aria-labelledby="watching-heading"
+           x-data="{ editing: false }" :class="{ 'is-editing': editing }">
+    <div class="page-header">
+      <h2 id="watching-heading">{% translate "Continue watching" %}</h2>
+      {% if can_arrange %}
+        <button type="button" class="outline secondary edit-toggle" @click="editing = !editing">
+          <span class="edit-start"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>{% translate "Arrange" %}</span>
+          <span class="edit-done">{% translate "Done" %}</span>
+        </button>
+      {% endif %}
+    </div>
+    {% if can_arrange %}
+      <p class="list-edit-hint">{% translate "Drag shows to change the order (on touch screens: touch and hold first). Shows waiting for their next episode stay at the end. Marking an episode puts a show first." %}</p>
+    {% endif %}
     {% comment %}
-      Reloaded with "morph" after "Undo" (see core.views.watch_next): entries keep their
+      Reloaded with "morph" after "Undo" and arranging (see core.views): entries keep their
       id, so their posters stay. The check button only replaces the entry's text part.
     {% endcomment %}
     <div id="watching">
       {% partialdef watching inline %}
         {% if watching %}
-          <ul class="watching-list">
+          <ul class="watching-list"{% if can_arrange %} {% include "catalog/_sortable.html" with move_target="#watching" %}{% endif %}>
             {% for entry in watching %}
-              <li id="watching-{{ entry.show.pk }}">
+              {% url 'core:watching_move' entry.show.tmdb_id as move_url %}
+              <li id="watching-{{ entry.show.pk }}"{% if can_arrange and not entry.waiting_for %} x-sort:item="{{ entry.show.pk }}" data-move-url="{{ move_url }}"{% endif %}>
                 <a href="{{ entry.show.get_absolute_url }}" class="watching-poster" tabindex="-1" aria-hidden="true">
                   {% poster entry.translation.poster_path "w185" as thumb %}
                   {% if thumb %}
@@ -60,6 +78,9 @@
                     </div>
                   {% endwith %}
                 {% endpartialdef %}
+                {% if can_arrange and not entry.waiting_for %}
+                  {% include "catalog/_move_controls.html" with move_target="#watching" name=entry.name %}
+                {% endif %}
               </li>
             {% endfor %}
           </ul>

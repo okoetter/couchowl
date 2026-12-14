@@ -393,3 +393,41 @@ def test_continue_watching_card_opens_the_show_from_anywhere(live_server, member
     # (force: Playwright would otherwise wait for the bar to be clickable itself)
     card.locator("progress").click(force=True)
     expect(page).to_have_url(f"{url}/tv/70523/")
+
+
+def test_arrange_continue_watching(live_server, member, page, fake_tmdb):
+    """ "Arrange" on the dashboard: drag a card or use "to the bottom"; the order stays.
+    Shows waiting for their next episode keep their place at the end."""
+    from e2e.test_lists import drag
+    from e2e.test_screenshots import sample_dashboard, sample_lists
+
+    sample_lists(fake_tmdb, member)
+    sample_dashboard(fake_tmdb, member)
+    login(page, live_server.url, "anna")
+    page.goto(f"{live_server.url}/")
+    names = page.locator(".watching-list strong")
+    before = names.all_text_contents()
+    movable = page.locator(".watching-list li[x-sort\\:item]")
+    count = movable.count()
+    assert count >= 2
+    expect(movable.first.locator(".drag-handle")).to_be_hidden()
+
+    page.get_by_role("button", name="Anordnen").click()
+    expect(movable.nth(1).locator(".drag-handle")).to_be_visible()
+    with page.expect_response(lambda response: "/move/" in response.url):
+        drag(page, movable.nth(1).locator(".drag-handle"), movable.first)
+    expected = [before[1], before[0], *before[2:]]
+    expect(names).to_have_text(expected)
+    page.reload()
+    expect(names).to_have_text(expected)
+
+    page.get_by_role("button", name="Anordnen").click()
+    page.get_by_role("button", name=f"„{expected[0]}“ nach ganz unten schieben").click()
+    expected = [*expected[1:count], expected[0], *expected[count:]]
+    expect(names).to_have_text(expected)
+    page.get_by_role("button", name="Fertig").click()
+    expect(
+        page.get_by_role("button", name=f"S1 E1 von „{expected[0]}“ als gesehen markieren").or_(
+            page.locator(".watching-list li").first.locator(".check-button")
+        )
+    ).to_be_visible()

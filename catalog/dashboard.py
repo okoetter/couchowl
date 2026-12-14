@@ -6,11 +6,12 @@ air dates arrive when a show is loaded again, later also via the daily sync).
 Rules (see docs/design.md):
 - "Continue watching": followed shows with status "watching" that have a next episode (the
   first unwatched aired one, see catalog.shows) and at least one watched episode.
-  Unfollowing removes a show the user doesn't want to continue. Most recently
-  watched first. Caught-up shows stay while their current season is running ("waiting"):
-  the next episode of a season that has already started airs later. They show its date
-  instead of the check button and come after the others, soonest first. A season that
-  hasn't started yet is an announcement instead.
+  Unfollowing removes a show the user doesn't want to continue. Order: see `_order`
+  (marking an episode puts the show first; the user can arrange the shows; a new episode
+  brings a show back to the top). Caught-up shows stay while their current season is
+  running ("waiting"): the next episode of a season that has already started airs later.
+  They show its date instead of the check button and come after the others, soonest
+  first. A season that hasn't started yet is an announcement instead.
 - "Announcements": seasons (without specials) of followed shows that start between today
   and ANNOUNCEMENT_MONTHS months from now, soonest first. A season starts with its first
   episode (like on the show page); TMDB's season date only counts if no episode has a date
@@ -102,25 +103,48 @@ def add_months(day: date, months: int) -> date:
     return day.replace(year=year, month=month, day=min(day.day, last_day))
 
 
-def continue_watching(user, language: str) -> list[WatchingEntry]:
-    """Followed shows the user is watching: those with a next episode (most recently
-    watched first), then caught-up shows waiting for the next episode of a running season
-    (soonest first)."""
-    show_list = [
-        series.title
-        for series in UserSeries.objects.filter(
+END = -1  # move(after=END): to the end
+
+
+@dataclass
+class _Watching:
+    ready: list[Title]  # with a next episode, in dashboard order
+    waiting: list[Title]  # caught up, the next episode airs later; soonest first
+    progress: dict[int, shows.Progress]
+    waiting_for: dict[int, Episode]
+
+
+def _watching(user) -> _Watching:
+    series = {
+        row.title_id: row
+        for row in UserSeries.objects.filter(
             user=user, following=True, status=UserSeries.Status.WATCHING
         ).select_related("title")
-    ]
+    }
+    show_list = [row.title for row in series.values()]
     progress = shows.progress(user, show_list)
     started = [show for show in show_list if progress[show.pk].started]
     ready = [show for show in started if progress[show.pk].next_episode is not None]
     waiting_for = _waiting_for(
         user, [show for show in started if progress[show.pk].next_episode is None]
     )
-    if not ready and not waiting_for:
-        return []
+    waiting = sorted(
+        (show for show in started if show.pk in waiting_for),
+        key=lambda show: (waiting_for[show.pk].air_date, show.original_title.casefold()),
+    )
+    return _Watching(_order(user, ready, series, progress), waiting, progress, waiting_for)
 
+
+def _order(user, ready, series, progress) -> list[Title]:
+    """Dashboard order of the shows with a next episode:
+
+    1. new episode: the next episode aired after the show got its place (by marking or
+       arranging; never placed: after the last watched episode); newest first
+    2. placed shows, by position (marking puts a show first, the user arranges them)
+    3. never placed shows (imported or followed again), most recently watched first
+    """
+    if not ready:
+        return []
     # Last activity per show: latest watched date, then the most recently marked episode
     activity = {
         row["episode__season__show"]: (row["last_date"] or date.min, row["last_pk"])
@@ -128,12 +152,98 @@ def continue_watching(user, language: str) -> list[WatchingEntry]:
         .values("episode__season__show")
         .annotate(last_date=Max("watched_at"), last_pk=Max("pk"))
     }
-    ready.sort(key=lambda show: activity.get(show.pk, (date.min, 0)), reverse=True)
-    waiting = sorted(
-        (show for show in started if show.pk in waiting_for),
-        key=lambda show: (waiting_for[show.pk].air_date, show.original_title.casefold()),
-    )
-    show_list = ready + waiting
+
+    def last_activity(show):
+        return activity.get(show.pk, (date.min, 0))
+
+    def is_new(show) -> bool:
+        aired = progress[show.pk].next_episode.air_date
+        placed = series[show.pk].positioned_on or last_activity(show)[0]
+        return aired is not None and aired > placed
+
+    new = [show for show in ready if is_new(show)]
+    placed = [show for show in ready if show not in new and series[show.pk].position is not None]
+    rest = [show for show in ready if show not in new and show not in placed]
+    new.sort(key=lambda show: (progress[show.pk].next_episode.air_date, last_activity(show)))
+    placed.sort(key=lambda show: last_activity(show), reverse=True)  # ties: recent first
+    placed.sort(key=lambda show: series[show.pk].position)
+    rest.sort(key=last_activity)
+    return new[::-1] + placed + rest[::-1]
+
+
+def bring_to_top(user, show_id: int) -> None:
+    """Marking an episode puts the show first on the dashboard (catalog.shows)."""
+    order = [show.pk for show in _watching(user).ready if show.pk != show_id]
+    _save_order(user, [show_id, *order])
+
+
+def move(user, show_id: int, *, after) -> None:
+    """Arranging the dashboard: put a show with a next episode directly after the show
+    `after` (a pk), at the top (None) or at the end (END). Unknown shows: no change."""
+    order = [show.pk for show in _watching(user).ready]
+    if show_id not in order or after == show_id:
+        return
+    order.remove(show_id)
+    if after is None:
+        index = 0
+    elif after == END:
+        index = len(order)
+    elif after in order:
+        index = order.index(after) + 1
+    else:
+        return
+    order.insert(index, show_id)
+    _save_order(user, order)
+
+
+def place(user, show_id: int) -> str | None:
+    """Where a show is on the dashboard, for "Undo" (`move`): the pk of the show before
+    it, "" at the top, None if it isn't one of the shows with a next episode."""
+    order = [show.pk for show in _watching(user).ready]
+    if show_id not in order:
+        return None
+    index = order.index(show_id)
+    return str(order[index - 1]) if index else ""
+
+
+def undo_fields(episode: Episode | None, place: str | None) -> dict:
+    """Hidden fields of "Undo" after marking an episode (toast): the episode and the
+    show's place on the dashboard before (`place`), which `restore` brings back."""
+    if episode is None:
+        return {}
+    return {"undo": episode.pk} | ({"place": place} if place is not None else {})
+
+
+def restore(user, show_id: int, place: str) -> None:
+    """ "Undo" after marking: put the show back at the place `place` returned."""
+    if place == "":
+        move(user, show_id, after=None)
+    elif place.isdigit():
+        move(user, show_id, after=int(place))
+
+
+def _save_order(user, order: list[int]) -> None:
+    """Number the shows in `order` from 0 (the shown order, so "new episode" shows keep
+    their place from now on)."""
+    today = timezone.localdate()
+    index = {show_id: number for number, show_id in enumerate(order)}
+    changed = []
+    for row in UserSeries.objects.filter(user=user, title_id__in=order):
+        if row.position != index[row.title_id] or row.positioned_on != today:
+            row.position, row.positioned_on = index[row.title_id], today
+            changed.append(row)
+    UserSeries.objects.bulk_update(changed, ["position", "positioned_on"])
+
+
+def continue_watching(user, language: str) -> list[WatchingEntry]:
+    """Followed shows the user is watching: those with a next episode (order: `_order`),
+    then caught-up shows waiting for the next episode of a running season (soonest
+    first)."""
+    watching = _watching(user)
+    progress, waiting_for = watching.progress, watching.waiting_for
+    show_list = watching.ready + watching.waiting
+    if not show_list:
+        return []
 
     translations = services.best_translations(show_list, language)
     next_episodes = [progress[s.pk].next_episode or waiting_for[s.pk] for s in show_list]

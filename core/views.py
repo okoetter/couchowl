@@ -29,8 +29,11 @@ def _is_htmx_fragment_request(request) -> bool:
 
 def _dashboard_context(request) -> dict:
     language = request.user.effective_tmdb_language
+    watching = dashboard_rules.continue_watching(request.user, language)
     return {
-        "watching": dashboard_rules.continue_watching(request.user, language),
+        "watching": watching,
+        # "Arrange" needs two shows with a next episode (waiting ones can't be moved)
+        "can_arrange": sum(entry.waiting_for is None for entry in watching) > 1,
         "announcements": dashboard_rules.announcements(request.user, language),
         "announcement_months": settings.ANNOUNCEMENT_MONTHS,
         "follows_shows": shows.followed_shows(request.user).exists(),
@@ -59,6 +62,8 @@ def watch_next(request, tmdb_id):
     if undo := request.POST.get("undo"):
         episode = get_object_or_404(Episode, pk=undo, season__show=show)
         shows.unmark_episodes(request.user, [episode])
+        if (place := request.POST.get("place")) is not None:
+            dashboard_rules.restore(request.user, show.pk, place)
         if not _is_htmx_fragment_request(request):
             return redirect("core:dashboard")
         # The whole section ("morph" keeps the posters): the entry may have disappeared
@@ -66,6 +71,9 @@ def watch_next(request, tmdb_id):
         response.content += _toast(request, show, None).encode()
         return response
 
+    # Marking puts the show first (catalog.dashboard), but the card stays where it is until
+    # the page is loaded again: the next tap must not hit another card
+    place = dashboard_rules.place(request.user, show.pk)
     episode = shows.watch_next(request.user, show)
     if not _is_htmx_fragment_request(request):
         if episode is not None:
@@ -85,17 +93,37 @@ def watch_next(request, tmdb_id):
     else:
         response = render(request, "core/dashboard.html#watching-entry", {"entry": entry})
     if episode is not None:
-        response.content += _toast(request, show, episode).encode()
+        response.content += _toast(request, show, episode, place).encode()
     patch_vary_headers(response, ["HX-Request"])
     return response
 
 
-def _toast(request, show: Title, episode: Episode | None) -> str:
+@require_POST
+def watching_move(request, tmdb_id):
+    """Arranging "Continue watching": `to=top|bottom` (buttons) or `after=<show id>`
+    (dragging: the show now above it; empty: at the top). Answer: the whole section,
+    morphed (a no-op when the browser already shows the new order)."""
+    show = get_object_or_404(Title, media_type=MediaType.TV, tmdb_id=tmdb_id)
+    to, after = request.POST.get("to"), request.POST.get("after", "")
+    if to == "top" or (to is None and after == ""):
+        dashboard_rules.move(request.user, show.pk, after=None)
+    elif to == "bottom":
+        dashboard_rules.move(request.user, show.pk, after=dashboard_rules.END)
+    elif after.isdigit():
+        dashboard_rules.move(request.user, show.pk, after=int(after))
+    if not _is_htmx_fragment_request(request):
+        return redirect("core:dashboard")
+    response = render(request, "core/dashboard.html#watching", _dashboard_context(request))
+    patch_vary_headers(response, ["HX-Request"])
+    return response
+
+
+def _toast(request, show: Title, episode: Episode | None, place: str | None = None) -> str:
     """The "S2 E5 watched · Undo" message (htmx puts it in place by its id)."""
     context = {
         "message": _("%(code)s watched") % {"code": episode.code} if episode else "",
         "undo_url": reverse("core:watch_next", args=[show.tmdb_id]),
-        "undo_fields": {"undo": episode.pk} if episode else {},
+        "undo_fields": dashboard_rules.undo_fields(episode, place),
         "undo_target": "#watching",
     }
     return render_to_string("catalog/_toast.html", context, request=request)

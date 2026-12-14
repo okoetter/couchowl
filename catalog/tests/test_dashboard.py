@@ -175,16 +175,127 @@ def test_paused_and_finished_shows_are_not_shown(user, show, status):
     assert dashboard.continue_watching(user, "de-DE") == []
 
 
-def test_most_recently_watched_show_comes_first(user, show):
+def names(user):
+    return [e.show.original_title for e in dashboard.continue_watching(user, "de-DE")]
+
+
+def test_last_marked_show_comes_first(user, show):
+    """Whatever the watched date: marking puts the show first."""
     other = another_show()
     shows.mark_episode(user, episode(show, 1, 1), date(2024, 5, 1))
     shows.mark_episode(user, episode(other, 1, 1), date(2024, 1, 1))
 
-    assert [e.show for e in dashboard.continue_watching(user, "de-DE")] == [show, other]
+    assert names(user) == ["Another show", "Dark"]
 
-    shows.mark_episode(user, episode(other, 1, 2), date(2024, 6, 1))
+    shows.mark_episodes(user, [episode(show, 1, 2)], unknown_date=True)
 
-    assert [e.show for e in dashboard.continue_watching(user, "de-DE")] == [other, show]
+    assert names(user) == ["Dark", "Another show"]
+
+
+def test_never_placed_shows_most_recently_watched_first(user, show):
+    """Shows from before the manual order (and imports) come last, by watched date."""
+    other = another_show()
+    shows.mark_episode(user, episode(show, 1, 1), date(2024, 5, 1))
+    shows.mark_episode(user, episode(other, 1, 1), date(2024, 1, 1))
+    UserSeries.objects.update(position=None, positioned_on=None)
+
+    assert names(user) == ["Dark", "Another show"]
+
+    third = another_show(2, "Third")
+    shows.mark_episode(user, episode(third, 1, 1), date(2023, 1, 1))
+
+    assert names(user) == ["Third", "Dark", "Another show"]
+
+
+def test_import_doesnt_change_the_order(user, show):
+    other = another_show()
+    shows.mark_episode(user, episode(show, 1, 1))
+    shows.mark_episode(user, episode(other, 1, 1))
+
+    shows.mark_episodes(user, [episode(show, 1, 2)], unknown_date=True, start_watching=False)
+
+    assert names(user) == ["Another show", "Dark"]
+
+
+def test_new_episode_brings_a_show_back_to_the_top(user, show):
+    """A next episode that aired after the show got its place (caught up, then a new
+    episode came out) puts the show first, newest first; after marking or arranging it
+    has its place again."""
+    other = another_show()
+    third = another_show(2, "Third")
+    for title in (show, other, third):
+        shows.mark_episode(user, episode(title, 1, 1))
+    assert names(user) == ["Third", "Another show", "Dark"]
+
+    # Placed before S1 E2 of "Dark" and "Another show" aired (2017-12-01)
+    UserSeries.objects.filter(title__in=[show, other]).update(positioned_on=date(2017, 1, 1))
+    Episode.objects.filter(season__show=show, season__number=1, number=2).update(
+        air_date=date(2017, 12, 2)
+    )
+
+    assert names(user) == ["Dark", "Another show", "Third"]
+
+    shows.mark_episode(user, episode(third, 1, 2))
+
+    assert names(user) == ["Third", "Dark", "Another show"]
+
+    dashboard.move(user, show.pk, after=dashboard.END)
+
+    assert names(user) == ["Third", "Another show", "Dark"]
+
+
+def test_move(user, show):
+    other = another_show()
+    third = another_show(2, "Third")
+    for title in (show, other, third):
+        shows.mark_episode(user, episode(title, 1, 1))
+    assert names(user) == ["Third", "Another show", "Dark"]
+
+    dashboard.move(user, show.pk, after=None)
+    assert names(user) == ["Dark", "Third", "Another show"]
+
+    dashboard.move(user, show.pk, after=third.pk)
+    assert names(user) == ["Third", "Dark", "Another show"]
+
+    dashboard.move(user, third.pk, after=dashboard.END)
+    assert names(user) == ["Dark", "Another show", "Third"]
+
+    dashboard.move(user, third.pk, after=999)  # unknown: no change
+    dashboard.move(user, third.pk, after=third.pk)
+    assert names(user) == ["Dark", "Another show", "Third"]
+
+
+def test_waiting_shows_cant_be_moved(user, show):
+    other = another_show()
+    shows.mark_episode(user, episode(other, 1, 1))
+    running_season(show)
+    watch_aired(user, show)
+
+    dashboard.move(user, show.pk, after=None)
+    dashboard.move(user, other.pk, after=show.pk)
+
+    assert names(user) == ["Another show", "Dark"]
+    assert dashboard.place(user, show.pk) is None
+
+
+def test_place_and_restore(user, show):
+    other = another_show()
+    third = another_show(2, "Third")
+    for title in (show, other, third):
+        shows.mark_episode(user, episode(title, 1, 1))
+    place = dashboard.place(user, other.pk)
+    assert place == str(third.pk)
+    assert dashboard.place(user, third.pk) == ""
+
+    shows.mark_episode(user, episode(other, 1, 2))
+    assert names(user) == ["Another show", "Third", "Dark"]
+    dashboard.restore(user, other.pk, place)
+    assert names(user) == ["Third", "Another show", "Dark"]
+
+    dashboard.restore(user, show.pk, "")
+    assert names(user) == ["Dark", "Third", "Another show"]
+    dashboard.restore(user, show.pk, "nonsense")
+    assert names(user) == ["Dark", "Third", "Another show"]
 
 
 def test_unknown_dates_count_as_oldest_then_last_marked_first(user, show):

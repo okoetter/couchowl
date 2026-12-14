@@ -1,6 +1,9 @@
 {% comment %}
-  Attributes of the list (<ul>) with the sort order "Manual": Alpine's sort plugin
-  (vendor/alpine-sort.min.js, SortableJS) moves the entries by their drag handle and calls
-  couchowlListMoved (couchowl.js). Touch screens: touch and hold first, so swiping still
-  scrolls. "forceFallback": the same dragging with mouse and touch (no browser drag image).
-{% endcomment %}x-sort="couchowlListMoved($key)" x-sort:config="{ delay: 300, delayOnTouchOnly: true, forceFallback: true }"
+  Attributes of a list (<ul>) arranged by hand: Alpine's sort plugin
+  (vendor/alpine-sort.min.js, SortableJS) moves the entries (x-sort:item) by their drag
+  handle and calls couchowlListMoved (couchowl.js), which posts to the entry's
+  data-move-url and morphs `move_target` with the answer. Touch screens: touch and hold
+  first, so swiping still scrolls. "forceFallback": the same dragging with mouse and touch
+  (no browser drag image). "onMove": entries without x-sort:item (dashboard: shows
+  waiting for their next episode) stay where they are.
+{% endcomment %}x-sort="couchowlListMoved($el, $key)" data-move-target="{{ move_target }}" x-sort:config="{ delay: 300, delayOnTouchOnly: true, forceFallback: true, onMove: (event) => event.related.hasAttribute('x-sort:item') }"

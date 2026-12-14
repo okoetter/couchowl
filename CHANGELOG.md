@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dragging (on touch screens: touch and hold) or with "To the top" / "To the bottom".
   The first switch to "Manual" starts from the order shown before; new titles go to the
   end
+- Dashboard: "Continue watching" can be arranged by hand ("Arrange"). Marking an episode
+  puts a show first, and a show with a new episode comes back to the top
 
 ### Fixed
 - Detail pages: after the enlarged poster was closed, the loading bar kept running at the

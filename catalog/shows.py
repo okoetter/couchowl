@@ -98,7 +98,8 @@ def mark_episodes(
 
     Default date: today; `unknown_date` stores no date. `keep_existing` leaves episodes
     that are already watched (and their dates) alone, otherwise their date is replaced.
-    `start_watching=False` skips the automatic follow on the first mark (batch import).
+    `start_watching=False` skips the automatic follow on the first mark and moving the
+    show to the top of the dashboard (batch import: lines would shuffle the order).
     """
     today = timezone.localdate()
     aired = [episode for episode in episodes if episode.has_aired(today)]
@@ -120,6 +121,10 @@ def mark_episodes(
         )
     if start_watching:
         _start_watching(user, aired[0].season.show_id)
+        # Imported here: catalog.dashboard builds on this module
+        from . import dashboard
+
+        dashboard.bring_to_top(user, aired[0].season.show_id)
     return aired
 
 

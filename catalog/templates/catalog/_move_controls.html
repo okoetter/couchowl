@@ -1,31 +1,28 @@
 {% load i18n %}
 {% comment %}
-  Edit mode of a list with the sort order "Manual": a drag handle over the entry
-  (Alpine's x-sort, see the list) and buttons "to the top" / "to the bottom" (long
-  lists; keyboard). Only visible while editing (CSS: #list-content.is-editing).
-  `corner`: on the poster (grid view).
+  Arranging by hand (list with the sort order "Manual", dashboard): a drag handle over the
+  entry (Alpine's x-sort, see catalog/_sortable.html) and buttons "to the top" / "to the
+  bottom" (long lists; keyboard). Only visible while editing (CSS: .is-editing).
+  `move_url`: where the buttons post (`to=top|bottom`); `move_target`: the region the
+  answer replaces ("morph"); `name`: the entry's name; `corner`: on the poster (grid).
 {% endcomment %}
-{% if manual %}
-  <div class="drag-handle{% if corner %} drag-handle-corner{% endif %}" x-sort:handle
-       title="{% translate 'Drag to move' %}">
-    <span class="drag-grip" aria-hidden="true">
-      <svg viewBox="0 0 24 24" class="icon"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>
-    </span>
-  </div>
-  <form method="post" class="move-form{% if corner %} move-form-corner{% endif %}"
-        action="{% url 'catalog:list_item_move' list.pk item.pk %}{{ filter_query }}"
-        hx-post="{% url 'catalog:list_item_move' list.pk item.pk %}{{ filter_query }}"
-        hx-target="#list-content" hx-swap="morph:innerHTML">
-    {% csrf_token %}
-    <button type="submit" name="to" value="top" class="move-button"
-            aria-label="{% blocktranslate %}Move “{{ name }}” to the top{% endblocktranslate %}"
-            title="{% translate 'To the top' %}">
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M6 4h12M12 20V9M7 14l5-5 5 5"/></svg>
-    </button>
-    <button type="submit" name="to" value="bottom" class="move-button"
-            aria-label="{% blocktranslate %}Move “{{ name }}” to the bottom{% endblocktranslate %}"
-            title="{% translate 'To the bottom' %}">
-      <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M6 20h12M12 4v11M7 10l5 5 5-5"/></svg>
-    </button>
-  </form>
-{% endif %}
+<div class="drag-handle{% if corner %} drag-handle-corner{% endif %}" x-sort:handle
+     title="{% translate 'Drag to move' %}">
+  <span class="drag-grip" aria-hidden="true">
+    <svg viewBox="0 0 24 24" class="icon"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"/></svg>
+  </span>
+</div>
+<form method="post" class="move-form{% if corner %} move-form-corner{% endif %}"
+      action="{{ move_url }}" hx-post="{{ move_url }}" hx-target="{{ move_target }}" hx-swap="morph:innerHTML">
+  {% csrf_token %}
+  <button type="submit" name="to" value="top" class="move-button"
+          aria-label="{% blocktranslate %}Move “{{ name }}” to the top{% endblocktranslate %}"
+          title="{% translate 'To the top' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M6 4h12M12 20V9M7 14l5-5 5 5"/></svg>
+  </button>
+  <button type="submit" name="to" value="bottom" class="move-button"
+          aria-label="{% blocktranslate %}Move “{{ name }}” to the bottom{% endblocktranslate %}"
+          title="{% translate 'To the bottom' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M6 20h12M12 4v11M7 10l5 5 5-5"/></svg>
+  </button>
+</form>

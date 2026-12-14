@@ -65,6 +65,7 @@ The reasons behind finished work are in [design.md](design.md).
 - [ ] Search: toggle "relevance / newest first"
 - [x] Lists: sort (date added, title, release, TMDB rating), saved per list
 - [x] Lists: manual order by drag and drop (sort order "Manual", arranged in edit mode)
+- [x] Dashboard: arrange "Continue watching" by hand (marking puts a show first)
 - [ ] "Already on list X" in search; note per list entry
 - [ ] Lists: multi-select with bulk actions (select all/none, mark as watched, remove)
   (more important once lists grow through the batch import)
