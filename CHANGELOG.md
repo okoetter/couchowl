@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Dashboard: a show with a new episode no longer moves to the top of "Continue
+  watching", since it also moved shows that aren't being watched any more. Only marking
+  an episode puts a show first
+
 ## [1.2.0-rc.1] - 2026-12-14
 
 ### Added

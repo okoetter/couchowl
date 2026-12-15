@@ -261,18 +261,19 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
     on the poster, "To the top" / "To the bottom" instead of the check button, a hint
     while arranging. The dashboard is the most used page, so the handles are not always
     there; and since marking keeps the order fresh, arranging is rare.
-  - **A new episode brings a show back to the top:** a next episode that aired after the
-    show got its place (caught up, then a new episode came out), newest first, above the
-    placed shows, until the show is marked or arranged. Detected by date, no job: the
-    dashboard only reads the database.
   Waiting shows (next episode not out yet) keep their place at the end, soonest first,
-  and can't be moved (dimmed while arranging): their date is the useful order. Stored as
-  `UserSeries.position` and `positioned_on` (the day of the last mark or move); every
-  change renumbers the shown order. Shows never placed (from before this, or imported)
-  come last, most recently watched first; for existing data that is the old order.
+  and can't be moved (dimmed while arranging): their date is the useful order. When the
+  next episode is out, the show is back at its old place. Stored as
+  `UserSeries.position`; every change renumbers the shown order. Shows never placed
+  (from before this, or imported) come last, most recently watched first; for existing
+  data that is the old order.
   Rejected: a sort setting like lists (one dashboard, and "most recently watched" was
   already what marking does); keeping "most recently watched" by watched date (a date
-  entered for an old episode would move the show).
+  entered for an old episode would move the show); a new episode bringing a show back
+  to the top (in 1.2.0-rc.1: a next episode that aired after the show got its place, or
+  after the last watched one): the date can't tell a show the user is waiting for from
+  one they stopped watching, so shows nobody watched any more came to the top; the top
+  is for the shows the user is watching, which marking takes care of.
 - **Announcements:** seasons (no specials) of followed shows starting between today and
   `ANNOUNCEMENT_MONTHS` months ahead (default 3; months because that's how people think
   about it), earliest first. A season starts with its first episode; TMDB's season date

@@ -197,7 +197,7 @@ def test_never_placed_shows_most_recently_watched_first(user, show):
     other = another_show()
     shows.mark_episode(user, episode(show, 1, 1), date(2024, 5, 1))
     shows.mark_episode(user, episode(other, 1, 1), date(2024, 1, 1))
-    UserSeries.objects.update(position=None, positioned_on=None)
+    UserSeries.objects.update(position=None)
 
     assert names(user) == ["Dark", "Another show"]
 
@@ -217,31 +217,21 @@ def test_import_doesnt_change_the_order(user, show):
     assert names(user) == ["Another show", "Dark"]
 
 
-def test_new_episode_brings_a_show_back_to_the_top(user, show):
-    """A next episode that aired after the show got its place (caught up, then a new
-    episode came out) puts the show first, newest first; after marking or arranging it
-    has its place again."""
+def test_new_episode_doesnt_move_a_show(user, show):
+    """Only marking moves a show up: an episode that aired after the user last watched
+    (e.g. a new season of a show they stopped watching) leaves it at its place."""
     other = another_show()
-    third = another_show(2, "Third")
-    for title in (show, other, third):
-        shows.mark_episode(user, episode(title, 1, 1))
-    assert names(user) == ["Third", "Another show", "Dark"]
-
-    # Placed before S1 E2 of "Dark" and "Another show" aired (2017-12-01)
-    UserSeries.objects.filter(title__in=[show, other]).update(positioned_on=date(2017, 1, 1))
+    shows.mark_episode(user, episode(show, 1, 1), date(2017, 1, 1))
+    shows.mark_episode(user, episode(other, 1, 1), date(2017, 1, 1))
     Episode.objects.filter(season__show=show, season__number=1, number=2).update(
-        air_date=date(2017, 12, 2)
+        air_date=date(2017, 12, 5)
     )
 
-    assert names(user) == ["Dark", "Another show", "Third"]
+    assert names(user) == ["Another show", "Dark"]
 
-    shows.mark_episode(user, episode(third, 1, 2))
+    UserSeries.objects.update(position=None)  # never placed: by last watched as well
 
-    assert names(user) == ["Third", "Dark", "Another show"]
-
-    dashboard.move(user, show.pk, after=dashboard.END)
-
-    assert names(user) == ["Third", "Another show", "Dark"]
+    assert names(user) == ["Another show", "Dark"]
 
 
 def test_move(user, show):

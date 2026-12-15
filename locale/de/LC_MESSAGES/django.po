@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Couch Owl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 20:33+0100\n"
+"POT-Creation-Date: 2026-12-15 17:52+0100\n"
 "PO-Revision-Date: 2026-11-06 18:50+0100\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -755,7 +755,7 @@ msgid "Pilot"
 msgstr "Pilotfolge"
 
 #: catalog/models.py:157 catalog/models.py:213 catalog/models.py:360
-#: catalog/models.py:396 imports/models.py:22
+#: catalog/models.py:394 imports/models.py:22
 msgid "user"
 msgstr "Benutzer"
 
@@ -775,7 +775,7 @@ msgstr "Listen"
 msgid "added at"
 msgstr "hinzugefügt am"
 
-#: catalog/models.py:193 catalog/models.py:379 imports/models.py:70
+#: catalog/models.py:193 catalog/models.py:378 imports/models.py:70
 msgid "position"
 msgstr "Position"
 
@@ -791,7 +791,7 @@ msgstr "Listeneinträge"
 msgid "movie"
 msgstr "Film"
 
-#: catalog/models.py:225 catalog/models.py:404
+#: catalog/models.py:225 catalog/models.py:402
 msgid "watched on"
 msgstr "gesehen am"
 
@@ -831,7 +831,7 @@ msgstr "Staffel-Übersetzungen"
 msgid "runtime (minutes)"
 msgstr "Laufzeit (Minuten)"
 
-#: catalog/models.py:303 catalog/models.py:327 catalog/models.py:401
+#: catalog/models.py:303 catalog/models.py:327 catalog/models.py:399
 msgid "episode"
 msgstr "Folge"
 
@@ -872,23 +872,19 @@ msgstr "gefolgt"
 msgid "followed since"
 msgstr "gefolgt seit"
 
-#: catalog/models.py:380
-msgid "positioned on"
-msgstr "positioniert am"
-
-#: catalog/models.py:383
+#: catalog/models.py:381
 msgid "user show"
 msgstr "Serie eines Nutzers"
 
-#: catalog/models.py:384
+#: catalog/models.py:382
 msgid "user shows"
 msgstr "Serien der Nutzer"
 
-#: catalog/models.py:407
+#: catalog/models.py:405
 msgid "watched episode"
 msgstr "gesehene Folge"
 
-#: catalog/models.py:408
+#: catalog/models.py:406
 msgid "watched episodes"
 msgstr "gesehene Folgen"
 
@@ -2249,6 +2245,9 @@ msgid ""
 msgstr ""
 "Schick diesen Link an die Person, die du einladen möchtest. Er kann nur "
 "einmal benutzt werden."
+
+#~ msgid "positioned on"
+#~ msgstr "positioniert am"
 
 #~ msgid "Import"
 #~ msgstr "Importieren"
