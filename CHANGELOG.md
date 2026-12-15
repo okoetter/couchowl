@@ -6,10 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0-rc.2] - 2026-12-15
+
 ### Changed
 - Dashboard: a show with a new episode no longer moves to the top of "Continue
   watching", since it also moved shows that aren't being watched any more. Only marking
   an episode puts a show first
+
+### Security
+- Django 6.1.4 (fixes, among others, an SQL injection in `range` and `in` lookups with
+  percent signs)
 
 ## [1.2.0-rc.1] - 2026-12-14
 
