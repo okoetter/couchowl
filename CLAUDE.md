@@ -78,7 +78,8 @@ Runtime data lives in `/data` (DB, poster cache, backups).
 ## CI and releases
 `.github/workflows/ci.yml` (lint, tests on Linux/macOS/Windows, E2E, Docker smoke test) on
 push to main and PRs. `release.yml` on tags `v1.2.3`/`v1.2.3-rc.1`: `scripts/release_check.py`
-(tag = pyproject version, CHANGELOG section), CI incl. arm64 smoke test, multi-arch push to
+(tag = pyproject version, CHANGELOG section), CI incl. arm64 smoke test (tests without macOS:
+its runners queue for long), multi-arch push to
 `ghcr.io/okoetter/couchowl`, GitHub Release. Actions pinned to commit SHAs (Dependabot);
 workflow changes must pass `actionlint` and `zizmor` (pre-commit, `uv run --group workflows`).
 Release tags are only set when the maintainer says so.

@@ -17,6 +17,10 @@ on:
         description: Prefix of the Docker build cache (the release uses its own)
         type: string
         default: ci
+      test-os:
+        description: JSON list of operating systems for the tests (the release skips macOS)
+        type: string
+        default: '["ubuntu-latest", "macos-latest", "windows-latest"]'
 
 permissions:
   contents: read
@@ -50,7 +54,8 @@ jobs:
     strategy:
       fail-fast: false # show the results of every OS, not just the first failure
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Push and pull request runs have no inputs: all three
+        os: ${{ fromJSON(inputs.test-os || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -107,7 +107,8 @@ Versions follow [Semantic Versioning](https://semver.org/). To release, e.g. `1.
    `git push origin main v1.2.0`.
 
 The tag starts `.github/workflows/release.yml`. It checks that tag, `pyproject.toml` and
-`CHANGELOG.md` agree, runs the whole CI (with the Docker smoke test also on arm64), then
+`CHANGELOG.md` agree, runs the CI (Docker smoke test also on arm64; tests without macOS,
+whose runners sometimes queue for a long time: step 1 covers it), then
 pushes the image `ghcr.io/okoetter/couchowl` for amd64 and arm64 and creates a GitHub
 Release with the changelog section, `docker-compose.yml` and `env.example`.
 
