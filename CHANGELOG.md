@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Failed backups no longer go unnoticed: admins see a notice in Couch Owl and in the
+  admin until a backup succeeds again (also when the newest backup is older than two
+  days), and get one e-mail if e-mail is set up
+
+### Fixed
+- The container log now shows the output of the nightly jobs (backup, TMDB sync), e.g.
+  why a backup failed; before, it only said "exit status 1"
+
 ## [1.2.0-rc.2] - 2026-12-15
 
 ### Changed

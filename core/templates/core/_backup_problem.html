@@ -1,0 +1,15 @@
+{% load i18n %}{# Text of the backup notice for admins (see core.backups.backup_problem) #}
+{% if backup_problem.error %}
+  {% if backup_problem.since %}
+    {% blocktranslate with since=backup_problem.since|date:"DATETIME_FORMAT" %}Backups have been failing since {{ since }}:{% endblocktranslate %}
+  {% else %}
+    {% translate "The last backup failed:" %}
+  {% endif %}
+  <code>{{ backup_problem.error }}</code>
+{% elif backup_problem.since %}
+  {% blocktranslate with since=backup_problem.since|date:"DATETIME_FORMAT" %}No backup since {{ since }}.{% endblocktranslate %}
+{% else %}
+  {% translate "No backup has been made yet." %}
+{% endif %}
+{% translate "The container log has the details." %}
+<a href="{{ backup_help_url }}" rel="noopener noreferrer">{% translate "Help" %}</a>

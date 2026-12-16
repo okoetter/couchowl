@@ -351,6 +351,11 @@ def show_dashboard(page, url):
     page.wait_for_load_state("networkidle")
 
 
+def show_admin(page, url):
+    login(page, url, "anna")
+    page.goto(f"{url}/admin/")
+
+
 def show_dashboard_toast(page, url):
     show_dashboard(page, url)
     page.get_by_role("button", name="S2 E3 von „Dark“ als gesehen markieren").click()
@@ -561,6 +566,9 @@ PAGES = {
     "dashboard-toast": show_dashboard_toast,
     "dashboard-arrange": show_dashboard_arrange,
     "dashboard-empty": show_dashboard_empty,
+    # anna is an admin and the last backup failed (see backup_failed)
+    "dashboard-backup-failed": show_dashboard,
+    "admin-backup-failed": show_admin,
     "upcoming": show_upcoming,
     "upcoming-busy": show_upcoming_busy,
     "about": show_about,
@@ -754,6 +762,18 @@ def sample_dashboard(fake_tmdb, user):
             )
 
 
+def backup_failed(settings, tmp_path, user):
+    """`user` is an admin, and backups fail (status file in a temporary DATA_DIR)."""
+    from core import backups
+
+    user.is_staff = True
+    user.save()
+    settings.DATA_DIR = tmp_path
+    backups.record_failure(
+        backups.status_path(), "[Errno 13] Permission denied: '/data/backups/.couchowl.tmp'"
+    )
+
+
 def provider_logos(fake_tmdb):
     """Colored placeholders for the streaming provider logos in the fixtures."""
     colors = [(200, 30, 40), (20, 120, 200), (30, 30, 30), (240, 180, 0), (90, 40, 140)]
@@ -774,7 +794,9 @@ def provider_logos(fake_tmdb):
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("device", VIEWPORTS)
 @pytest.mark.parametrize("name", PAGES)
-def test_screenshot(live_server, member, browser, fake_tmdb, name, device, scheme):
+def test_screenshot(
+    live_server, member, browser, fake_tmdb, settings, tmp_path, name, device, scheme
+):
     fake_search(fake_tmdb)
     sample_lists(fake_tmdb, member)
     if name.endswith("-complete"):
@@ -784,6 +806,8 @@ def test_screenshot(live_server, member, browser, fake_tmdb, name, device, schem
     if name.startswith(("dashboard", "upcoming")):
         sample_dashboard(fake_tmdb, member)
     provider_logos(fake_tmdb)
+    if name.endswith("-backup-failed"):
+        backup_failed(settings, tmp_path, member)
     if name.startswith("import"):
         import_search(fake_tmdb)
     if name == "search-error":

@@ -103,6 +103,33 @@ Make a copy by hand, e.g. before an update:
 docker compose exec couchowl python manage.py backup
 ```
 
+### When backups fail
+
+If a backup fails, admins (users with "Staff status") see a red notice on every page of
+Couch Owl and in the Django admin until a backup succeeds again. The same notice appears
+when the newest copy is older than two days, e.g. because the container was stopped at
+night for a while. If e-mail is set up, every admin with an e-mail address also gets one
+e-mail at the first failure (not every night). Older copies are never deleted after a
+failed backup.
+
+The notice shows the error; the log has the details:
+
+```sh
+docker compose logs couchowl | grep backup
+```
+
+Common causes:
+
+- **No write permission for `BACKUP_DIR`:** the container runs as uid 1000; a mounted host
+  folder must be writable for it (`chown 1000:1000 /path/to/backups`).
+- **Disk full.**
+- **The copy failed the integrity check:** the database itself may be damaged. Stop
+  Couch Owl and restore the newest backup (see below); if the error persists, open an
+  issue.
+
+Run `manage.py backup` by hand (see above) to check a fix; the notice disappears with the
+first successful backup.
+
 ### Restore
 
 Stop Couch Owl first, so nothing writes to the database while it is replaced. Then copy a

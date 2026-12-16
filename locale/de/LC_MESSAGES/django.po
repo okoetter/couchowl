@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Couch Owl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 17:52+0100\n"
+"POT-Creation-Date: 2026-12-16 18:03+0100\n"
 "PO-Revision-Date: 2026-11-06 18:50+0100\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -1640,6 +1640,32 @@ msgid_plural "%(count)s episodes marked as watched."
 msgstr[0] "%(count)s Folge gesehen."
 msgstr[1] "%(count)s Folgen gesehen."
 
+#: core/templates/core/_backup_problem.html:4
+#, python-format
+msgid "Backups have been failing since %(since)s:"
+msgstr "Backups schlagen seit %(since)s fehl:"
+
+#: core/templates/core/_backup_problem.html:6
+msgid "The last backup failed:"
+msgstr "Das letzte Backup ist fehlgeschlagen:"
+
+#: core/templates/core/_backup_problem.html:10
+#, python-format
+msgid "No backup since %(since)s."
+msgstr "Kein Backup seit %(since)s."
+
+#: core/templates/core/_backup_problem.html:12
+msgid "No backup has been made yet."
+msgstr "Bisher wurde noch kein Backup erstellt."
+
+#: core/templates/core/_backup_problem.html:14
+msgid "The container log has the details."
+msgstr "Details stehen im Log des Containers."
+
+#: core/templates/core/_backup_problem.html:15
+msgid "Help"
+msgstr "Hilfe"
+
 #: core/templates/core/_nav.html:3
 msgid "Main navigation"
 msgstr "Hauptnavigation"
@@ -1654,7 +1680,7 @@ msgstr "Dashboard"
 msgid "Upcoming"
 msgstr "Demnächst"
 
-#: core/templates/core/about.html:4 templates/base.html:50
+#: core/templates/core/about.html:4 templates/base.html:53
 msgid "About"
 msgstr "Über"
 
@@ -1721,11 +1747,11 @@ msgstr "Streaming-Anbieter:"
 msgid "Legal"
 msgstr "Rechtliches"
 
-#: core/templates/core/about.html:61 templates/base.html:51
+#: core/templates/core/about.html:61 templates/base.html:54
 msgid "Legal notice"
 msgstr "Impressum"
 
-#: core/templates/core/about.html:64 templates/base.html:52
+#: core/templates/core/about.html:64 templates/base.html:55
 msgid "Privacy"
 msgstr "Datenschutz"
 
@@ -1788,6 +1814,35 @@ msgid ""
 msgstr ""
 "Folge Serien, um ihre neuen Staffeln hier zu sehen. Auf der Seite einer "
 "Serie gibt es dafür den Button „Folgen“."
+
+#: core/templates/core/email/backup_failed_body.txt:1
+msgid "Hello,"
+msgstr "Hallo,"
+
+#: core/templates/core/email/backup_failed_body.txt:3
+#, python-format
+msgid "the nightly backup of Couch Owl (%(site_url)s) failed:"
+msgstr "das nächtliche Backup von Couch Owl (%(site_url)s) ist fehlgeschlagen:"
+
+#: core/templates/core/email/backup_failed_body.txt:3
+msgid "the nightly backup of Couch Owl failed:"
+msgstr "das nächtliche Backup von Couch Owl ist fehlgeschlagen:"
+
+#: core/templates/core/email/backup_failed_body.txt:7
+msgid ""
+"Earlier backups are kept. The container log has the details (docker compose "
+"logs couchowl).\n"
+"Until a backup succeeds again, admins see a notice in Couch Owl. You get "
+"this e-mail only once."
+msgstr ""
+"Ältere Backups bleiben erhalten. Details stehen im Log des Containers (docker "
+"compose logs couchowl).\n"
+"Bis wieder ein Backup gelingt, sehen Admins einen Hinweis in Couch Owl. Diese "
+"E-Mail bekommst du nur einmal."
+
+#: core/templates/core/email/backup_failed_subject.txt:1
+msgid "Couch Owl: the backup failed"
+msgstr "Couch Owl: Das Backup ist fehlgeschlagen"
 
 #: core/templates/core/upcoming.html:10
 msgid "New seasons and the next episodes of followed shows"

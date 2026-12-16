@@ -60,6 +60,8 @@ Design decisions and their reasons: `docs/design.md`. Milestones and backlog: `d
   terms); the footer only links to it. Detail pages credit JustWatch in the line
   "Data from TMDB and JustWatch as of …" below the providers.
 - `manage.py backup` (`core/backups.py`) only makes a consistent SQLite copy; the host backs it up.
+  Failures go to `DATA_DIR/backup-status.json` → notice for staff (`backup_problem` in the
+  context processor, `base.html` and `templates/admin/base_site.html`) and one e-mail.
 
 ## Commands
 - Dev server: `uv run python manage.py runserver` (needs `.env`, copy from `.env.example`, `DEBUG=True`)

@@ -660,6 +660,8 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   processes) → entrypoint runs `migrate` → `honcho` starts `web` (gunicorn, `WEB_WORKERS`)
   and `cron` (supercronic: TMDB sync, backup). If one process dies, the container exits
   and Docker restarts it (`restart: unless-stopped`). Logs of both go to `docker logs`.
+  supercronic runs without `-quiet`: that option also hides the output of the jobs, so
+  a failed backup only showed "exit status 1" without the reason.
 - **Image:** `python:3.15-slim`, multi-stage; uv installs dependencies into a venv in the
   builder; the final stage has no uv or compiler and runs as uid 1000. Static files are
   collected at build time, so the image stays immutable and the app needs no write access
@@ -689,6 +691,19 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   only files named `couchowl-YYYYMMDD-HHMMSS.sqlite3` are rotated. **No `restore`
   command:** restoring means stopping the container and copying the file back; `migrate`
   brings older copies up to date. PostgreSQL users use `pg_dump`.
+- **Failed backups are shown to admins,** since nobody reads logs unprompted. Any error
+  of `manage.py backup` is written to `DATA_DIR/backup-status.json` (first failure,
+  latest error) and removed by the next success. Not in the database (it may be the
+  problem) and not in `BACKUP_DIR` (often a host folder whose permissions are). Admins
+  (`is_staff`) see a notice in the app and the Django admin while that file exists or the
+  newest copy is older than 48 hours; the age check also catches a job that was killed
+  before it could write the status. 48 hours tolerate one missed night (server switched
+  off). Without any copy, the notice waits until the installation (first applied
+  migration) is 48 hours old. With e-mail set up, active admins with an address get one
+  e-mail per failure streak, not one per night; the notice is the reminder. Rejected:
+  marking the container unhealthy in `/healthz/` (a restart fixes no backup, and some
+  setups restart unhealthy containers automatically); a separate `ADMINS` setting
+  (staff users already have addresses).
 - **Versions:** Semantic Versioning, `CHANGELOG.md` in "Keep a Changelog" format, version
   in the footer, on the About page and in the health check. `pyproject.toml` is the single
   source of the version. An update is a new image plus a restart; migrations run on start.

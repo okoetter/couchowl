@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% translate "Hello," %}
+
+{% if site_url %}{% blocktranslate %}the nightly backup of Couch Owl ({{ site_url }}) failed:{% endblocktranslate %}{% else %}{% translate "the nightly backup of Couch Owl failed:" %}{% endif %}
+
+{{ error }}
+
+{% blocktranslate %}Earlier backups are kept. The container log has the details (docker compose logs couchowl).
+Until a backup succeeds again, admins see a notice in Couch Owl. You get this e-mail only once.{% endblocktranslate %}
+{% endautoescape %}
