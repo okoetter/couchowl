@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0-rc.3] - 2026-12-16
+
 ### Added
 - Failed backups no longer go unnoticed: admins see a notice in Couch Owl and in the
   admin until a backup succeeds again (also when the newest backup is older than two
