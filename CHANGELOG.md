@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0-rc.1] - 2026-12-17
+
 ### Added
 - New seasons of shows you watch say whether you can watch them in one go: "Season 3
   complete" or "4/10 available" on the dashboard, in lists and on the show page (there
