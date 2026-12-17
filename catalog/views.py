@@ -188,7 +188,7 @@ def _list_context(request, user_list: UserList) -> dict:
             "title_id", flat=True
         )
     )
-    progress = shows.progress(request.user, [t for t in titles if not t.is_movie])
+    progress = shows.progress(request.user, [t for t in titles if not t.is_movie], seasons=True)
     following = shows.followed_ids(request.user, titles)
     for item in all_items:
         item.translation = translations.get(item.title_id)
@@ -720,7 +720,7 @@ def _show_context(request, show: Title) -> dict:
 
 def _progress_context(request, show: Title) -> dict:
     """Progress line at the top: "12 of 26 episodes watched · Next: S2 E5 …"."""
-    progress = shows.progress(request.user, [show])[show.pk]
+    progress = shows.progress(request.user, [show], seasons=True)[show.pk]
     next_name = ""
     if progress.next_episode is not None:
         names = shows.episode_names([progress.next_episode], request.user.effective_tmdb_language)

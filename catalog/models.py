@@ -141,6 +141,10 @@ _STATUS_LABELS = {
 }
 
 
+# TMDB status of shows that won't get new seasons (or episodes)
+FINISHED_STATUSES = ("Ended", "Canceled")
+
+
 def status_label(status: str) -> str:
     """Translated TMDB status; unknown values are shown as TMDB sends them."""
     return _STATUS_LABELS.get(status, status)
@@ -298,6 +302,9 @@ class Episode(models.Model):
     # Empty or in the future: not aired yet, can't be marked as watched
     air_date = models.DateField(_("air date"), null=True, blank=True)
     runtime = models.PositiveSmallIntegerField(_("runtime (minutes)"), null=True, blank=True)
+    # TMDB's episode_type "finale": the season's last episode. While the last known episode
+    # isn't one, TMDB may still add episodes (see shows.SeasonAvailability)
+    is_finale = models.BooleanField(_("season finale"), default=False)
 
     class Meta:
         verbose_name = _("episode")

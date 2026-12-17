@@ -82,6 +82,32 @@ def test_dashboard_shows_next_episode_and_announcement(auth_client, user, show, 
     assert fake_tmdb.requests == []
 
 
+def test_new_season_label_until_the_season_is_started(auth_client, user, show):
+    """ "Dark" has ended, so its season 3 is complete; a later episode makes it running."""
+    for number in (1, 2):
+        shows.mark_season(user, show.seasons.get(number=number))
+
+    content = auth_client.get(reverse("core:dashboard")).content.decode()
+
+    card = content.split(f'id="watching-{show.pk}"')[1].split("</li>")[0]
+    assert "Staffel 3 komplett" in card
+
+    Episode.objects.filter(season__show=show, season__number=3, number=8).update(
+        air_date=timezone.localdate() + timedelta(days=3)
+    )
+    content = auth_client.get(reverse("core:dashboard")).content.decode()
+
+    card = content.split(f'id="watching-{show.pk}"')[1].split("</li>")[0]
+    assert "7/8 verfügbar" in card
+    assert "Finale" not in card  # the date only on the show page
+
+    response = auth_client.post(reverse("core:watch_next", args=[show.tmdb_id]), headers=HTMX)
+
+    content = response.content.decode()
+    assert "S3 E2" in content
+    assert "season-label" not in content
+
+
 def test_followed_shows_without_announcements(auth_client, user, show):
     shows.set_following(user, show, True)
 

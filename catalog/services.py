@@ -508,12 +508,13 @@ def save_seasons(show: Title, seasons: dict[int, dict], language: str) -> None:
                 tmdb_id=data.get("id"),
                 air_date=_parse_date(data.get("air_date")),
                 runtime=data.get("runtime"),
+                is_finale=data.get("episode_type") == "finale",
             )
             for (season_number, episode_number), data in episodes.items()
         ],
         update_conflicts=True,
         unique_fields=["season", "number"],
-        update_fields=["tmdb_id", "air_date", "runtime"],
+        update_fields=["tmdb_id", "air_date", "runtime", "is_finale"],
     )
     stored = Episode.objects.filter(season__show=show).values_list("season__number", "number", "pk")
     episode_ids = {}

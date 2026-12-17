@@ -255,6 +255,27 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   two lines at most, then "…": on one line a phone only showed about 15 characters of the
   episode name. Rejected: the name on a line of its own with the code next to the progress
   bar (the code is what you look for when you continue, and it read as part of "23/30").
+- **New seasons: "complete" or "still airing":** for viewers who wait until a season is
+  out completely instead of watching week by week. When the user watches a show but hasn't
+  started the season of its next episode, a pill below the episode says "✓ Season 3
+  complete" (green) or "◷ 4/10 available" (red); the show page adds the finale date
+  ("· finale on 22/01/2027"). The pill is on the dashboard, in both list views and in the
+  show page's progress line; on the show page every running season also gets the red
+  pill in its info line (complete seasons get none there: almost all of them are). Once
+  the user marks an episode of the season, the pill goes away (they have decided). Not
+  for shows never started: every ended show in a list would say "Season 1 complete".
+  A season is **complete** when all its episodes have aired and TMDB won't add more: the
+  last episode is marked as the finale (TMDB's `episode_type`, stored as
+  `Episode.is_finale`), a later season exists, or the show has ended or was canceled. It is
+  **running** while some episodes have aired and others are still to come (later date or
+  none yet). TMDB lists all announced episodes of a season with their dates, but for some
+  shows it adds them bit by bit; then all known episodes have aired without a finale, and
+  we show nothing rather than a wrong "complete". Checked against real data (December
+  2026): TMDB marks the last episode of a season as the finale, also before it airs; the
+  growing seasons of long-running shows have no finale yet. Rejected: hiding running
+  seasons from "Continue watching" until they are complete (a setting per show; maybe
+  later), and a neutral color for "available" (the red reads as "not yet", which is the
+  point).
 - **Continue watching order:** always by hand, no sort setting; three rules decide it
   (`catalog.dashboard._order`):
   - **Marking an episode puts the show first**, wherever it is marked (dashboard, list,
@@ -647,7 +668,8 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
 - `Invitation`: token, optional e-mail, note, `created_by`, `expires_at`, `used_by`.
 - `Title` (`tmdb_id` + `media_type`) with language-neutral data (dates, status, networks,
   streaming providers, movie release dates and age ratings per region, rating); `TitleTranslation` per language (name, description,
-  poster). `Season` and `Episode` (numbers, air dates, runtime) with translation tables.
+  poster). `Season` and `Episode` (numbers, air dates, runtime, season finale) with translation
+  tables.
 - `UserList` and `ListItem`.
 - `UserSeries`: user, show, `following`, `followed_at`, `status` ("watching" is set on the
   first mark).

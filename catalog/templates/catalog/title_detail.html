@@ -85,6 +85,9 @@
                     <br>{% translate "Next:" %}
                     <a href="?season={{ progress.next_episode.season.number }}#episode-{{ progress.next_episode.season.number }}-{{ progress.next_episode.number }}">
                       <strong>{{ progress.next_episode.code }}</strong>{% if next_name %} {{ next_name }}{% endif %}</a>
+                    {% if progress.season_label %}
+                      {% include "catalog/_season_label.html" with state=progress.season_label finale=True %}
+                    {% endif %}
                   {% endif %}
                 {% endif %}
               {% else %}

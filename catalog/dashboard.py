@@ -11,7 +11,8 @@ Rules (see docs/design.md):
   shows stay while their current season is running ("waiting"): the next episode of a
   season that has already started airs later. They show its date instead of the check
   button and come after the others, soonest first. A season that hasn't started yet is
-  an announcement instead.
+  an announcement instead. When the user hasn't started the next episode's season, it is
+  labeled "Season 3 complete" or "4/10 available" (catalog.shows.SeasonAvailability).
 - "Announcements": seasons (without specials) of followed shows that start between today
   and ANNOUNCEMENT_MONTHS months from now, soonest first. A season starts with its first
   episode (like on the show page); TMDB's season date only counts if no episode has a date
@@ -114,7 +115,8 @@ class _Watching:
     waiting_for: dict[int, Episode]
 
 
-def _watching(user) -> _Watching:
+def _watching(user, *, seasons: bool = False) -> _Watching:
+    """`seasons`: also the next episode's season availability (for its label)."""
     series = {
         row.title_id: row
         for row in UserSeries.objects.filter(
@@ -122,7 +124,7 @@ def _watching(user) -> _Watching:
         ).select_related("title")
     }
     show_list = [row.title for row in series.values()]
-    progress = shows.progress(user, show_list)
+    progress = shows.progress(user, show_list, seasons=seasons)
     started = [show for show in show_list if progress[show.pk].started]
     ready = [show for show in started if progress[show.pk].next_episode is not None]
     waiting_for = _waiting_for(
@@ -226,7 +228,7 @@ def continue_watching(user, language: str) -> list[WatchingEntry]:
     """Followed shows the user is watching: those with a next episode (order: `_order`),
     then caught-up shows waiting for the next episode of a running season (soonest
     first)."""
-    watching = _watching(user)
+    watching = _watching(user, seasons=True)
     progress, waiting_for = watching.progress, watching.waiting_for
     show_list = watching.ready + watching.waiting
     if not show_list:

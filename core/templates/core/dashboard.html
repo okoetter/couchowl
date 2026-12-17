@@ -52,6 +52,9 @@
                         <span class="watching-next">
                           <span class="nowrap">{{ code }}</span>{% if entry.next_name %} · {{ entry.next_name }}{% endif %}
                         </span>
+                        {% if entry.progress.season_label %}
+                          {% include "catalog/_season_label.html" with state=entry.progress.season_label %}
+                        {% endif %}
                         {% blocktranslate asvar progress_label with watched=entry.progress.watched aired=entry.progress.aired %}{{ watched }} of {{ aired }} episodes watched{% endblocktranslate %}
                         <span class="watching-progress" title="{{ progress_label }}">
                           <progress value="{{ entry.progress.watched }}" max="{{ entry.progress.aired }}" aria-label="{{ progress_label }}"></progress>

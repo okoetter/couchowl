@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Couch Owl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 18:31+0100\n"
+"POT-Creation-Date: 2026-12-17 20:37+0100\n"
 "PO-Revision-Date: 2026-11-06 18:50+0100\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -29,7 +29,7 @@ msgid "Password reset link for %(user)s"
 msgstr "Link zum Zurücksetzen des Passworts für %(user)s"
 
 #: accounts/admin.py:38 accounts/admin.py:64 catalog/models.py:49
-#: catalog/models.py:375 imports/models.py:76
+#: catalog/models.py:382 imports/models.py:76
 msgid "status"
 msgstr "Status"
 
@@ -212,7 +212,7 @@ msgstr "Nur für Admins sichtbar."
 msgid "created by"
 msgstr "erstellt von"
 
-#: accounts/models.py:127 catalog/models.py:162 imports/models.py:35
+#: accounts/models.py:127 catalog/models.py:166 imports/models.py:35
 msgid "created at"
 msgstr "erstellt am"
 
@@ -584,9 +584,9 @@ msgstr "Du hast schon eine Liste mit diesem Namen."
 msgid "Watched on"
 msgstr "Gesehen am"
 
-#: catalog/forms.py:43 catalog/templates/catalog/_seasons.html:80
-#: catalog/templates/catalog/_seasons.html:160
-#: catalog/templates/catalog/title_detail.html:121
+#: catalog/forms.py:43 catalog/templates/catalog/_seasons.html:83
+#: catalog/templates/catalog/_seasons.html:163
+#: catalog/templates/catalog/title_detail.html:124
 msgid "Date unknown"
 msgstr "Datum unbekannt"
 
@@ -606,7 +606,7 @@ msgstr "Gefolgte Serien"
 msgid "Movie"
 msgstr "Film"
 
-#: catalog/models.py:15 catalog/models.py:246 catalog/models.py:367
+#: catalog/models.py:15 catalog/models.py:250 catalog/models.py:374
 msgid "TV show"
 msgstr "Serie"
 
@@ -642,7 +642,7 @@ msgstr "Manuell"
 msgid "type"
 msgstr "Typ"
 
-#: catalog/models.py:43 catalog/models.py:297
+#: catalog/models.py:43 catalog/models.py:301
 msgid "TMDB ID"
 msgstr "TMDB-ID"
 
@@ -686,7 +686,7 @@ msgstr "TMDB-Stimmen"
 msgid "updated at"
 msgstr "aktualisiert am"
 
-#: catalog/models.py:71 catalog/models.py:109 catalog/models.py:188
+#: catalog/models.py:71 catalog/models.py:109 catalog/models.py:192
 msgid "title"
 msgstr "Titel"
 
@@ -694,16 +694,16 @@ msgstr "Titel"
 msgid "titles"
 msgstr "Titel"
 
-#: catalog/models.py:112 catalog/models.py:276 catalog/models.py:329
+#: catalog/models.py:112 catalog/models.py:280 catalog/models.py:336
 msgid "language"
 msgstr "Sprache"
 
-#: catalog/models.py:113 catalog/models.py:161 catalog/models.py:277
-#: catalog/models.py:330
+#: catalog/models.py:113 catalog/models.py:165 catalog/models.py:281
+#: catalog/models.py:337
 msgid "name"
 msgstr "Name"
 
-#: catalog/models.py:114 catalog/models.py:278 catalog/models.py:331
+#: catalog/models.py:114 catalog/models.py:282 catalog/models.py:338
 msgid "description"
 msgstr "Beschreibung"
 
@@ -759,137 +759,141 @@ msgstr "Beendet"
 msgid "Pilot"
 msgstr "Pilotfolge"
 
-#: catalog/models.py:157 catalog/models.py:213 catalog/models.py:360
-#: catalog/models.py:394 imports/models.py:22
+#: catalog/models.py:161 catalog/models.py:217 catalog/models.py:367
+#: catalog/models.py:401 imports/models.py:22
 msgid "user"
 msgstr "Benutzer"
 
-#: catalog/models.py:164
+#: catalog/models.py:168
 msgid "sort order"
 msgstr "Sortierung"
 
-#: catalog/models.py:168 catalog/models.py:185 imports/models.py:31
+#: catalog/models.py:172 catalog/models.py:189 imports/models.py:31
 msgid "list"
 msgstr "Liste"
 
-#: catalog/models.py:169
+#: catalog/models.py:173
 msgid "lists"
 msgstr "Listen"
 
-#: catalog/models.py:190
+#: catalog/models.py:194
 msgid "added at"
 msgstr "hinzugefügt am"
 
-#: catalog/models.py:193 catalog/models.py:378 imports/models.py:70
+#: catalog/models.py:197 catalog/models.py:385 imports/models.py:70
 msgid "position"
 msgstr "Position"
 
-#: catalog/models.py:196
+#: catalog/models.py:200
 msgid "list entry"
 msgstr "Listeneintrag"
 
-#: catalog/models.py:197
+#: catalog/models.py:201
 msgid "list entries"
 msgstr "Listeneinträge"
 
-#: catalog/models.py:219
+#: catalog/models.py:223
 msgid "movie"
 msgstr "Film"
 
-#: catalog/models.py:225 catalog/models.py:402
+#: catalog/models.py:229 catalog/models.py:409
 msgid "watched on"
 msgstr "gesehen am"
 
-#: catalog/models.py:228
+#: catalog/models.py:232
 msgid "watched movie"
 msgstr "gesehener Film"
 
-#: catalog/models.py:229
+#: catalog/models.py:233
 msgid "watched movies"
 msgstr "gesehene Filme"
 
-#: catalog/models.py:251 catalog/models.py:295
+#: catalog/models.py:255 catalog/models.py:299
 msgid "number"
 msgstr "Nummer"
 
-#: catalog/models.py:252 catalog/models.py:299
+#: catalog/models.py:256 catalog/models.py:303
 msgid "air date"
 msgstr "Ausstrahlung"
 
-#: catalog/models.py:255 catalog/models.py:274 catalog/models.py:293
+#: catalog/models.py:259 catalog/models.py:278 catalog/models.py:297
 msgid "season"
 msgstr "Staffel"
 
-#: catalog/models.py:256
+#: catalog/models.py:260
 msgid "seasons"
 msgstr "Staffeln"
 
-#: catalog/models.py:281
+#: catalog/models.py:285
 msgid "season translation"
 msgstr "Staffel-Übersetzung"
 
-#: catalog/models.py:282
+#: catalog/models.py:286
 msgid "season translations"
 msgstr "Staffel-Übersetzungen"
 
-#: catalog/models.py:300
+#: catalog/models.py:304
 msgid "runtime (minutes)"
 msgstr "Laufzeit (Minuten)"
 
-#: catalog/models.py:303 catalog/models.py:327 catalog/models.py:399
+#: catalog/models.py:307
+msgid "season finale"
+msgstr "Staffelfinale"
+
+#: catalog/models.py:310 catalog/models.py:334 catalog/models.py:406
 msgid "episode"
 msgstr "Folge"
 
-#: catalog/models.py:304
+#: catalog/models.py:311
 msgid "episodes"
 msgstr "Folgen"
 
-#: catalog/models.py:316
+#: catalog/models.py:323
 #, python-format
 msgid "S%(season)s E%(episode)s"
 msgstr "S%(season)s E%(episode)s"
 
-#: catalog/models.py:334
+#: catalog/models.py:341
 msgid "episode translation"
 msgstr "Folgen-Übersetzung"
 
-#: catalog/models.py:335
+#: catalog/models.py:342
 msgid "episode translations"
 msgstr "Folgen-Übersetzungen"
 
-#: catalog/models.py:354
+#: catalog/models.py:361
 msgid "Watching"
 msgstr "Schaue gerade"
 
-#: catalog/models.py:355
+#: catalog/models.py:362
 msgid "Paused"
 msgstr "Pausiert"
 
-#: catalog/models.py:356
+#: catalog/models.py:363
 msgid "Finished"
 msgstr "Fertig"
 
-#: catalog/models.py:372
+#: catalog/models.py:379
 msgid "following"
 msgstr "gefolgt"
 
-#: catalog/models.py:373
+#: catalog/models.py:380
 msgid "followed since"
 msgstr "gefolgt seit"
 
-#: catalog/models.py:381
+#: catalog/models.py:388
 msgid "user show"
 msgstr "Serie eines Nutzers"
 
-#: catalog/models.py:382
+#: catalog/models.py:389
 msgid "user shows"
 msgstr "Serien der Nutzer"
 
-#: catalog/models.py:405
+#: catalog/models.py:412
 msgid "watched episode"
 msgstr "gesehene Folge"
 
-#: catalog/models.py:406
+#: catalog/models.py:413
 msgid "watched episodes"
 msgstr "gesehene Folgen"
 
@@ -909,16 +913,16 @@ msgstr "Leihen"
 msgid "Buy"
 msgstr "Kaufen"
 
-#: catalog/shows.py:313
+#: catalog/shows.py:402
 msgid "Specials"
 msgstr "Specials"
 
-#: catalog/shows.py:314
+#: catalog/shows.py:403
 #, python-format
 msgid "Season %(number)s"
 msgstr "Staffel %(number)s"
 
-#: catalog/shows.py:330
+#: catalog/shows.py:419
 #, python-format
 msgid "Episode %(number)s"
 msgstr "Folge %(number)s"
@@ -1053,10 +1057,10 @@ msgid "To the bottom"
 msgstr "Ganz nach unten"
 
 #: catalog/templates/catalog/_poster_progress.html:9
-#: catalog/templates/catalog/_watched_badge.html:24
+#: catalog/templates/catalog/_watched_badge.html:29
 #: catalog/templates/catalog/_watched_button.html:24
 #: catalog/templates/catalog/title_detail.html:81
-#: core/templates/core/dashboard.html:57
+#: core/templates/core/dashboard.html:60
 #, python-format
 msgid "%(watched)s of %(aired)s episodes watched"
 msgstr "%(watched)s von %(aired)s Folgen gesehen"
@@ -1069,6 +1073,26 @@ msgstr "„%(name)s“ von der Liste entfernen"
 #: catalog/templates/catalog/_remove_button.html:14
 msgid "Remove from list"
 msgstr "Von der Liste entfernen"
+
+#: catalog/templates/catalog/_season_label.html:9
+#, python-format
+msgid "Season %(number)s complete"
+msgstr "Staffel %(number)s komplett"
+
+#: catalog/templates/catalog/_season_label.html:11
+#, python-format
+msgid "%(aired)s/%(total)s available"
+msgstr "%(aired)s/%(total)s verfügbar"
+
+#: catalog/templates/catalog/_season_label.html:11
+#, python-format
+msgid "%(aired)s of %(total)s episodes available"
+msgstr "%(aired)s von %(total)s Folgen verfügbar"
+
+#: catalog/templates/catalog/_season_label.html:11
+#, python-format
+msgid "finale on %(date)s"
+msgstr "Finale am %(date)s"
 
 #: catalog/templates/catalog/_seasons.html:11
 msgid "Seasons"
@@ -1088,7 +1112,7 @@ msgid "Mark “%(name)s” as not watched"
 msgstr "„%(name)s“ als nicht gesehen markieren"
 
 #: catalog/templates/catalog/_seasons.html:27
-#: catalog/templates/catalog/_seasons.html:113
+#: catalog/templates/catalog/_seasons.html:116
 #: catalog/templates/catalog/_watched_button.html:28
 #: catalog/templates/catalog/_watched_button.html:49
 msgid "Watched – click to undo"
@@ -1110,7 +1134,7 @@ msgid "Mark all aired episodes as watched"
 msgstr "Alle ausgestrahlten Folgen als gesehen markieren"
 
 #: catalog/templates/catalog/_seasons.html:39
-#: catalog/templates/catalog/_seasons.html:124
+#: catalog/templates/catalog/_seasons.html:127
 msgid "Not aired yet"
 msgstr "Noch nicht ausgestrahlt"
 
@@ -1121,98 +1145,98 @@ msgid_plural "%(counter)s episodes"
 msgstr[0] "%(counter)s Folge"
 msgstr[1] "%(counter)s Folgen"
 
-#: catalog/templates/catalog/_seasons.html:51
-#: catalog/templates/catalog/_watched_badge.html:20
+#: catalog/templates/catalog/_seasons.html:54
+#: catalog/templates/catalog/_watched_badge.html:25
 #: catalog/templates/catalog/search.html:45
-#: catalog/templates/catalog/title_detail.html:113 catalog/views.py:222
+#: catalog/templates/catalog/title_detail.html:116 catalog/views.py:222
 #: imports/templates/imports/import.html:157
 msgid "Watched"
 msgstr "Gesehen"
 
-#: catalog/templates/catalog/_seasons.html:53
+#: catalog/templates/catalog/_seasons.html:56
 #, python-format
 msgid "%(watched)s/%(aired)s watched"
 msgstr "%(watched)s/%(aired)s gesehen"
 
-#: catalog/templates/catalog/_seasons.html:56
+#: catalog/templates/catalog/_seasons.html:59
 #, python-format
 msgid "last on %(date)s"
 msgstr "zuletzt am %(date)s"
 
-#: catalog/templates/catalog/_seasons.html:67
+#: catalog/templates/catalog/_seasons.html:70
 msgid "Show episodes"
 msgstr "Folgen anzeigen"
 
-#: catalog/templates/catalog/_seasons.html:76
+#: catalog/templates/catalog/_seasons.html:79
 msgid "Season watched"
 msgstr "Staffel gesehen"
 
-#: catalog/templates/catalog/_seasons.html:78
-#: catalog/templates/catalog/title_detail.html:119
+#: catalog/templates/catalog/_seasons.html:81
+#: catalog/templates/catalog/title_detail.html:122
 #, python-format
 msgid "on %(date)s"
 msgstr "am %(date)s"
 
-#: catalog/templates/catalog/_seasons.html:82
-#: catalog/templates/catalog/_seasons.html:162
-#: catalog/templates/catalog/title_detail.html:123
+#: catalog/templates/catalog/_seasons.html:85
+#: catalog/templates/catalog/_seasons.html:165
+#: catalog/templates/catalog/title_detail.html:126
 msgid "change"
 msgstr "ändern"
 
-#: catalog/templates/catalog/_seasons.html:91
+#: catalog/templates/catalog/_seasons.html:94
 msgid "Applies to all episodes of this season."
 msgstr "Gilt für alle Folgen dieser Staffel."
 
-#: catalog/templates/catalog/_seasons.html:92
-#: catalog/templates/catalog/_seasons.html:172
-#: catalog/templates/catalog/title_detail.html:134
+#: catalog/templates/catalog/_seasons.html:95
+#: catalog/templates/catalog/_seasons.html:175
+#: catalog/templates/catalog/title_detail.html:137
 msgid "Save date"
 msgstr "Datum speichern"
 
-#: catalog/templates/catalog/_seasons.html:112
+#: catalog/templates/catalog/_seasons.html:115
 #, python-format
 msgid "Mark %(code)s as not watched"
 msgstr "%(code)s als nicht gesehen markieren"
 
-#: catalog/templates/catalog/_seasons.html:117
+#: catalog/templates/catalog/_seasons.html:120
 #: catalog/templates/catalog/_watched_button.html:34
-#: core/templates/core/dashboard.html:75
+#: core/templates/core/dashboard.html:78
 #, python-format
 msgid "Mark %(code)s as watched"
 msgstr "%(code)s als gesehen markieren"
 
-#: catalog/templates/catalog/_seasons.html:118
+#: catalog/templates/catalog/_seasons.html:121
 #: catalog/templates/catalog/_watched_button.html:53
-#: catalog/templates/catalog/title_detail.html:150
+#: catalog/templates/catalog/title_detail.html:153
 msgid "Mark as watched"
 msgstr "Als gesehen markieren"
 
-#: catalog/templates/catalog/_seasons.html:145
+#: catalog/templates/catalog/_seasons.html:148
 msgid "Air date unknown"
 msgstr "Termin unbekannt"
 
-#: catalog/templates/catalog/_seasons.html:149
+#: catalog/templates/catalog/_seasons.html:152
 #, python-format
 msgid "Airs on %(date)s"
 msgstr "Erscheint am %(date)s"
 
-#: catalog/templates/catalog/_seasons.html:151
+#: catalog/templates/catalog/_seasons.html:154
 #, python-format
 msgid "%(minutes)s min"
 msgstr "%(minutes)s Min."
 
-#: catalog/templates/catalog/_seasons.html:155
+#: catalog/templates/catalog/_seasons.html:158
 msgid "Change date"
 msgstr "Datum ändern"
 
-#: catalog/templates/catalog/_watched_badge.html:14
-#: catalog/templates/catalog/_watched_badge.html:22
+#: catalog/templates/catalog/_watched_badge.html:16
+#: catalog/templates/catalog/_watched_badge.html:27
 #: catalog/templates/catalog/title_detail.html:85
 msgid "Next:"
 msgstr "Als Nächstes:"
 
 #: catalog/templates/catalog/_watched_button.html:33
-#: core/templates/core/dashboard.html:74
+#: core/templates/core/dashboard.html:77
 #, python-format
 msgid "Mark %(code)s of “%(name)s” as watched"
 msgstr "%(code)s von „%(name)s“ als gesehen markieren"
@@ -1364,7 +1388,7 @@ msgstr ""
 "Suche hinzu: Dann wird automatisch eine „Watchlist“ angelegt."
 
 #: catalog/templates/catalog/lists.html:36
-#: core/templates/core/dashboard.html:95
+#: core/templates/core/dashboard.html:98
 #, python-format
 msgid ""
 "Moving from another app? <a href=\"%(import_url)s\">Import a list of titles."
@@ -1433,101 +1457,101 @@ msgstr "Gefolgt"
 msgid "All episodes watched"
 msgstr "Alle Folgen gesehen"
 
-#: catalog/templates/catalog/title_detail.html:91
+#: catalog/templates/catalog/title_detail.html:94
 msgid "No episodes have aired yet."
 msgstr "Noch keine Folge ausgestrahlt."
 
-#: catalog/templates/catalog/title_detail.html:99
+#: catalog/templates/catalog/title_detail.html:102
 msgid "Mark all episodes of this show as not watched?"
 msgstr "Alle Folgen dieser Serie als nicht gesehen markieren?"
 
-#: catalog/templates/catalog/title_detail.html:101
+#: catalog/templates/catalog/title_detail.html:104
 msgid "Mark all as not watched"
 msgstr "Alle als nicht gesehen markieren"
 
-#: catalog/templates/catalog/title_detail.html:142
+#: catalog/templates/catalog/title_detail.html:145
 msgid "Mark as not watched"
 msgstr "Als nicht gesehen markieren"
 
-#: catalog/templates/catalog/title_detail.html:160
+#: catalog/templates/catalog/title_detail.html:163
 msgid "No description available."
 msgstr "Keine Beschreibung vorhanden."
 
-#: catalog/templates/catalog/title_detail.html:165
+#: catalog/templates/catalog/title_detail.html:168
 #, python-format
 msgid "Available in %(region_name)s"
 msgstr "Verfügbar in %(region_name)s"
 
-#: catalog/templates/catalog/title_detail.html:193
+#: catalog/templates/catalog/title_detail.html:196
 #, python-format
 msgid "Starts on %(starts)s on %(networks)s."
 msgstr "Startet am %(starts)s bei %(networks)s."
 
-#: catalog/templates/catalog/title_detail.html:195
+#: catalog/templates/catalog/title_detail.html:198
 #, python-format
 msgid "Starts on %(starts)s."
 msgstr "Startet am %(starts)s."
 
-#: catalog/templates/catalog/title_detail.html:197
+#: catalog/templates/catalog/title_detail.html:200
 #, python-format
 msgid "Offers in %(region_name)s usually follow at the start."
 msgstr "Angebote für %(region_name)s folgen meist zum Start."
 
-#: catalog/templates/catalog/title_detail.html:199
+#: catalog/templates/catalog/title_detail.html:202
 msgid "No start date known yet."
 msgstr "Noch kein Starttermin bekannt."
 
-#: catalog/templates/catalog/title_detail.html:202
+#: catalog/templates/catalog/title_detail.html:205
 #, python-format
 msgid ""
 "In cinemas in %(region_name)s on %(theatrical)s, digital from %(digital)s."
 msgstr ""
 "Kinostart in %(region_name)s am %(theatrical)s, digital ab %(digital)s."
 
-#: catalog/templates/catalog/title_detail.html:204
+#: catalog/templates/catalog/title_detail.html:207
 #, python-format
 msgid "In cinemas in %(region_name)s on %(theatrical)s."
 msgstr "Kinostart in %(region_name)s am %(theatrical)s."
 
-#: catalog/templates/catalog/title_detail.html:206
+#: catalog/templates/catalog/title_detail.html:209
 msgid "Streaming offers usually follow after the cinema release."
 msgstr "Streaming-Angebote folgen meist nach dem Kinostart."
 
-#: catalog/templates/catalog/title_detail.html:208
+#: catalog/templates/catalog/title_detail.html:211
 #, python-format
 msgid "Digital from %(digital)s in %(region_name)s."
 msgstr "Digital ab %(digital)s in %(region_name)s."
 
-#: catalog/templates/catalog/title_detail.html:209
+#: catalog/templates/catalog/title_detail.html:212
 msgid "Streaming offers usually follow at the digital release."
 msgstr "Streaming-Angebote folgen meist zum digitalen Start."
 
-#: catalog/templates/catalog/title_detail.html:211
+#: catalog/templates/catalog/title_detail.html:214
 #, python-format
 msgid "Comes out on %(starts)s (date for %(region_name)s not known yet)."
 msgstr ""
 "Erscheint am %(starts)s (Termin für %(region_name)s noch nicht bekannt)."
 
-#: catalog/templates/catalog/title_detail.html:213
+#: catalog/templates/catalog/title_detail.html:216
 msgid "No release date known yet."
 msgstr "Noch kein Erscheinungstermin bekannt."
 
-#: catalog/templates/catalog/title_detail.html:215
+#: catalog/templates/catalog/title_detail.html:218
 #, python-format
 msgid "No streaming offers known in %(region_name)s."
 msgstr "Keine Streaming-Angebote in %(region_name)s bekannt."
 
-#: catalog/templates/catalog/title_detail.html:219
+#: catalog/templates/catalog/title_detail.html:222
 #, python-format
 msgid "Original broadcaster: %(networks)s."
 msgstr "Originalausstrahlung: %(networks)s."
 
-#: catalog/templates/catalog/title_detail.html:236
+#: catalog/templates/catalog/title_detail.html:239
 msgctxt "followed by a date"
 msgid "Data from TMDB and JustWatch as of"
 msgstr "Daten von TMDB und JustWatch, Stand"
 
-#: catalog/templates/catalog/title_detail.html:238
+#: catalog/templates/catalog/title_detail.html:241
 msgid "Refresh data now"
 msgstr "Daten jetzt aktualisieren"
 
@@ -1778,7 +1802,7 @@ msgstr ""
 "halten). Serien, die auf die nächste Folge warten, bleiben am Ende. Eine "
 "abgehakte Folge holt eine Serie nach vorn."
 
-#: core/templates/core/dashboard.html:92
+#: core/templates/core/dashboard.html:95
 #, python-format
 msgid ""
 "Shows you are watching appear here with their next episode. Find a show in "
@@ -1789,22 +1813,22 @@ msgstr ""
 "Such dir eine Serie über die <a href=\"%(search_url)s\">Suche</a> und hak "
 "die erste Folge ab."
 
-#: core/templates/core/dashboard.html:105
+#: core/templates/core/dashboard.html:108
 msgid "Announcements"
 msgstr "Ankündigungen"
 
-#: core/templates/core/dashboard.html:106
+#: core/templates/core/dashboard.html:109
 #, python-format
 msgid "New seasons of followed shows in the next month"
 msgid_plural "New seasons of followed shows in the next %(months)s months"
 msgstr[0] "Neue Staffeln gefolgter Serien im nächsten Monat"
 msgstr[1] "Neue Staffeln gefolgter Serien in den nächsten %(months)s Monaten"
 
-#: core/templates/core/dashboard.html:114
+#: core/templates/core/dashboard.html:117
 msgid "All upcoming dates"
 msgstr "Alle Termine"
 
-#: core/templates/core/dashboard.html:116
+#: core/templates/core/dashboard.html:119
 #, python-format
 msgid "No new seasons announced for the next month."
 msgid_plural "No new seasons announced for the next %(months)s months."
@@ -1812,7 +1836,7 @@ msgstr[0] "Keine neuen Staffeln im nächsten Monat angekündigt."
 msgstr[1] ""
 "Keine neuen Staffeln in den nächsten %(months)s Monaten angekündigt."
 
-#: core/templates/core/dashboard.html:118 core/templates/core/upcoming.html:36
+#: core/templates/core/dashboard.html:121 core/templates/core/upcoming.html:36
 msgid ""
 "Follow shows to see their new seasons here. Use the “Follow” button on a "
 "show's page."

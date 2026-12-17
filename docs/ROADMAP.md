@@ -66,6 +66,8 @@ The reasons behind finished work are in [design.md](design.md).
 - [x] Lists: sort (date added, title, release, TMDB rating), saved per list
 - [x] Lists: manual order by drag and drop (sort order "Manual", arranged in edit mode)
 - [x] Dashboard: arrange "Continue watching" by hand (marking puts a show first)
+- [x] New seasons: "Season 3 complete" / "4/10 available" for a season not started yet
+  (dashboard, lists, show page with the finale date)
 - [x] Failed backups: notice for admins in the app and the admin, one e-mail per failure
   streak, job output in the container log
 - [ ] Failed TMDB sync (`sync_tmdb`) as a notice for admins too (it usually recovers by

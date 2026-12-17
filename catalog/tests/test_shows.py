@@ -347,6 +347,191 @@ def test_follow_and_unfollow(user, show):
     assert not shows.followed_shows(user).exists()
 
 
+# --- Rules: season availability ("Season 3 complete" / "4/10 available") ---------------------
+
+
+@pytest.fixture
+def returning(show):
+    """ "Dark" as a running show: its newest season isn't complete just because it aired."""
+    show.status = "Returning Series"
+    show.save(update_fields=["status"])
+    return show
+
+
+def finale(show, season, number=None):
+    """Mark the last episode of `season` (or episode `number`) as TMDB's season finale."""
+    episodes = Episode.objects.filter(season__show=show, season__number=season)
+    number = number or max(e.number for e in episodes)
+    episodes.filter(number=number).update(is_finale=True)
+
+
+def airs_later(show, season, *numbers, days=7):
+    """Let these episodes air `days` (and a week per further episode) from today."""
+    today = timezone.localdate()
+    for offset, number in enumerate(numbers):
+        Episode.objects.filter(season__show=show, season__number=season, number=number).update(
+            air_date=today + timedelta(days=days + 7 * offset)
+        )
+
+
+def season_label(user, show):
+    return shows.progress(user, [show], seasons=True)[show.pk].season_label
+
+
+def test_saving_episodes_stores_the_finale(db):
+    seasons = dark_seasons("de-DE")
+    seasons[3]["episodes"][-1]["episode_type"] = "finale"
+    seasons[2]["episodes"][3]["episode_type"] = "mid_season"
+    data = load_tmdb_fixture("tv_70523")
+
+    show = services.save_title("tv", data, "de-DE", seasons=seasons).title
+
+    assert list(Episode.objects.filter(season__show=show, is_finale=True)) == [episode(show, 3, 8)]
+
+
+def test_a_new_season_ending_with_the_finale_is_complete(user, returning):
+    for number in (1, 2):
+        shows.mark_season(user, returning.seasons.get(number=number))
+    finale(returning, 3)
+
+    label = season_label(user, returning)
+
+    assert (label.number, label.complete, label.running) == (3, True, False)
+
+
+def test_without_a_finale_the_newest_season_may_still_grow(user, returning):
+    for number in (1, 2):
+        shows.mark_season(user, returning.seasons.get(number=number))
+
+    progress = shows.progress(user, [returning], seasons=True)[returning.pk]
+
+    # All 8 known episodes aired, but TMDB may still add some: no label
+    assert not progress.season.complete
+    assert not progress.season.running
+    assert progress.season_label is None
+
+
+@pytest.mark.parametrize("status", ["Ended", "Canceled"])
+def test_the_last_season_of_a_finished_show_is_complete(user, returning, status):
+    returning.status = status
+    returning.save()
+    for number in (1, 2):
+        shows.mark_season(user, returning.seasons.get(number=number))
+
+    assert season_label(user, returning).complete
+
+
+def test_a_season_followed_by_another_one_is_complete(user, returning):
+    shows.mark_season(user, returning.seasons.get(number=1))
+
+    label = season_label(user, returning)
+
+    assert (label.number, label.complete) == (2, True)
+
+
+def test_a_season_with_episodes_still_to_come_is_running(user, returning):
+    for number in (1, 2):
+        shows.mark_season(user, returning.seasons.get(number=number))
+    finale(returning, 3)
+    airs_later(returning, 3, 5, 6, 7, 8)
+    Episode.objects.filter(season__show=returning, season__number=3, number=7).update(
+        air_date=None  # no date yet: still to come
+    )
+
+    label = season_label(user, returning)
+
+    assert (label.aired, label.total, label.complete, label.running) == (4, 8, False, True)
+    assert label.finale == timezone.localdate() + timedelta(days=28)
+
+
+def test_a_finale_without_a_date_gives_no_finale_date(user, returning):
+    for number in (1, 2):
+        shows.mark_season(user, returning.seasons.get(number=number))
+    Episode.objects.filter(season__show=returning, season__number=3, number=8).update(
+        air_date=None, is_finale=True
+    )
+
+    label = season_label(user, returning)
+
+    assert label.running
+    assert label.finale is None
+
+
+def test_no_label_once_the_season_is_started(user, returning):
+    shows.mark_season(user, returning.seasons.get(number=1))
+    shows.mark_episode(user, episode(returning, 2, 1))
+
+    assert shows.progress(user, [returning], seasons=True)[returning.pk].season.watched == 1
+    assert season_label(user, returning) is None
+
+
+def test_no_label_for_a_show_never_started(user, returning):
+    finale(returning, 1)
+
+    assert season_label(user, returning) is None
+
+
+def test_progress_only_looks_at_seasons_when_asked(user, returning):
+    shows.mark_season(user, returning.seasons.get(number=1))
+
+    assert shows.progress(user, [returning])[returning.pk].season is None
+
+
+def test_detail_page_labels_the_next_season_and_running_seasons(auth_client, user, returning):
+    for number in (1, 2):
+        shows.mark_season(user, returning.seasons.get(number=number))
+    finale(returning, 3)
+    airs_later(returning, 3, 5, 6, 7, 8)
+    finale_date = (timezone.localdate() + timedelta(days=28)).strftime("%d.%m.%Y")
+
+    content = auth_client.get(returning.get_absolute_url()).content.decode()
+
+    progress_line = content.split('id="show-progress"')[1].split("</p>")[0]
+    assert "4/8 verfügbar" in progress_line
+    assert "4 von 8 Folgen verfügbar" in progress_line  # for screen readers
+    assert f"Finale am {finale_date}" in progress_line
+    info = content.split('id="season-3-info"')[1].split("</small>")[0]
+    assert "season-label running inline" in info
+    assert f"Finale am {finale_date}" in info
+    # Complete seasons get no label on the detail page
+    assert "season-label" not in content.split('id="season-2-info"')[1].split("</small>")[0]
+
+
+def test_detail_page_labels_a_complete_new_season(auth_client, user, returning):
+    for number in (1, 2):
+        shows.mark_season(user, returning.seasons.get(number=number))
+    finale(returning, 3)
+
+    content = auth_client.get(returning.get_absolute_url()).content.decode()
+
+    progress_line = content.split('id="show-progress"')[1].split("</p>")[0]
+    assert "Staffel 3 komplett" in progress_line
+
+
+@pytest.mark.parametrize("layout", ["grid", "compact"])
+def test_lists_label_the_next_season(auth_client, user, returning, layout):
+    from catalog import lists as list_rules
+
+    user.list_layout = layout
+    user.save()
+    user_list = user.lists.create(name="Watchlist")
+    list_rules.add_to_list(user_list, returning)
+    for number in (1, 2):
+        shows.mark_season(user, returning.seasons.get(number=number))
+    finale(returning, 3)
+
+    content = auth_client.get(user_list.get_absolute_url()).content.decode()
+
+    assert "Staffel 3 komplett" in content
+
+    # After marking S3 E1 with the list's check button, the label disappears
+    url = reverse("catalog:list_item_watched", args=[user_list.pk, user_list.items.get().pk])
+    content = auth_client.post(url, headers=HTMX).content.decode()
+
+    assert "S3 E2" in content
+    assert "Staffel 3 komplett" not in content
+
+
 # --- Detail page ------------------------------------------------------------------------------
 
 

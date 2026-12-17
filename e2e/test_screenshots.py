@@ -532,6 +532,9 @@ PAGES = {
     # "Dark" completely watched (see watch_dark): the check mark undoes the whole show
     "list-grid-complete": show_list_grid,
     "list-compact-complete": show_list_compact,
+    # "Dark" watched up to its running season 3: "4/8 available" (see new_season_dark)
+    "list-grid-new-season": show_list_grid,
+    "list-compact-new-season": show_list_compact,
     "movie": show_movie,
     "movie-poster": show_movie_poster,
     "movie-many-offers": show_movie_many_offers,
@@ -543,6 +546,7 @@ PAGES = {
     "show-jump": show_show_jump,
     "show-earlier": show_show_earlier,
     "show-complete": show_show,
+    "show-new-season": show_show,
     # Hover effects: tinted rows, poster frame, bold text link
     "lists-hover": show_hover(show_lists, lambda p: p.get_by_role("link", name="Watchlist")),
     "search-hover": show_hover(show_search, lambda p: p.locator(".result-link").nth(1)),
@@ -682,6 +686,26 @@ def sample_lists(fake_tmdb, user):
             )
 
 
+def new_season_dark(user):
+    """ "Dark" watched up to its season 3, which is still running (4 of 8 episodes out)."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from catalog import shows
+    from catalog.models import Episode, Title
+
+    dark = Title.objects.get(tmdb_id=70523)
+    dark.status = "Returning Series"
+    dark.save()
+    shows.mark_season(user, dark.seasons.get(number=2))
+    for episode in Episode.objects.filter(season__show=dark, season__number=3):
+        if episode.number > 4:
+            episode.air_date = timezone.localdate() + timedelta(days=7 * (episode.number - 4))
+        episode.is_finale = episode.number == 8
+        episode.save()
+
+
 def watch_dark(user):
     """All aired episodes of "Dark" watched."""
     from catalog import shows
@@ -752,6 +776,18 @@ def sample_dashboard(fake_tmdb, user):
             )
         ),
     )
+    # New seasons not started yet: "Season 3 complete" ("Dark" has ended) and, for a show
+    # still running, "4/8 available"
+    complete = save_show(1005, "Neue Staffel komplett", [], "show3")
+    running = save_show(1006, "Neue Staffel läuft", [], "show1")
+    running.status = "Returning Series"
+    running.save()
+    for episode in Episode.objects.filter(season__show=running, season__number=3, number__gt=4):
+        episode.air_date = timezone.localdate() + timedelta(days=7 * (episode.number - 4))
+        episode.save()
+    for show in (complete, running):
+        for number in (1, 2):
+            shows.mark_season(user, show.seasons.get(number=number))
     colors = [(120, 40, 40), (40, 100, 60), (90, 70, 20)]
     for index, color in enumerate(colors, start=1):
         for size in ("w92", "w185"):
@@ -803,6 +839,8 @@ def test_screenshot(
         watch_dark(member)
     if name.endswith("-unfollowed"):
         unfollow_dark(member)
+    if name.endswith("-new-season"):
+        new_season_dark(member)
     if name.startswith(("dashboard", "upcoming")):
         sample_dashboard(fake_tmdb, member)
     provider_logos(fake_tmdb)

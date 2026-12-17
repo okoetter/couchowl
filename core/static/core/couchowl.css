@@ -577,6 +577,41 @@ button.danger.outline,
   white-space: nowrap;
 }
 
+/* "Season 3 complete" (green) / "4/10 available" (red) as a pill (_season_label.html).
+   On a line of its own but only as wide as its text (also in the flex column of the
+   dashboard cards); `.inline` within a line of text, moving to the next line as a whole.
+   The radius isn't fully round: in narrow grid columns the text wraps to a second line. */
+.season-label {
+  display: block;
+  width: fit-content;
+  margin-top: 0.15rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.7rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--pico-ins-color);
+  background: color-mix(in srgb, var(--pico-ins-color) 16%, transparent);
+}
+
+.season-label.running {
+  color: var(--pico-del-color);
+  background: color-mix(in srgb, var(--pico-del-color) 14%, transparent);
+}
+
+.season-label.inline {
+  display: inline-block;
+  margin-top: 0;
+}
+
+.season-label svg.icon {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.25em;
+  vertical-align: -0.15em;
+  stroke-width: 2.6;
+}
+
 /* A row with poster thumbnail and text that links to the detail page
    (search results, compact list), with an action button on the right. The row reaches
    into the page margin for the hover tint (see "Links on hover"); the separator line is

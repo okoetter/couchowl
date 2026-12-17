@@ -19,14 +19,12 @@ from django.db.models import Q
 from django.utils import timezone
 
 from . import services, tmdb
-from .models import MediaType, Title, TitleTranslation, UserSeries
+from .models import FINISHED_STATUSES, MediaType, Title, TitleTranslation, UserSeries
 
 logger = logging.getLogger(__name__)
 
 # The daily sync skips shows that were loaded within this time
 MAX_AGE = timedelta(hours=6)
-# TMDB status of shows that won't get new seasons
-FINISHED_STATUSES = ("Ended", "Canceled")
 
 
 @dataclass

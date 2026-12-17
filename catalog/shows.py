@@ -6,17 +6,21 @@ Rules (see docs/design.md):
 - A show counts as watched when all aired episodes (without specials) are watched.
 - The next episode is the first unwatched aired episode, in season/episode order.
 - The first watched episode of a show also follows it (see _start_watching).
+- A season is complete when all its episodes have aired and TMDB won't add more: the last
+  one is the finale, a later season exists or the show has ended. It is running while
+  episodes are still to come (see SeasonAvailability).
 """
 
 from dataclasses import dataclass
 from datetime import date
 
-from django.db.models import Count, Max, OuterRef, Q, Subquery
+from django.db.models import Count, Exists, Max, OuterRef, Q, Subquery
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from . import services
 from .models import (
+    FINISHED_STATUSES,
     Episode,
     EpisodeTranslation,
     Season,
@@ -28,12 +32,48 @@ from .models import (
 
 
 @dataclass
+class SeasonAvailability:
+    """Can a season be watched in one go? For "Season 3 complete" and "4/10 available".
+
+    `complete`: all episodes have aired and TMDB won't add more (the last one is marked as
+    the finale, a later season exists or the show has ended). `running`: some episodes
+    have aired, others are still to come (later or unknown date). Neither: all known
+    episodes have aired, but TMDB may still add some, so we can't tell (no label).
+    """
+
+    number: int
+    aired: int
+    total: int
+    complete: bool
+    finale: date | None = None  # air date of the finale, if TMDB marks the last episode
+    watched: int = 0  # episodes of this season the user has watched
+
+    @property
+    def running(self) -> bool:
+        return 0 < self.aired < self.total
+
+
+@dataclass
 class Progress:
     """How far a user is with a show (specials don't count)."""
 
     watched: int = 0
     aired: int = 0
     next_episode: Episode | None = None
+    season: SeasonAvailability | None = None  # of the next episode, see progress(seasons=…)
+
+    @property
+    def season_label(self) -> SeasonAvailability | None:
+        """The next episode's season of a show the user is watching, while they haven't
+        started that season, if it is complete or running: shown as "Season 3 complete" /
+        "4/10 available". Not for shows never started (every ended show in a list would
+        say "Season 1 complete")."""
+        season = self.season
+        if not self.started or season is None or season.watched:
+            return None
+        if not (season.complete or season.running):
+            return None
+        return season
 
     @property
     def complete(self) -> bool:
@@ -230,8 +270,9 @@ def watch_next(user, show: Title) -> Episode | None:
 # --- Progress ------------------------------------------------------------------------------------
 
 
-def progress(user, shows) -> dict[int, Progress]:
-    """Progress per show (by Title pk), in a few queries for any number of shows."""
+def progress(user, shows, *, seasons: bool = False) -> dict[int, Progress]:
+    """Progress per show (by Title pk), in a few queries for any number of shows.
+    `seasons`: also how available the next episode's season is (`Progress.season`)."""
     show_ids = [show.pk for show in shows]
     today = timezone.localdate()
     aired = dict(
@@ -260,7 +301,7 @@ def progress(user, shows) -> dict[int, Progress]:
     next_episodes = Episode.objects.select_related("season").in_bulk(
         [pk for pk in next_ids.values() if pk]
     )
-    return {
+    result = {
         show_id: Progress(
             watched=watched.get(show_id, 0),
             aired=aired.get(show_id, 0),
@@ -268,6 +309,53 @@ def progress(user, shows) -> dict[int, Progress]:
         )
         for show_id in show_ids
     }
+    if seasons:
+        _add_seasons(user, result, today)
+    return result
+
+
+def _add_seasons(user, progress: dict[int, Progress], today: date) -> None:
+    """Set `Progress.season` for the shows with a next episode (one query)."""
+    by_season = {p.next_episode.season_id: p for p in progress.values() if p.next_episode}
+    if not by_season:
+        return
+    seasons = _with_availability(Season.objects.filter(pk__in=by_season), today).annotate(
+        watched_count=Count(
+            "episodes__watched_by", filter=Q(episodes__watched_by__user=user), distinct=True
+        )
+    )
+    for season in seasons.select_related("show"):
+        availability = _availability(season, season.show)
+        availability.watched = season.watched_count
+        by_season[season.pk].season = availability
+
+
+def _with_availability(seasons, today: date):
+    """Seasons annotated with what _availability needs."""
+    last = Episode.objects.filter(season=OuterRef("pk")).order_by("-number")
+    return seasons.annotate(
+        episode_count=Count("episodes", distinct=True),
+        aired_count=Count("episodes", filter=Q(episodes__air_date__lte=today), distinct=True),
+        last_is_finale=Subquery(last.values("is_finale")[:1]),
+        last_air_date=Subquery(last.values("air_date")[:1]),
+        has_later=Exists(
+            Season.objects.filter(show=OuterRef("show"), number__gt=OuterRef("number"))
+        ),
+    )
+
+
+def _availability(season: Season, show: Title) -> SeasonAvailability:
+    """SeasonAvailability of a season annotated by _with_availability."""
+    total, aired = season.episode_count, season.aired_count
+    finale = bool(season.last_is_finale)
+    no_more = finale or season.has_later or show.status in FINISHED_STATUSES
+    return SeasonAvailability(
+        number=season.number,
+        aired=aired,
+        total=total,
+        complete=total > 0 and aired >= total and no_more,
+        finale=season.last_air_date if finale else None,
+    )
 
 
 def watched_show_ids(user, tmdb_ids) -> set[int]:
@@ -284,14 +372,13 @@ def seasons_overview(user, show: Title, language: str) -> list[Season]:
     """All seasons of a show for the detail page, specials last.
 
     Each season gets: `name`, `overview`, `episode_count`, `aired_count`, `watched_count`,
-    `last_watched` (date of the last watched episode), `complete` and `started`.
+    `last_watched` (date of the last watched episode), `complete`, `started` and `running`
+    (a SeasonAvailability while some episodes have aired and others are still to come).
     """
     today = timezone.localdate()
     mine = Q(episodes__watched_by__user=user)
     seasons = list(
-        show.seasons.annotate(
-            episode_count=Count("episodes", distinct=True),
-            aired_count=Count("episodes", filter=Q(episodes__air_date__lte=today), distinct=True),
+        _with_availability(show.seasons.all(), today).annotate(
             watched_count=Count("episodes__watched_by", filter=mine, distinct=True),
             last_watched=Max("episodes__watched_by__watched_at", filter=mine),
         )
@@ -305,6 +392,8 @@ def seasons_overview(user, show: Title, language: str) -> list[Season]:
         season.overview = text.overview if text else ""
         season.complete = season.aired_count > 0 and season.watched_count >= season.aired_count
         season.started = season.watched_count > 0
+        availability = None if season.is_specials else _availability(season, show)
+        season.running = availability if availability and availability.running else None
     return sorted(seasons, key=lambda season: (season.is_specials, season.number))
 
 

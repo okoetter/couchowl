@@ -47,6 +47,9 @@
           {% partialdef season-info inline %}
             <small id="season-{{ season.number }}-info" class="season-info"{% if oob %} hx-swap-oob="true"{% endif %}>
               {% blocktranslate count counter=season.episode_count %}{{ counter }} episode{% plural %}{{ counter }} episodes{% endblocktranslate %}{% if season.air_date %} · {{ season.air_date.year }}{% endif %}
+              {% if season.running %}
+                · {% include "catalog/_season_label.html" with state=season.running inline=True finale=True %}
+              {% endif %}
               {% if season.complete %}
                 · <span class="watched-badge">✓ {% translate "Watched" %}</span>
               {% elif season.started %}

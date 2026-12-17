@@ -7,11 +7,16 @@
   code stays together, so narrow screens can break after "Next:".
   Grid (`corner`): only "▶ S1 E3" (screen readers say "Next:"), never broken; the check on
   the poster shows "watched", the bar on the poster the progress (_poster_progress.html).
+  Both: "Season 3 complete" / "4/10 available" below, for a season not started yet
+  (_season_label.html).
 {% endcomment %}
 {% if corner %}
   <small id="watched-badge-{{ item.pk }}" class="next-episode"{% if oob %} hx-swap-oob="true"{% endif %}>
     {% if not item.watched and item.progress.next_episode %}
       <span class="nowrap"><svg viewBox="0 0 24 24" class="icon play-icon" role="img" aria-label="{% translate 'Next:' %}"><title>{% translate "Next:" %}</title><path d="M7 4l13 8-13 8z"/></svg>{{ item.progress.next_episode.code }}</span>
+      {% if item.progress.season_label %}
+        {% include "catalog/_season_label.html" with state=item.progress.season_label %}
+      {% endif %}
     {% endif %}
   </small>
 {% else %}
@@ -26,6 +31,9 @@
           <progress value="{{ item.progress.watched }}" max="{{ item.progress.aired }}" aria-label="{{ progress_label }}"></progress>
           <small aria-hidden="true">{{ item.progress.watched }}/{{ item.progress.aired }}</small>
         </span>
+      {% endif %}
+      {% if item.progress.season_label %}
+        {% include "catalog/_season_label.html" with state=item.progress.season_label %}
       {% endif %}
     {% endif %}
   </div>

@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- New seasons of shows you watch say whether you can watch them in one go: "Season 3
+  complete" or "4/10 available" on the dashboard, in lists and on the show page (there
+  with the date of the finale). It disappears once you start the season. Complete means
+  TMDB marks the last episode as the finale, a later season exists or the show has
+  ended; the daily sync adds the finale markers to shows already stored
+
 ## [1.2.0] - 2026-12-17
 
 For the full list of changes see the release candidates below

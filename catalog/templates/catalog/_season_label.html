@@ -1,0 +1,12 @@
+{% load i18n %}
+{% comment %}
+  How available a season is (`state`: catalog.shows.SeasonAvailability): a green pill
+  "✓ Season 3 complete" or a red one "◷ 4/10 available" (screen readers: "4 of 10 episodes
+  available"). `finale`: the running one adds "· finale on 22/01/2027" if TMDB knows it.
+  `inline`: within a line of text (season info on the show page), else on a line of its own.
+{% endcomment %}
+{% if state.complete %}
+  <span class="season-label complete{% if inline %} inline{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{% blocktranslate with number=state.number %}Season {{ number }} complete{% endblocktranslate %}</span>
+{% elif state.running %}
+  <span class="season-label running{% if inline %} inline{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span aria-hidden="true">{% blocktranslate with aired=state.aired total=state.total %}{{ aired }}/{{ total }} available{% endblocktranslate %}</span><span class="visually-hidden">{% blocktranslate with aired=state.aired total=state.total %}{{ aired }} of {{ total }} episodes available{% endblocktranslate %}</span>{% if finale and state.finale %} · {% blocktranslate with date=state.finale|date:"SHORT_DATE_FORMAT" %}finale on {{ date }}{% endblocktranslate %}{% endif %}</span>
+{% endif %}
