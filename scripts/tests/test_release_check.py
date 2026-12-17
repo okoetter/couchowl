@@ -1,6 +1,12 @@
 import pytest
 
-from scripts.release_check import ROOT, ReleaseError, changelog_section, release_notes
+from scripts.release_check import (
+    ROOT,
+    ReleaseError,
+    changelog_section,
+    check_ci_passed,
+    release_notes,
+)
 
 CHANGELOG = """\
 # Changelog
@@ -64,3 +70,79 @@ def test_current_changelog_has_a_section_for_the_current_version():
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     version = tomllib.loads(pyproject)["project"]["version"]
     changelog_section((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), version)
+
+
+# CI on main for the tagged commit
+
+COMMIT = "8a5d91b0123456789abcdef0123456789abcdef0"
+RUN_URL = "https://github.com/okoetter/couchowl/actions/runs/7"
+
+
+def fake_github(*, runs=None, status="completed", jobs=()):
+    """A stand-in for github_get: one CI run (unless runs=[]) with the given jobs."""
+    if runs is None:
+        runs = [{"id": 7, "status": status, "html_url": RUN_URL}]
+    requests = []
+
+    def get(path):
+        requests.append(path)
+        if path.startswith("actions/workflows/ci.yml/runs?"):
+            return {"workflow_runs": runs}
+        assert path.startswith("actions/runs/7/jobs?")
+        return {"jobs": [{"name": name, "conclusion": result} for name, result in jobs]}
+
+    get.requests = requests
+    return get
+
+
+GREEN = [
+    ("Lint", "success"),
+    ("Tests (ubuntu-latest)", "success"),
+    ("Tests (macos-latest)", "success"),
+    ("Tests (windows-latest)", "success"),
+    ("Browser tests", "success"),
+    ("Docker smoke test / amd64", "success"),
+]
+
+
+def test_ci_passed():
+    get = fake_github(jobs=GREEN)
+    check_ci_passed(COMMIT, get)
+    assert get.requests[0] == (
+        f"actions/workflows/ci.yml/runs?head_sha={COMMIT}&event=push&branch=main"
+    )
+
+
+def test_cancelled_macos_is_allowed():
+    jobs = [*GREEN[:2], ("Tests (macos-latest)", "cancelled"), *GREEN[3:]]
+    check_ci_passed(COMMIT, fake_github(jobs=jobs))
+
+
+@pytest.mark.parametrize(
+    "job",
+    [
+        ("Tests (macos-latest)", "failure"),
+        ("Tests (windows-latest)", "cancelled"),
+        ("Browser tests", "failure"),
+        ("Docker smoke test / amd64", "skipped"),
+    ],
+)
+def test_other_failed_jobs_stop_the_release(job):
+    jobs = [j for j in GREEN if j[0] != job[0]] + [job]
+    with pytest.raises(ReleaseError, match=rf"didn't pass \({RUN_URL}\): .*{job[1]}"):
+        check_ci_passed(COMMIT, fake_github(jobs=jobs))
+
+
+def test_no_ci_run_on_main():
+    with pytest.raises(ReleaseError, match="hasn't run on main for 8a5d91b"):
+        check_ci_passed(COMMIT, fake_github(runs=[]))
+
+
+def test_ci_still_running():
+    with pytest.raises(ReleaseError, match="still running.*re-run this workflow"):
+        check_ci_passed(COMMIT, fake_github(status="in_progress"))
+
+
+def test_run_without_jobs_doesnt_count():
+    with pytest.raises(ReleaseError, match="no jobs"):
+        check_ci_passed(COMMIT, fake_github(jobs=[]))

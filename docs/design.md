@@ -756,14 +756,21 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   `releases/latest/download/…` always fetches matching files. Building from source is an
   extra Compose file (`docker-compose.build.yml`): one file with both `image` and `build`
   would sometimes pull and sometimes build, depending on what is cached.
-- **Release workflow:** a tag starts `release.yml`. `scripts/release_check.py` first checks
-  that tag, `pyproject.toml` and the `CHANGELOG.md` section agree (and turns that section
-  into the release notes); then the CI runs, with the Docker smoke test on amd64 and
-  arm64 and the tests without macOS; only then is the image pushed. macOS is left out
-  because GitHub's macOS runners sometimes wait in a queue for a long time (twice for
-  1.2.0-rc.2), and the release would wait with them; the CI run on main that comes
-  before the release (CONTRIBUTING) covers macOS. Rejected: `continue-on-error` for
-  macOS (a job waiting for a runner still holds up everything that needs it). arm64 is built with QEMU emulation on the normal
+- **Release workflow:** the release commit (version, CHANGELOG) is pushed to main with
+  the changes it releases, and the tag follows once CI is green for it. A tag starts
+  `release.yml`: `scripts/release_check.py` checks that tag, `pyproject.toml` and the
+  `CHANGELOG.md` section agree (and turns that section into the release notes), and asks
+  the GitHub API whether CI passed on main for the tagged commit. The tests don't run
+  again: they used to run three times per release (the changes, the release commit, the
+  tag) for practically the same code. A cancelled macOS job counts as passed, because
+  GitHub's macOS runners sometimes wait in a queue for a long time (twice for
+  1.2.0-rc.2); a failed one doesn't. Then the Docker smoke test runs on amd64 and arm64
+  (`smoke-test.yml`, shared with `ci.yml`), and only then is the image pushed. arm64 is
+  tested only here, as it is slow under emulation. Rejected: `[skip ci]` on the release
+  commit (it would skip the tag's workflow too); `paths-ignore` for `pyproject.toml`
+  (real dependency updates would go untested); waiting in the release workflow for a
+  running CI (a re-run of the release does the same without holding a runner). arm64 is
+  built with QEMU emulation on the normal
   runners: all dependencies are pure Python, so emulation costs minutes, not hours;
   native arm64 runners would need an extra merge step for the multi-arch tag. Each release
   uses its own Docker build cache, so nothing cached by other branches ends up in an image.

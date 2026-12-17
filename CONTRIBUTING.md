@@ -87,6 +87,7 @@ GitHub Actions run on every push to `main` and every pull request
 - **Browser tests** on Linux; the screenshots are attached to the run as an artifact
   ("screenshots", kept 14 days)
 - **Docker smoke test:** builds the image and runs `scripts/smoke_test.py` against it
+  (`.github/workflows/smoke-test.yml`, also used by the release)
 
 Changes to `.github/` are checked by two extra pre-commit hooks,
 [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh/)
@@ -97,18 +98,21 @@ pinned to commit hashes; Dependabot proposes updates weekly.
 
 Versions follow [Semantic Versioning](https://semver.org/). To release, e.g. `1.2.0`:
 
-1. Push everything that goes into the release to `main` and wait until CI is green there.
-   Browser tests can fail on the CI runner but not locally (other system fonts, so text
-   has other widths); finding that out before the release commit keeps the tag in place.
-2. Set `version = "1.2.0"` in `pyproject.toml` and run `uv lock`.
-3. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [1.2.0] - YYYY-MM-DD` (today) and add
+1. Set `version = "1.2.0"` in `pyproject.toml` and run `uv lock`.
+2. In `CHANGELOG.md`, rename `## [Unreleased]` to `## [1.2.0] - YYYY-MM-DD` (today) and add
    a new empty `## [Unreleased]` above it.
-4. Commit, then tag and push: `git tag -a v1.2.0 -m "Couch Owl 1.2.0"` and
-   `git push origin main v1.2.0`.
+3. Commit ("Release 1.2.0") and push `main` together with everything else that goes into
+   the release. Wait until CI is green for that commit. If it fails, push a fix (adding
+   to the CHANGELOG section if needed); the tag goes on the fix.
+4. Tag the commit CI passed and push only the tag: `git tag -a v1.2.0 -m "Couch Owl 1.2.0"`
+   and `git push origin v1.2.0`.
 
 The tag starts `.github/workflows/release.yml`. It checks that tag, `pyproject.toml` and
-`CHANGELOG.md` agree, runs the CI (Docker smoke test also on arm64; tests without macOS,
-whose runners sometimes queue for a long time: step 1 covers it), then
+`CHANGELOG.md` agree and that CI passed on `main` for the tagged commit (a cancelled
+macOS job is allowed: its runners sometimes queue for a long time). The tests don't run
+again. If CI was still running, re-run the release workflow in the Actions tab once it is
+green. Then the Docker smoke test runs on amd64 and arm64
+(`.github/workflows/smoke-test.yml`), and the release workflow
 pushes the image `ghcr.io/okoetter/couchowl` for amd64 and arm64 and creates a GitHub
 Release with the changelog section, `docker-compose.yml` and `env.example`.
 
