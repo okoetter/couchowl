@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-17
+
+For the full list of changes see the release candidates below
+(https://github.com/okoetter/couchowl/releases/tag/v1.2.0-rc.1).
+
 ### Security
 - Brute-force protection and rate limits count IPv6 clients per /64 network. Every IPv6
   connection can use any address of its /64, so an attacker could switch to a new address
