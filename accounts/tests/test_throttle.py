@@ -56,8 +56,8 @@ def test_request_that_skipped_the_proxy_uses_remote_addr(proxies):
 @pytest.mark.parametrize(
     ("forwarded", "expected"),
     [
-        ("2001:DB8:0:0::7", "2001:db8::7"),  # canonical IPv6
-        ("[2001:db8::7]:4711", "2001:db8::7"),  # with port
+        ("2001:DB8:0:0::7", "2001:db8::"),  # canonical IPv6, its /64 network
+        ("[2001:db8:1:2::7]:4711", "2001:db8:1:2::"),  # with port
         ("203.0.113.5:4711", "203.0.113.5"),
         ("::ffff:203.0.113.5", "203.0.113.5"),  # IPv4 in IPv6 form
     ],
@@ -72,3 +72,15 @@ def test_garbage_falls_back_to_remote_addr(proxies):
     proxies(1)
 
     assert client_ip(request(forwarded="unknown")) == "172.18.0.1"
+
+
+def test_ipv6_addresses_count_per_64_network(proxies):
+    # One connection can use any address of its /64: rotating them must not help
+    proxies(1)
+
+    first = client_ip(request(forwarded="2001:db8:1:2:aaaa:bbbb:cccc:dddd"))
+    second = client_ip(request(forwarded="2001:db8:1:2::1"))
+    neighbour = client_ip(request(forwarded="2001:db8:1:3::1"))
+
+    assert first == second == "2001:db8:1:2::"
+    assert neighbour == "2001:db8:1:3::"

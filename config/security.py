@@ -1,4 +1,5 @@
-"""Derive host, cookie and HTTPS settings from SITE_URL and TRUSTED_PROXY_COUNT.
+"""Derive host, cookie and HTTPS settings from SITE_URL and TRUSTED_PROXY_COUNT, and
+refuse a SECRET_KEY that everybody knows.
 
 A pure function (like config/mail.py) so the rules can be tested: Django reads
 settings only once, at import time.
@@ -8,6 +9,10 @@ from dataclasses import dataclass
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
+
+# The placeholder in .env.example; "django-insecure-…" keys are Django's development keys
+EXAMPLE_SECRET_KEY = "change-me"  # noqa: S105 (known values to refuse, not secrets)
+INSECURE_SECRET_KEY_PREFIX = "django-insecure"  # noqa: S105
 
 # One year: the usual value. Browsers then refuse plain http for this host for a year.
 DEFAULT_HSTS_SECONDS = 365 * 24 * 3600
@@ -67,3 +72,19 @@ def security_settings(
         hsts_seconds=hsts_seconds if https else 0,
         proxy_ssl_header=proxy_ssl_header,
     )
+
+
+def check_secret_key(secret_key: str | None, debug: bool) -> None:
+    """Stop the start in production if SECRET_KEY is a publicly known value.
+
+    Whoever knows the key can sign data in Couch Owl's name (cookies, links). A missing key
+    is left to Django, which refuses to start with its own message.
+    """
+    if debug or not secret_key:
+        return
+    key = secret_key.strip()
+    if key == EXAMPLE_SECRET_KEY or key.startswith(INSECURE_SECRET_KEY_PREFIX):
+        raise ImproperlyConfigured(
+            "SECRET_KEY is still an example value. Set a long random value, e.g. from: "
+            'python3 -c "import secrets; print(secrets.token_urlsafe(50))"'
+        )

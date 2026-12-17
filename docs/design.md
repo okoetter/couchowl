@@ -47,11 +47,17 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   that; on shared devices, log out) and a per-user setting (effort for an edge case).
 - **Brute-force protection** with django-axes: the combination of user name **and** client
   address is locked after 5 failures for 60 minutes. Locking by address alone would lock
-  everyone out behind a reverse proxy without a correct client address.
+  everyone out behind a reverse proxy without a correct client address. IPv6 clients
+  count per /64 network: each connection may use any of its 2^64 addresses, so single
+  addresses would let an attacker switch after every lockout. Rejected: an extra lock per
+  user name alone (anyone could lock out any user by trying wrong passwords).
 - **Rate limits** (Django's cache, a file cache in `DATA_DIR/cache` so all gunicorn
   processes share it): "Forgot password" 5 per hour and address, live search 60 per
   minute and user, the ↻ on detail pages 10 per minute and user, "Refresh all" once per
-  5 minutes and user, password attempts for "Reset my data" 5 per hour and user.
+  5 minutes and user, password attempts for "Reset my data" 5 per hour and user, wrong
+  current passwords when changing the password 5 per hour and user (correct ones don't
+  count, so a rejected new password costs nothing). Both password limits keep someone
+  with a stolen session from finding out the password.
 - **"Reset my data"** (`/accounts/profile/reset/`, `catalog/reset.py`): deletes all of the
   user's lists, watched movies and episodes, follows, show statuses and a batch import, to
   start over, e.g. after a failed import. Account, password, profile settings and TMDB
@@ -676,7 +682,7 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
 - **`TRUSTED_PROXY_COUNT`** (like Express's `trust proxy`, default 0): only then are
   `X-Forwarded-For` and `X-Forwarded-Proto` believed. The client address is the entry the
   outermost trusted proxy appended; entries further left can be forged and are ignored.
-  Addresses are normalized (IPv6, ports, IPv4-mapped IPv6). django-axes and all rate
+  Addresses are normalized (ports, IPv4-mapped IPv6; IPv6 cut to its /64 network). django-axes and all rate
   limits use the same function (`accounts.throttle.client_ip`); gunicorn doesn't trust the
   headers itself. Proxy setups are documented vendor-neutrally.
 - **HSTS** with https: one year, no subdomains (other subdomains may be other services),
@@ -748,6 +754,10 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
 
 - Django defaults (CSRF, secure cookies and HSTS with https), django-axes, rate limits,
   invitation tokens with expiry, poster proxy only for logged-in users.
+- **No publicly known `SECRET_KEY` in production:** with `DEBUG` off, the start stops if
+  the key is the placeholder from `.env.example` or a Django development key
+  (`config/security.py`). Only these values are refused, not short keys in general, so
+  existing installations with a key of their own keep starting after an update.
 - A Content Security Policy is in the backlog: the standard build of Alpine.js needs
   `unsafe-eval`; a strict policy needs Alpine's CSP build.
 

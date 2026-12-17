@@ -11,7 +11,7 @@ from pathlib import Path
 import environ
 
 from config.mail import mailer_from_url
-from config.security import security_settings
+from config.security import check_secret_key, security_settings
 from config.version import get_version
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,6 +29,7 @@ VERSION = get_version()
 
 DEBUG = env.bool("DEBUG", default=False)
 SECRET_KEY = env("SECRET_KEY", default="django-insecure-dev-only-change-me" if DEBUG else None)
+check_secret_key(SECRET_KEY, DEBUG)
 
 # --- Address, reverse proxy and HTTPS (rules: config/security.py) ------------------
 # SITE_URL: the public address, e.g. https://couchowl.example.com. Determines the allowed
@@ -166,6 +167,8 @@ PASSWORD_RESET_TIMEOUT = env.int("PASSWORD_RESET_TIMEOUT_HOURS", default=24) * 3
 PASSWORD_RESET_RATE_LIMIT = 5
 # Max. attempts to confirm "Reset my data" with the password, per user and hour
 RESET_DATA_RATE_LIMIT = 5
+# Max. wrong current passwords when changing the password, per user and hour
+PASSWORD_CHANGE_RATE_LIMIT = 5
 
 # --- Brute-force protection (django-axes) ---------------------------------------
 # After AXES_FAILURE_LIMIT failed logins, the combination of username and IP address

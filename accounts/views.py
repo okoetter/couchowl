@@ -17,7 +17,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from catalog import reset
 
 from . import links, throttle
-from .forms import ProfileForm, RegistrationForm, ResetDataForm
+from .forms import PasswordChangeForm, ProfileForm, RegistrationForm, ResetDataForm
 from .models import Invitation
 
 
@@ -93,6 +93,7 @@ def reset_data(request):
 
 
 class PasswordChangeView(SuccessMessageMixin, auth_views.PasswordChangeView):
+    form_class = PasswordChangeForm
     template_name = "accounts/password_change.html"
     success_url = reverse_lazy("accounts:profile")
     success_message = gettext_lazy("Your password has been changed.")

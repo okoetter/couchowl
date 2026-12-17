@@ -1,10 +1,12 @@
 from django import forms
 from django.conf import settings
+from django.contrib.auth import forms as auth_forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.exceptions import ValidationError
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
+from . import throttle
 from .models import User
 from .regions import country_choices, tmdb_language_for_region, ui_language_for_region
 
@@ -46,6 +48,26 @@ class LoginForm(AuthenticationForm):
         **AuthenticationForm.error_messages,
         "invalid_login": _("Username or password is incorrect. Note that both are case-sensitive."),
     }
+
+
+class PasswordChangeForm(auth_forms.PasswordChangeForm):
+    """Django's form, with a limit on wrong current passwords: someone with a stolen
+    session must not be able to guess the password here (like "Reset my data")."""
+
+    def clean_old_password(self):
+        key = f"password_change:{self.user.pk}"
+        limit = settings.PASSWORD_CHANGE_RATE_LIMIT
+        # Checked before the password, so even the right one gives nothing away
+        if throttle.is_limited(key, limit):
+            raise ValidationError(
+                _("Too many wrong passwords. Please try again in an hour."),
+                code="too_many_attempts",
+            )
+        try:
+            return super().clean_old_password()
+        except ValidationError:
+            throttle.hit(key, limit=limit, window_seconds=3600)
+            raise
 
 
 class RegistrationForm(UserCreationForm):

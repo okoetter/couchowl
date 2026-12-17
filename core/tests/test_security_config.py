@@ -1,7 +1,7 @@
 import pytest
 from django.core.exceptions import ImproperlyConfigured
 
-from config.security import DEFAULT_HSTS_SECONDS, security_settings
+from config.security import DEFAULT_HSTS_SECONDS, check_secret_key, security_settings
 
 
 def test_nothing_configured():
@@ -63,3 +63,20 @@ def test_proxy_without_site_url_still_trusts_the_proto_header():
 def test_invalid_configuration(site_url, proxies, message):
     with pytest.raises(ImproperlyConfigured, match=message):
         security_settings(site_url, proxies)
+
+
+# --- SECRET_KEY -------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("key", ["change-me", " change-me ", "django-insecure-dev-only-change-me"])
+def test_known_secret_keys_are_refused_in_production(key):
+    with pytest.raises(ImproperlyConfigured, match="SECRET_KEY"):
+        check_secret_key(key, debug=False)
+
+
+def test_known_secret_keys_are_fine_for_development():
+    check_secret_key("change-me", debug=True)
+
+
+def test_a_random_secret_key_is_accepted():
+    check_secret_key("x4Jq9r2Lw8sZk1Vn5bT7yH3mC6pF0dGa", debug=False)

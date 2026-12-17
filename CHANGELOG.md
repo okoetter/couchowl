@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Brute-force protection and rate limits count IPv6 clients per /64 network. Every IPv6
+  connection can use any address of its /64, so an attacker could switch to a new address
+  after each locked-out attempt and guess passwords without end
+- Changing the password allows 5 wrong current passwords per hour, so someone with a
+  stolen session can't find out the password by trying
+- Couch Owl no longer starts with the example `SECRET_KEY=change-me` (or Django's
+  development key) when `DEBUG` is off: set a long random value
+
 ## [1.2.0-rc.3] - 2026-12-16
 
 ### Added

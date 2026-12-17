@@ -33,7 +33,7 @@ For accounts, e-mail and backups see [administration.md](administration.md).
 
    | Setting | Value |
    |---|---|
-   | `SECRET_KEY` | A long random value, e.g. from `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`. Keep it secret; changing it logs everybody out. |
+   | `SECRET_KEY` | A long random value, e.g. from `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`. Keep it secret; changing it logs everybody out. Couch Owl refuses to start with the example value `change-me`. |
    | `SITE_URL` | The address people will use, see [below](#two-settings-that-matter). |
    | `TRUSTED_PROXY_COUNT` | `1` behind a reverse proxy, `0` without. |
    | `TMDB_API_TOKEN` | Your TMDB token, see [below](#tmdb-api-token). |
@@ -174,7 +174,10 @@ not the proxy's. Delete the entry afterwards (or log in correctly).
 
 ### IPv6
 
-Couch Owl handles IPv4 and IPv6 client addresses alike. Without a reverse proxy, though,
+Couch Owl handles IPv4 and IPv6 client addresses alike. IPv6 clients count per /64
+network (the part of the address that belongs to one connection), so
+**Admin → Axes → Access attempts** shows an IPv6 client as e.g. `2001:db8:1:2::`.
+Without a reverse proxy, though,
 Docker often forwards IPv6 connections through its own helper process, and Couch Owl only
 sees Docker's internal address for every visitor (with the lockout problem described above).
 A reverse proxy on the host avoids this: it connects to Couch Owl via IPv4 and passes the

@@ -33,7 +33,45 @@ def test_change_password_requires_old_password(auth_client, user):
     assert user.check_password(PASSWORD)
 
 
-# --- "Forgot password" ----------------------------------------------------------
+def change_password(client, old_password):
+    return client.post(
+        reverse("accounts:password_change"),
+        {
+            "old_password": old_password,
+            "new_password1": NEW_PASSWORD,
+            "new_password2": NEW_PASSWORD,
+        },
+    )
+
+
+def test_guessing_the_old_password_is_limited(auth_client, user, settings):
+    # Someone with a stolen session must not find out the password by trying
+    for _ in range(settings.PASSWORD_CHANGE_RATE_LIMIT):
+        change_password(auth_client, "wrong")
+
+    # even the correct password is refused now
+    response = change_password(auth_client, PASSWORD)
+
+    assert response.status_code == 200
+    assert "Zu viele falsche Passwörter" in response.content.decode()
+    user.refresh_from_db()
+    assert user.check_password(PASSWORD)
+
+
+def test_only_wrong_old_passwords_count(auth_client, user, settings):
+    # A new password that is too weak is no guess: the old one was right
+    for _ in range(settings.PASSWORD_CHANGE_RATE_LIMIT + 1):
+        auth_client.post(
+            reverse("accounts:password_change"),
+            {"old_password": PASSWORD, "new_password1": "123", "new_password2": "123"},
+        )
+
+    response = change_password(auth_client, PASSWORD)
+
+    assert response["Location"] == reverse("accounts:profile")
+
+
+# --- "Forgot password"----------------------------------------------------------
 
 
 def test_login_page_links_to_reset_when_email_is_enabled(client, db, settings):
@@ -187,6 +225,24 @@ def test_forged_forwarded_for_does_not_escape_the_lockout(client, user, settings
 
     response = client.post(
         login_url, {"username": "anna", "password": PASSWORD}, **from_client("203.0.113.5")
+    )
+
+    assert response.status_code == 429
+
+
+def test_new_ipv6_addresses_from_one_network_do_not_escape_the_lockout(client, user, settings):
+    # Every IPv6 connection owns a /64 and may use any address in it for each attempt
+    settings.TRUSTED_PROXY_COUNT = 1
+    login_url = reverse("accounts:login")
+    for attempt in range(settings.AXES_FAILURE_LIMIT):
+        client.post(
+            login_url,
+            {"username": "anna", "password": "wrong"},
+            **from_client(f"2001:db8:1:2::{attempt + 1:x}"),
+        )
+
+    response = client.post(
+        login_url, {"username": "anna", "password": PASSWORD}, **from_client("2001:db8:1:2::ff")
     )
 
     assert response.status_code == 429

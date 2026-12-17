@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Couch Owl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 18:03+0100\n"
+"POT-Creation-Date: 2026-12-17 18:31+0100\n"
 "PO-Revision-Date: 2026-11-06 18:50+0100\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -77,26 +77,31 @@ msgstr "E-Mail an %(email)s konnte nicht gesendet werden: %(error)s"
 msgid "Invitation sent to %(email)s."
 msgstr "Einladung an %(email)s gesendet."
 
-#: accounts/forms.py:38
+#: accounts/forms.py:40
 msgid "This e-mail address is already used by another account."
 msgstr "Diese E-Mail-Adresse wird bereits von einem anderen Konto verwendet."
 
-#: accounts/forms.py:47
+#: accounts/forms.py:49
 msgid "Username or password is incorrect. Note that both are case-sensitive."
 msgstr ""
 "Benutzername oder Passwort ist falsch. Achte auf Groß- und Kleinschreibung."
 
-#: accounts/forms.py:58 accounts/forms.py:72
+#: accounts/forms.py:63
+msgid "Too many wrong passwords. Please try again in an hour."
+msgstr ""
+"Zu viele falsche Passwörter. Bitte versuch es in einer Stunde noch einmal."
+
+#: accounts/forms.py:80 accounts/forms.py:94
 msgid "Optional. Needed if you want to reset a forgotten password yourself."
 msgstr ""
 "Optional. Nötig, wenn du ein vergessenes Passwort selbst zurücksetzen "
 "möchtest."
 
-#: accounts/forms.py:79
+#: accounts/forms.py:101
 msgid "Region"
 msgstr "Region"
 
-#: accounts/forms.py:82
+#: accounts/forms.py:104
 msgid ""
 "Country for streaming providers and release dates. Also determines the "
 "languages below, unless you choose them yourself."
@@ -104,16 +109,16 @@ msgstr ""
 "Land für Streaming-Anbieter und Veröffentlichungstermine. Bestimmt auch die "
 "Sprachen unten, sofern du sie nicht selbst wählst."
 
-#: accounts/forms.py:91 accounts/forms.py:103
+#: accounts/forms.py:113 accounts/forms.py:125
 #, python-format
 msgid "Automatic (%(language)s)"
 msgstr "Automatisch (%(language)s)"
 
-#: accounts/forms.py:118
+#: accounts/forms.py:140
 msgid "Your password"
 msgstr "Dein Passwort"
 
-#: accounts/forms.py:130
+#: accounts/forms.py:152
 msgid "The password is incorrect."
 msgstr "Das Passwort ist falsch."
 
@@ -559,7 +564,7 @@ msgstr "Dein Profil wurde gespeichert."
 msgid "Your data has been deleted."
 msgstr "Deine Daten wurden gelöscht."
 
-#: accounts/views.py:98
+#: accounts/views.py:99
 msgid "Your password has been changed."
 msgstr "Dein Passwort wurde geändert."
 
@@ -1835,10 +1840,10 @@ msgid ""
 "Until a backup succeeds again, admins see a notice in Couch Owl. You get "
 "this e-mail only once."
 msgstr ""
-"Ältere Backups bleiben erhalten. Details stehen im Log des Containers (docker "
-"compose logs couchowl).\n"
-"Bis wieder ein Backup gelingt, sehen Admins einen Hinweis in Couch Owl. Diese "
-"E-Mail bekommst du nur einmal."
+"Ältere Backups bleiben erhalten. Details stehen im Log des Containers "
+"(docker compose logs couchowl).\n"
+"Bis wieder ein Backup gelingt, sehen Admins einen Hinweis in Couch Owl. "
+"Diese E-Mail bekommst du nur einmal."
 
 #: core/templates/core/email/backup_failed_subject.txt:1
 msgid "Couch Owl: the backup failed"
