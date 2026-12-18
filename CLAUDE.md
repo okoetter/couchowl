@@ -5,7 +5,10 @@ Design decisions and their reasons: `docs/design.md`. Milestones and backlog: `d
 
 ## Hard rules
 - **Never `git push`, never add remotes, never create GitHub repos.** The maintainer pushes.
-- Commit only after the maintainer has tested and said OK. Commits go directly to local `main`.
+- Commit only after the maintainer has tested and said OK. Commits go directly to local `main`,
+  except while `main` is stabilizing a release candidate: then features for the next minor
+  version go to a local feature branch (`feature/<name>`, merged into `main` after the
+  release; run the E2E suite before merging), fixes stay on `main`.
 - Code, comments, commit messages, README/CONTRIBUTING/docs: **English**.
 - Work milestone by milestone (see ROADMAP.md). Per milestone: explain → implement + tests →
   run tests → give concrete browser test steps → maintainer reviews diff → commit after OK.
