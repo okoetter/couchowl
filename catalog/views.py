@@ -19,13 +19,14 @@ from accounts.models import User
 from accounts.regions import country_name
 from accounts.throttle import hit
 
-from . import dashboard, posters, providers, services, shows, sorting, tmdb
+from . import dashboard, posters, providers, ratings, services, shows, sorting, tmdb
 from . import lists as list_rules
 from .forms import ListForm, RestoreItemForm, WatchedDateForm
 from .models import (
     Episode,
     ListSort,
     MediaType,
+    Rating,
     Season,
     Title,
     TitleTranslation,
@@ -250,7 +251,13 @@ def _list_response(request, user_list: UserList):
 
 
 def _item_response(
-    request, user_list: UserList, item_pk: int, *, toast: Episode | None = None, place=None
+    request,
+    user_list: UserList,
+    item_pk: int,
+    *,
+    toast: Episode | None = None,
+    place=None,
+    rating_prompt: dict | None = None,
 ):
     """After an action on one entry: update as little as possible (htmx).
 
@@ -260,6 +267,7 @@ def _item_response(
     - nothing left to show: the whole content, with the "empty" message
     `toast`: an episode that was just marked; a message with "undo" is added (`place`:
     the show's place on the dashboard before, see catalog.dashboard.place).
+    `rating_prompt`: ask for a rating instead (catalog.ratings.prompt).
     """
     if not _is_htmx_fragment_request(request):
         if toast is not None:
@@ -282,7 +290,9 @@ def _item_response(
             corner=request.user.list_layout == User.ListLayout.GRID,
         )
         response = render(request, "catalog/_watched_toggle_response.html", context)
-    if toast is not None:
+    if rating_prompt is not None:
+        response.content += ratings.prompt_html(request, rating_prompt)
+    elif toast is not None:
         response.content += _toast(request, user_list, item_pk, toast, place).encode()
     patch_vary_headers(response, ["HX-Request"])
     return response
@@ -429,13 +439,16 @@ def list_item_watched(request, pk, item_pk):
     item = _list_item(request, user_list, item_pk)
     if not item.title.is_movie:
         return _show_item_watched(request, user_list, item)
+    rating_prompt = None
     if request.POST.get("watched"):
         # Already watched: keep the date that may have been set on the detail page
         if not WatchedMovie.objects.filter(user=request.user, title=item.title).exists():
             list_rules.mark_watched(request.user, item.title)
+            if _is_htmx_fragment_request(request):
+                rating_prompt = ratings.prompt(request.user, item.title, message=_("Watched."))
     else:
         list_rules.unmark_watched(request.user, item.title)
-    return _item_response(request, user_list, item.pk)
+    return _item_response(request, user_list, item.pk, rating_prompt=rating_prompt)
 
 
 def _list_item(request, user_list, item_pk):
@@ -503,7 +516,23 @@ def _show_item_watched(request, user_list, item):
         return response
     place = dashboard.place(request.user, item.title_id)
     episode = shows.watch_next(request.user, item.title)
-    return _item_response(request, user_list, item.pk, toast=episode, place=place)
+    rating_prompt = None
+    if episode is not None and _is_htmx_fragment_request(request):
+        # The last aired episode: the question replaces "S3 E8 watched · Undo", with "Undo"
+        rating_prompt = ratings.prompt(
+            request.user,
+            item.title,
+            message=_("%(code)s watched.") % {"code": episode.code},
+            undo={
+                "url": reverse("catalog:list_item_watched", args=[user_list.pk, item.pk])
+                + _filter_query(_list_filters(request)),
+                "fields": dashboard.undo_fields(episode, place),
+                "target": "#list-content",
+            },
+        )
+    return _item_response(
+        request, user_list, item.pk, toast=episode, place=place, rating_prompt=rating_prompt
+    )
 
 
 # --- Movies and shows ------------------------------------------------------------------------
@@ -549,6 +578,7 @@ def title_detail(request, media_type, tmdb_id):
         "region": region,
         "region_name": country_name(region, get_language()),
         **_menu_context(request, media_type, tmdb_id, title),
+        **ratings.context(request.user, title),
     }
     if title.is_movie:
         context.update(_watched_context(request, title))
@@ -655,8 +685,10 @@ def movie_watched(request, tmdb_id):
     movie = get_object_or_404(Title, media_type=MediaType.MOVIE, tmdb_id=tmdb_id)
     action = request.POST.get("action")
     form = None
+    rating_prompt = None
     if action == "mark":
         list_rules.mark_watched(request.user, movie)
+        rating_prompt = ratings.prompt(request.user, movie, message=_("Watched."), on_detail=True)
     elif action == "unmark":
         list_rules.unmark_watched(request.user, movie)
     elif action == "date":
@@ -670,7 +702,10 @@ def movie_watched(request, tmdb_id):
 
     if _is_htmx_fragment_request(request):
         context = _watched_context(request, movie, form)
-        return render(request, "catalog/title_detail.html#watched", context)
+        response = render(request, "catalog/title_detail.html#watched", context)
+        if rating_prompt is not None:
+            response.content += ratings.prompt_html(request, rating_prompt)
+        return response
     if form is not None:  # invalid date without JavaScript
         messages.error(request, " ".join(e for errors in form.errors.values() for e in errors))
     return redirect(movie)
@@ -818,10 +853,13 @@ def episode_watched(request, tmdb_id, season, episode):
     prefix = f"e{season}-{episode}"
     form = None
     earlier = None
+    rating_prompt = None
     if action == "mark":
         # Not aired yet: nothing happens
         if shows.mark_episode(request.user, found):
             earlier = _earlier_prompt(request, show, found.season, found)
+            if not found.season.is_specials:
+                rating_prompt = _show_rating_prompt(request, show, found.code)
     elif action == "unmark":
         shows.unmark_episodes(request.user, [found])
     elif action == "date":
@@ -835,6 +873,7 @@ def episode_watched(request, tmdb_id, season, episode):
         context = _season_context(request, show, season, {prefix: form} if form else None)
         context["episode"] = next(e for e in context["season"].episode_rows if e.pk == found.pk)
         context["earlier"] = earlier
+        context["rating_prompt"] = rating_prompt
         return render(request, "catalog/_episode_response.html", context)
     if form is not None:
         messages.error(request, " ".join(e for errors in form.errors.values() for e in errors))
@@ -866,9 +905,13 @@ def season_watched(request, tmdb_id, season):
     prefix = f"s{season}"
     form = None
     earlier = None
+    rating_prompt = None
     if action == "mark":
         if shows.mark_season(request.user, found):
             earlier = _earlier_prompt(request, show, found)
+            if not found.is_specials:
+                name = shows.default_season_name(found)
+                rating_prompt = _show_rating_prompt(request, show, name)
     elif action == "unmark":
         shows.unmark_season(request.user, found)
     elif action == "date":
@@ -883,11 +926,20 @@ def season_watched(request, tmdb_id, season):
     if _is_htmx_fragment_request(request):
         context = _season_context(request, show, season, {prefix: form} if form else None)
         context["earlier"] = earlier
+        context["rating_prompt"] = rating_prompt
         return render(request, "catalog/_season_response.html", context)
     if form is not None:
         messages.error(request, " ".join(e for errors in form.errors.values() for e in errors))
     _remember_earlier_prompt(request, earlier)
     return redirect(_season_anchor_url(show, season))
+
+
+def _show_rating_prompt(request, show: Title, marked: str):
+    """ "How did you like …?" after marking on the detail page (`marked`: e.g. "S3 E8"),
+    if that was the last aired episode. Not shown while "Mark earlier episodes too?" is
+    open: then not everything is watched yet."""
+    message = _("%(code)s watched.") % {"code": marked}
+    return ratings.prompt(request.user, show, message=message, on_detail=True)
 
 
 # --- "Mark earlier episodes too?" ------------------------------------------------------------
@@ -977,10 +1029,23 @@ def watched_earlier(request, tmdb_id):
         messages.success(request, message)
         return redirect(_season_anchor_url(show, season.number))
     toast = {"message": message, "undo": ",".join(str(e.pk) for e in marked)} if marked else None
-    return _earlier_response(request, show, marked, toast=toast)
+    rating_prompt = None
+    if toast is not None:
+        # Now everything is watched: the question replaces the message, with its "Undo"
+        rating_prompt = ratings.prompt(
+            request.user,
+            show,
+            message=message,
+            undo={
+                "url": reverse("catalog:watched_earlier", args=[show.tmdb_id]),
+                "fields": {"undo": toast["undo"]},
+            },
+            on_detail=True,
+        )
+    return _earlier_response(request, show, marked, toast=toast, rating_prompt=rating_prompt)
 
 
-def _earlier_response(request, show: Title, episodes, toast):
+def _earlier_response(request, show: Title, episodes, toast, rating_prompt=None):
     """The seasons of `episodes` (button, info, episodes) and the progress line, by id."""
     numbers = {episode.season.number for episode in episodes}
     seasons = [
@@ -992,7 +1057,46 @@ def _earlier_response(request, show: Title, episodes, toast):
     ]
     for season in seasons:
         _add_episode_rows(request, show, season)
-    context = {**_progress_context(request, show), "seasons": seasons, "toast": toast}
+    context = {
+        **_progress_context(request, show),
+        "seasons": seasons,
+        "toast": toast,
+        "rating_prompt": rating_prompt,
+    }
     response = render(request, "catalog/_earlier_response.html", context)
+    patch_vary_headers(response, ["HX-Request"])
+    return response
+
+
+# --- The user's own rating -------------------------------------------------------------------
+
+
+@require_POST
+def title_rating(request, media_type, tmdb_id):
+    """Rate a title (thumbs on the detail page or the question after watching):
+    `rating` = -1 / 1 / 2, empty = remove the rating.
+
+    From the detail page htmx gets the thumbs; from the question (`prompt`) a short
+    confirmation instead of the question, plus the thumbs by id on the detail page
+    (`detail`).
+    """
+    title = get_object_or_404(Title, media_type=media_type, tmdb_id=tmdb_id)
+    try:
+        value = ratings.parse_value(request.POST.get("rating", ""))
+    except ValueError:
+        return HttpResponseBadRequest()
+    ratings.set_rating(request.user, title, value)
+    if not _is_htmx_fragment_request(request):
+        return redirect(title)
+    context = ratings.context(request.user, title)
+    if request.POST.get("prompt"):
+        labels = dict(Rating.Value.choices)
+        context.update(
+            message=_("Rating saved: %(rating)s") % {"rating": labels[value]} if value else "",
+            detail=bool(request.POST.get("detail")),
+        )
+        response = render(request, "catalog/_rating_response.html", context)
+    else:
+        response = render(request, "catalog/_rating.html#group", context)
     patch_vary_headers(response, ["HX-Request"])
     return response

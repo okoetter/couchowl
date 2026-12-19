@@ -59,7 +59,8 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   count, so a rejected new password costs nothing). Both password limits keep someone
   with a stolen session from finding out the password.
 - **"Reset my data"** (`/accounts/profile/reset/`, `catalog/reset.py`): deletes all of the
-  user's lists, watched movies and episodes, follows, show statuses and a batch import, to
+  user's lists, watched movies and episodes, follows, show statuses, ratings and a batch
+  import, to
   start over, e.g. after a failed import. Account, password, profile settings and TMDB
   data (shared by all users) stay. Show statuses go too, so the first mark afterwards
   follows a show again.
@@ -328,7 +329,53 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   The live search waits 300 ms after the last keystroke.
 - **TMDB ratings** ("★ 8.4") in search, lists and on detail pages (with the number of
   votes). Overviews need at least 10 votes (`MIN_VOTES`; "10.0 from 2 votes" says little).
-  Own ratings were dropped (not needed).
+- **Own ratings** (`catalog/ratings.py`, `Rating`): first dropped as not needed, added
+  for v1.4 as the input for recommendations (see ROADMAP). Three levels plus "not rated":
+  "Not for me" (-1), "I like it" (1), "I love it" (2); not rated is neutral, so a
+  title nobody rated doesn't count as disliked. The values are the weights a
+  recommendation can use directly. Rejected: stars (finer than anyone rates consistently,
+  and 3 of 5 is unclear: good or bad?), only up/down (no way to say "this one really").
+  - **One rating per title**, shows included (not per season: a show is liked or not;
+    per season would be more to click for little gain). Rating doesn't require having
+    watched it ("not my thing" from the trailer is useful too).
+  - **Only on the detail page**, as three icon buttons in one framed group
+    next to "Add to list"/"Follow", with the same frame and corner radius as those
+    buttons and as high; the gray hover area is a rectangle with matching corners.
+    Rejected: a pill with round hover circles (its round ends didn't match the hover
+    circles nor the square-ish buttons next to it); no frame at all (the thumbs looked
+    like decoration rather than controls). A click rates, a click on the pressed button
+    removes the rating (no separate "remove" button). Chosen: only the hand, filled and
+    outlined in one amber color (`--app-rating-color`, `#f59e0b`, the same in light and
+    dark mode), no background. Rejected: the icon on a filled circle in
+    the accent color (heavy, looked like a second primary button next to "Add to list");
+    a yellow fill with an outline in a second shade or in the text color (looked blurry
+    at 24 px, the double thumb got restless); a lighter yellow (`#fbbf24`, fades on
+    white).
+    Not in lists or on the dashboard: rating is rare compared to
+    marking episodes, and the cards are full already.
+  - **Icons are own SVG drawings** (`catalog/_rating.html#icon`): a thumb without visible
+    fingers (a smooth fist with a slanted edge and a cuff), "not for me" is the same thumb
+    mirrored. The cuffs ("arms") of all icons sit at the same height, like a hand turned
+    at the wrist; the thumb points up or down out of the fist. "I love it" is two smaller
+    hands side by side at that height, the front one cutting a gap into the back one (a
+    copy in the background color, `.rating-knockout`; set on the group, since Pico
+    redefines `--pico-background-color` in buttons). Rejected: the second hand offset
+    diagonally (arms at different heights, looked restless next to the single thumbs).
+    Rejected: emoji (look different everywhere), icon sets (Tabler/Lucide thumbs with
+    fingers looked busy at 24 px and too generic), hearts or stars for "love" (a second
+    symbol needs explaining; two thumbs say "more of the same").
+  - **The question after watching** ("Watched. How did you like “X”?" with the three
+    thumbs and "Not now", in the #toast region like "Mark earlier episodes too?", no
+    timeout): after marking a movie as watched (detail page, list check), and after the
+    last aired episode of a show (episode, season, "earlier episodes" answer, list check,
+    dashboard). Shows are asked when they are complete for now (`shows.progress(...).complete`),
+    so a running show is asked after the last aired episode and not again after the next
+    season if it has been rated. Not asked when the title is rated already, for specials,
+    for date changes, for the batch import (would ask about hundreds of titles), and
+    without JavaScript. Where the message had "Undo" (lists, dashboard, "earlier
+    episodes"), the question keeps it, so the toast stays one. The answer replaces the
+    question with "Rating saved: …" (on the detail page the pill updates too).
+    Can be switched off in the profile (`User.ask_for_rating`, default on).
 - **Streaming providers** per region on detail pages ("Available in Germany":
   subscription, free incl. with ads, rent, buy). TMDB's terms require crediting
   JustWatch as the source: the About page does, and detail pages say "Data from TMDB and
@@ -664,7 +711,7 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
 
 - `accounts.User` (custom user model from day one): `region`, `ui_language` and
   `tmdb_language` (empty = derived from the region), `theme`, `list_layout`,
-  `show_followed_list`.
+  `show_followed_list`, `ask_for_rating`.
 - `Invitation`: token, optional e-mail, note, `created_by`, `expires_at`, `used_by`.
 - `Title` (`tmdb_id` + `media_type`) with language-neutral data (dates, status, networks,
   streaming providers, movie release dates and age ratings per region, rating); `TitleTranslation` per language (name, description,
@@ -675,6 +722,8 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   first mark).
 - `WatchedMovie` and `WatchedEpisode`: user, title/episode, `watched_at` (nullable =
   unknown date), unique per user.
+- `Rating`: user, title, `value` (-1, 1, 2; no row = not rated), `rated_at`, unique per
+  user and title.
 - `Import` (one per user: state, target list name, defaults) and `ImportLine` (pasted
   text, query, search status, up to 5 candidates as JSON, choice, watched, follow,
   result, `claimed_at`). Candidates are stored, not searched again, so the preview stays as it

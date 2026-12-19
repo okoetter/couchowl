@@ -15,7 +15,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from accounts.throttle import hit
 from catalog import dashboard as dashboard_rules
-from catalog import reset, shows, sync, tmdb
+from catalog import ratings, reset, shows, sync, tmdb
 from catalog.models import Episode, MediaType, Title
 
 
@@ -92,7 +92,22 @@ def watch_next(request, tmdb_id):
         response["HX-Reswap"] = "outerHTML"
     else:
         response = render(request, "core/dashboard.html#watching-entry", {"entry": entry})
+    # The last aired episode: "How did you like …?" (with "Undo") instead of the message
+    rating_prompt = None
     if episode is not None:
+        rating_prompt = ratings.prompt(
+            request.user,
+            show,
+            message=_("%(code)s watched.") % {"code": episode.code},
+            undo={
+                "url": reverse("core:watch_next", args=[show.tmdb_id]),
+                "fields": dashboard_rules.undo_fields(episode, place),
+                "target": "#watching",
+            },
+        )
+    if rating_prompt is not None:
+        response.content += ratings.prompt_html(request, rating_prompt)
+    elif episode is not None:
         response.content += _toast(request, show, episode, place).encode()
     patch_vary_headers(response, ["HX-Request"])
     return response

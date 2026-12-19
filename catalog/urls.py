@@ -63,6 +63,7 @@ urlpatterns = [
     path("<media:media_type>/<int:tmdb_id>/", views.title_detail, name="title_detail"),
     path("<media:media_type>/<int:tmdb_id>/refresh/", views.title_refresh, name="title_refresh"),
     path("<media:media_type>/<int:tmdb_id>/lists/", views.title_lists, name="title_lists"),
+    path("<media:media_type>/<int:tmdb_id>/rating/", views.title_rating, name="title_rating"),
     path(
         "<media:media_type>/<int:tmdb_id>/lists/new/",
         views.title_list_create,

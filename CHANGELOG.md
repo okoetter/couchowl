@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Rate movies and shows on their detail page: "Not for me", "I like it" or "I love it"
+  (click again to remove). After you mark a movie or the last aired episode of a show as
+  watched, Couch Owl asks how you liked it; you can switch that off in your profile.
+  "Reset my data" deletes ratings too
+
 ## [1.3.0-rc.1] - 2026-12-17
 
 ### Added

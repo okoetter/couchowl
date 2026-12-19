@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Couch Owl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 20:37+0100\n"
+"POT-Creation-Date: 2026-12-18 21:30+0100\n"
 "PO-Revision-Date: 2026-11-06 18:50+0100\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -91,17 +91,17 @@ msgid "Too many wrong passwords. Please try again in an hour."
 msgstr ""
 "Zu viele falsche Passwörter. Bitte versuch es in einer Stunde noch einmal."
 
-#: accounts/forms.py:80 accounts/forms.py:94
+#: accounts/forms.py:80 accounts/forms.py:102
 msgid "Optional. Needed if you want to reset a forgotten password yourself."
 msgstr ""
 "Optional. Nötig, wenn du ein vergessenes Passwort selbst zurücksetzen "
 "möchtest."
 
-#: accounts/forms.py:101
+#: accounts/forms.py:109
 msgid "Region"
 msgstr "Region"
 
-#: accounts/forms.py:104
+#: accounts/forms.py:112
 msgid ""
 "Country for streaming providers and release dates. Also determines the "
 "languages below, unless you choose them yourself."
@@ -109,16 +109,16 @@ msgstr ""
 "Land für Streaming-Anbieter und Veröffentlichungstermine. Bestimmt auch die "
 "Sprachen unten, sofern du sie nicht selbst wählst."
 
-#: accounts/forms.py:113 accounts/forms.py:125
+#: accounts/forms.py:121 accounts/forms.py:133
 #, python-format
 msgid "Automatic (%(language)s)"
 msgstr "Automatisch (%(language)s)"
 
-#: accounts/forms.py:140
+#: accounts/forms.py:148
 msgid "Your password"
 msgstr "Dein Passwort"
 
-#: accounts/forms.py:152
+#: accounts/forms.py:160
 msgid "The password is incorrect."
 msgstr "Das Passwort ist falsch."
 
@@ -186,57 +186,69 @@ msgstr "Liste „Gefolgte Serien“ anzeigen"
 msgid "A list of all shows you follow, shown on the “Lists” page."
 msgstr "Eine Liste aller Serien, denen du folgst, auf der Seite „Listen“."
 
-#: accounts/models.py:108
+#: accounts/models.py:75
+msgid "ask for a rating after watching"
+msgstr "Nach dem Ansehen nach einer Bewertung fragen"
+
+#: accounts/models.py:78
+msgid ""
+"After you mark a movie or the last aired episode of a show as watched. You "
+"can always rate on the detail page."
+msgstr ""
+"Wenn du einen Film oder die letzte ausgestrahlte Folge einer Serie als "
+"gesehen markierst. Bewerten kannst du jederzeit auf der Detailseite."
+
+#: accounts/models.py:117
 msgid "token"
 msgstr "Token"
 
-#: accounts/models.py:111
+#: accounts/models.py:120
 msgid "e-mail"
 msgstr "E-Mail"
 
-#: accounts/models.py:113
+#: accounts/models.py:122
 msgid "Optional. Pre-fills the registration form and is used to send the link."
 msgstr ""
 "Optional. Wird im Registrierungsformular vorausgefüllt und zum Versenden des "
 "Links verwendet."
 
-#: accounts/models.py:116
+#: accounts/models.py:125
 msgid "note"
 msgstr "Notiz"
 
-#: accounts/models.py:116
+#: accounts/models.py:125
 msgid "Only visible to admins."
 msgstr "Nur für Admins sichtbar."
 
-#: accounts/models.py:120
+#: accounts/models.py:129
 msgid "created by"
 msgstr "erstellt von"
 
-#: accounts/models.py:127 catalog/models.py:166 imports/models.py:35
+#: accounts/models.py:136 catalog/models.py:166 imports/models.py:35
 msgid "created at"
 msgstr "erstellt am"
 
-#: accounts/models.py:128
+#: accounts/models.py:137
 msgid "expires at"
 msgstr "gültig bis"
 
-#: accounts/models.py:131
+#: accounts/models.py:140
 msgid "used by"
 msgstr "benutzt von"
 
-#: accounts/models.py:138
+#: accounts/models.py:147
 msgid "used at"
 msgstr "benutzt am"
 
-#: accounts/models.py:143
+#: accounts/models.py:152
 msgid "invitation"
 msgstr "Einladung"
 
-#: accounts/models.py:144
+#: accounts/models.py:153
 msgid "invitations"
 msgstr "Einladungen"
 
-#: accounts/models.py:148
+#: accounts/models.py:157
 #, python-format
 msgid "Invitation #%(id)s"
 msgstr "Einladung #%(id)s"
@@ -353,7 +365,7 @@ msgstr ""
 #: accounts/templates/accounts/password_change.html:4
 #: accounts/templates/accounts/password_change.html:7
 #: accounts/templates/accounts/password_change.html:11
-#: accounts/templates/accounts/profile.html:30
+#: accounts/templates/accounts/profile.html:34
 msgid "Change password"
 msgstr "Passwort ändern"
 
@@ -421,35 +433,35 @@ msgstr "Profil"
 msgid "Logged in as <strong>%(name)s</strong>."
 msgstr "Angemeldet als <strong>%(name)s</strong>."
 
-#: accounts/templates/accounts/profile.html:21
+#: accounts/templates/accounts/profile.html:25
 msgid "Advanced"
 msgstr "Erweitert"
 
-#: accounts/templates/accounts/profile.html:25
+#: accounts/templates/accounts/profile.html:29
 #: catalog/templates/catalog/list_rename.html:14
 #: imports/templates/imports/_line_change.html:24
 #: imports/templates/imports/import.html:167
 msgid "Save"
 msgstr "Speichern"
 
-#: accounts/templates/accounts/profile.html:33
+#: accounts/templates/accounts/profile.html:37
 msgid "Log out"
 msgstr "Abmelden"
 
-#: accounts/templates/accounts/profile.html:39
+#: accounts/templates/accounts/profile.html:43
 msgid "Danger zone"
 msgstr "Gefahrenzone"
 
-#: accounts/templates/accounts/profile.html:40
+#: accounts/templates/accounts/profile.html:44
 msgid ""
-"Delete all your lists, watched movies and episodes and followed shows, e.g. "
-"to start over after an import. Your account and settings stay."
+"Delete all your lists, watched movies and episodes, followed shows and "
+"ratings, e.g. to start over after an import. Your account and settings stay."
 msgstr ""
-"Löscht alle deine Listen, gesehenen Filme und Folgen und gefolgten Serien, "
-"z. B. um nach einem Import neu anzufangen. Dein Konto und deine "
+"Löscht alle deine Listen, gesehenen Filme und Folgen, gefolgten Serien und "
+"Bewertungen, z. B. um nach einem Import neu anzufangen. Dein Konto und deine "
 "Einstellungen bleiben."
 
-#: accounts/templates/accounts/profile.html:41
+#: accounts/templates/accounts/profile.html:45
 msgid "Reset my data…"
 msgstr "Meine Daten zurücksetzen …"
 
@@ -520,14 +532,21 @@ msgstr[0] "%(counter)s gefolgte Serie"
 msgstr[1] "%(counter)s gefolgte Serien"
 
 #: accounts/templates/accounts/reset_data.html:19
+#, python-format
+msgid "%(counter)s rating"
+msgid_plural "%(counter)s ratings"
+msgstr[0] "%(counter)s Bewertung"
+msgstr[1] "%(counter)s Bewertungen"
+
+#: accounts/templates/accounts/reset_data.html:22
 msgid "Your account, password and profile settings stay."
 msgstr "Dein Konto, dein Passwort und deine Profileinstellungen bleiben."
 
-#: accounts/templates/accounts/reset_data.html:21
+#: accounts/templates/accounts/reset_data.html:24
 msgid "This can't be undone."
 msgstr "Das kann nicht rückgängig gemacht werden."
 
-#: accounts/templates/accounts/reset_data.html:22
+#: accounts/templates/accounts/reset_data.html:25
 msgid ""
 "Not even your administrator can restore your data alone: backups always "
 "contain all users."
@@ -535,7 +554,7 @@ msgstr ""
 "Auch dein Administrator kann nicht nur deine Daten wiederherstellen: Backups "
 "enthalten immer alle Benutzer."
 
-#: accounts/templates/accounts/reset_data.html:28
+#: accounts/templates/accounts/reset_data.html:31
 #: catalog/templates/catalog/list_delete.html:16
 #: catalog/templates/catalog/list_rename.html:13
 #: imports/templates/imports/import.html:73
@@ -543,7 +562,7 @@ msgstr ""
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: accounts/templates/accounts/reset_data.html:29
+#: accounts/templates/accounts/reset_data.html:32
 msgid "Delete my data"
 msgstr "Meine Daten löschen"
 
@@ -586,7 +605,7 @@ msgstr "Gesehen am"
 
 #: catalog/forms.py:43 catalog/templates/catalog/_seasons.html:83
 #: catalog/templates/catalog/_seasons.html:163
-#: catalog/templates/catalog/title_detail.html:124
+#: catalog/templates/catalog/title_detail.html:126
 msgid "Date unknown"
 msgstr "Datum unbekannt"
 
@@ -687,6 +706,7 @@ msgid "updated at"
 msgstr "aktualisiert am"
 
 #: catalog/models.py:71 catalog/models.py:109 catalog/models.py:192
+#: catalog/models.py:446
 msgid "title"
 msgstr "Titel"
 
@@ -760,7 +780,7 @@ msgid "Pilot"
 msgstr "Pilotfolge"
 
 #: catalog/models.py:161 catalog/models.py:217 catalog/models.py:367
-#: catalog/models.py:401 imports/models.py:22
+#: catalog/models.py:401 catalog/models.py:441 imports/models.py:22
 msgid "user"
 msgstr "Benutzer"
 
@@ -897,6 +917,30 @@ msgstr "gesehene Folge"
 msgid "watched episodes"
 msgstr "gesehene Folgen"
 
+#: catalog/models.py:435
+msgid "Not for me"
+msgstr "Nicht mein Fall"
+
+#: catalog/models.py:436
+msgid "I like it"
+msgstr "Gefällt mir"
+
+#: catalog/models.py:437
+msgid "I love it"
+msgstr "Liebe ich"
+
+#: catalog/models.py:448 catalog/models.py:452
+msgid "rating"
+msgstr "Bewertung"
+
+#: catalog/models.py:449
+msgid "rated at"
+msgstr "bewertet am"
+
+#: catalog/models.py:453
+msgid "ratings"
+msgstr "Bewertungen"
+
 #: catalog/providers.py:15
 msgid "Subscription"
 msgstr "Abo"
@@ -950,7 +994,7 @@ msgid_plural "in %(days)s days"
 msgstr[0] "in %(days)s Tag"
 msgstr[1] "in %(days)s Tagen"
 
-#: catalog/templates/catalog/_earlier.html:16
+#: catalog/templates/catalog/_earlier.html:17
 #, python-format
 msgid "%(marked)s watched. %(counter)s earlier episode is not watched yet."
 msgid_plural ""
@@ -958,26 +1002,27 @@ msgid_plural ""
 msgstr[0] "%(marked)s gesehen. Davor ist noch %(counter)s Folge offen."
 msgstr[1] "%(marked)s gesehen. Davor sind noch %(counter)s Folgen offen."
 
-#: catalog/templates/catalog/_earlier.html:24
+#: catalog/templates/catalog/_earlier.html:25
 #, python-format
 msgid "Only season %(season)s (%(count)s)"
 msgstr "Nur Staffel %(season)s (%(count)s)"
 
-#: catalog/templates/catalog/_earlier.html:32
+#: catalog/templates/catalog/_earlier.html:33
 #, python-format
 msgid "All (%(count)s)"
 msgstr "Alle (%(count)s)"
 
-#: catalog/templates/catalog/_earlier.html:32
+#: catalog/templates/catalog/_earlier.html:33
 msgid "Yes, mark them"
 msgstr "Ja, abhaken"
 
-#: catalog/templates/catalog/_earlier.html:36
+#: catalog/templates/catalog/_earlier.html:37
 msgid "No"
 msgstr "Nein"
 
-#: catalog/templates/catalog/_earlier.html:48
-#: catalog/templates/catalog/_toast.html:21
+#: catalog/templates/catalog/_earlier.html:49
+#: catalog/templates/catalog/_rating.html:81
+#: catalog/templates/catalog/_toast.html:23
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -1059,11 +1104,30 @@ msgstr "Ganz nach unten"
 #: catalog/templates/catalog/_poster_progress.html:9
 #: catalog/templates/catalog/_watched_badge.html:29
 #: catalog/templates/catalog/_watched_button.html:24
-#: catalog/templates/catalog/title_detail.html:81
+#: catalog/templates/catalog/title_detail.html:83
 #: core/templates/core/dashboard.html:60
 #, python-format
 msgid "%(watched)s of %(aired)s episodes watched"
 msgstr "%(watched)s von %(aired)s Folgen gesehen"
+
+#: catalog/templates/catalog/_rating.html:38
+#: catalog/templates/catalog/_rating.html:63
+msgid "Your rating"
+msgstr "Deine Bewertung"
+
+#: catalog/templates/catalog/_rating.html:43
+#, python-format
+msgid "%(label)s – click to remove"
+msgstr "%(label)s – zum Entfernen klicken"
+
+#: catalog/templates/catalog/_rating.html:60
+#, python-format
+msgid "How did you like “%(name)s”?"
+msgstr "Wie fandest du „%(name)s“?"
+
+#: catalog/templates/catalog/_rating.html:85
+msgid "Not now"
+msgstr "Später"
 
 #: catalog/templates/catalog/_remove_button.html:13
 #, python-format
@@ -1148,7 +1212,7 @@ msgstr[1] "%(counter)s Folgen"
 #: catalog/templates/catalog/_seasons.html:54
 #: catalog/templates/catalog/_watched_badge.html:25
 #: catalog/templates/catalog/search.html:45
-#: catalog/templates/catalog/title_detail.html:116 catalog/views.py:222
+#: catalog/templates/catalog/title_detail.html:118 catalog/views.py:223
 #: imports/templates/imports/import.html:157
 msgid "Watched"
 msgstr "Gesehen"
@@ -1172,14 +1236,14 @@ msgid "Season watched"
 msgstr "Staffel gesehen"
 
 #: catalog/templates/catalog/_seasons.html:81
-#: catalog/templates/catalog/title_detail.html:122
+#: catalog/templates/catalog/title_detail.html:124
 #, python-format
 msgid "on %(date)s"
 msgstr "am %(date)s"
 
 #: catalog/templates/catalog/_seasons.html:85
 #: catalog/templates/catalog/_seasons.html:165
-#: catalog/templates/catalog/title_detail.html:126
+#: catalog/templates/catalog/title_detail.html:128
 msgid "change"
 msgstr "ändern"
 
@@ -1189,7 +1253,7 @@ msgstr "Gilt für alle Folgen dieser Staffel."
 
 #: catalog/templates/catalog/_seasons.html:95
 #: catalog/templates/catalog/_seasons.html:175
-#: catalog/templates/catalog/title_detail.html:137
+#: catalog/templates/catalog/title_detail.html:139
 msgid "Save date"
 msgstr "Datum speichern"
 
@@ -1207,7 +1271,7 @@ msgstr "%(code)s als gesehen markieren"
 
 #: catalog/templates/catalog/_seasons.html:121
 #: catalog/templates/catalog/_watched_button.html:53
-#: catalog/templates/catalog/title_detail.html:153
+#: catalog/templates/catalog/title_detail.html:155
 msgid "Mark as watched"
 msgstr "Als gesehen markieren"
 
@@ -1231,7 +1295,7 @@ msgstr "Datum ändern"
 
 #: catalog/templates/catalog/_watched_badge.html:16
 #: catalog/templates/catalog/_watched_badge.html:27
-#: catalog/templates/catalog/title_detail.html:85
+#: catalog/templates/catalog/title_detail.html:87
 msgid "Next:"
 msgstr "Als Nächstes:"
 
@@ -1453,105 +1517,105 @@ msgstr "Serie bei TMDB ansehen"
 msgid "Following"
 msgstr "Gefolgt"
 
-#: catalog/templates/catalog/title_detail.html:79
+#: catalog/templates/catalog/title_detail.html:81
 msgid "All episodes watched"
 msgstr "Alle Folgen gesehen"
 
-#: catalog/templates/catalog/title_detail.html:94
+#: catalog/templates/catalog/title_detail.html:96
 msgid "No episodes have aired yet."
 msgstr "Noch keine Folge ausgestrahlt."
 
-#: catalog/templates/catalog/title_detail.html:102
+#: catalog/templates/catalog/title_detail.html:104
 msgid "Mark all episodes of this show as not watched?"
 msgstr "Alle Folgen dieser Serie als nicht gesehen markieren?"
 
-#: catalog/templates/catalog/title_detail.html:104
+#: catalog/templates/catalog/title_detail.html:106
 msgid "Mark all as not watched"
 msgstr "Alle als nicht gesehen markieren"
 
-#: catalog/templates/catalog/title_detail.html:145
+#: catalog/templates/catalog/title_detail.html:147
 msgid "Mark as not watched"
 msgstr "Als nicht gesehen markieren"
 
-#: catalog/templates/catalog/title_detail.html:163
+#: catalog/templates/catalog/title_detail.html:165
 msgid "No description available."
 msgstr "Keine Beschreibung vorhanden."
 
-#: catalog/templates/catalog/title_detail.html:168
+#: catalog/templates/catalog/title_detail.html:170
 #, python-format
 msgid "Available in %(region_name)s"
 msgstr "Verfügbar in %(region_name)s"
 
-#: catalog/templates/catalog/title_detail.html:196
+#: catalog/templates/catalog/title_detail.html:198
 #, python-format
 msgid "Starts on %(starts)s on %(networks)s."
 msgstr "Startet am %(starts)s bei %(networks)s."
 
-#: catalog/templates/catalog/title_detail.html:198
+#: catalog/templates/catalog/title_detail.html:200
 #, python-format
 msgid "Starts on %(starts)s."
 msgstr "Startet am %(starts)s."
 
-#: catalog/templates/catalog/title_detail.html:200
+#: catalog/templates/catalog/title_detail.html:202
 #, python-format
 msgid "Offers in %(region_name)s usually follow at the start."
 msgstr "Angebote für %(region_name)s folgen meist zum Start."
 
-#: catalog/templates/catalog/title_detail.html:202
+#: catalog/templates/catalog/title_detail.html:204
 msgid "No start date known yet."
 msgstr "Noch kein Starttermin bekannt."
 
-#: catalog/templates/catalog/title_detail.html:205
+#: catalog/templates/catalog/title_detail.html:207
 #, python-format
 msgid ""
 "In cinemas in %(region_name)s on %(theatrical)s, digital from %(digital)s."
 msgstr ""
 "Kinostart in %(region_name)s am %(theatrical)s, digital ab %(digital)s."
 
-#: catalog/templates/catalog/title_detail.html:207
+#: catalog/templates/catalog/title_detail.html:209
 #, python-format
 msgid "In cinemas in %(region_name)s on %(theatrical)s."
 msgstr "Kinostart in %(region_name)s am %(theatrical)s."
 
-#: catalog/templates/catalog/title_detail.html:209
+#: catalog/templates/catalog/title_detail.html:211
 msgid "Streaming offers usually follow after the cinema release."
 msgstr "Streaming-Angebote folgen meist nach dem Kinostart."
 
-#: catalog/templates/catalog/title_detail.html:211
+#: catalog/templates/catalog/title_detail.html:213
 #, python-format
 msgid "Digital from %(digital)s in %(region_name)s."
 msgstr "Digital ab %(digital)s in %(region_name)s."
 
-#: catalog/templates/catalog/title_detail.html:212
+#: catalog/templates/catalog/title_detail.html:214
 msgid "Streaming offers usually follow at the digital release."
 msgstr "Streaming-Angebote folgen meist zum digitalen Start."
 
-#: catalog/templates/catalog/title_detail.html:214
+#: catalog/templates/catalog/title_detail.html:216
 #, python-format
 msgid "Comes out on %(starts)s (date for %(region_name)s not known yet)."
 msgstr ""
 "Erscheint am %(starts)s (Termin für %(region_name)s noch nicht bekannt)."
 
-#: catalog/templates/catalog/title_detail.html:216
+#: catalog/templates/catalog/title_detail.html:218
 msgid "No release date known yet."
 msgstr "Noch kein Erscheinungstermin bekannt."
 
-#: catalog/templates/catalog/title_detail.html:218
+#: catalog/templates/catalog/title_detail.html:220
 #, python-format
 msgid "No streaming offers known in %(region_name)s."
 msgstr "Keine Streaming-Angebote in %(region_name)s bekannt."
 
-#: catalog/templates/catalog/title_detail.html:222
+#: catalog/templates/catalog/title_detail.html:224
 #, python-format
 msgid "Original broadcaster: %(networks)s."
 msgstr "Originalausstrahlung: %(networks)s."
 
-#: catalog/templates/catalog/title_detail.html:239
+#: catalog/templates/catalog/title_detail.html:241
 msgctxt "followed by a date"
 msgid "Data from TMDB and JustWatch as of"
 msgstr "Daten von TMDB und JustWatch, Stand"
 
-#: catalog/templates/catalog/title_detail.html:241
+#: catalog/templates/catalog/title_detail.html:243
 msgid "Refresh data now"
 msgstr "Daten jetzt aktualisieren"
 
@@ -1583,91 +1647,105 @@ msgstr[1] "(%(count)s Stimmen)"
 msgid "Age rating (%(country)s)"
 msgstr "Altersfreigabe (%(country)s)"
 
-#: catalog/views.py:58
+#: catalog/views.py:59
 msgid "Too many searches in a short time. Please wait a moment."
 msgstr "Zu viele Suchanfragen in kurzer Zeit. Bitte warte einen Moment."
 
-#: catalog/views.py:63
+#: catalog/views.py:64
 msgid "Search is not available: the administrator has not set up TMDB yet."
 msgstr ""
 "Die Suche ist nicht verfügbar: Der Administrator hat TMDB noch nicht "
 "eingerichtet."
 
-#: catalog/views.py:66 catalog/views.py:527 catalog/views.py:580
-#: core/views.py:163 imports/views.py:39
+#: catalog/views.py:67 catalog/views.py:556 catalog/views.py:610
+#: core/views.py:178 imports/views.py:39
 msgid "TMDB can't be reached right now. Please try again later."
 msgstr ""
 "TMDB ist gerade nicht erreichbar. Bitte versuche es später noch einmal."
 
-#: catalog/views.py:134
+#: catalog/views.py:135
 #, python-format
 msgid "List “%(name)s” created."
 msgstr "Liste „%(name)s“ angelegt."
 
-#: catalog/views.py:220 catalog/views.py:225
+#: catalog/views.py:221 catalog/views.py:226
 msgid "All"
 msgstr "Alle"
 
-#: catalog/views.py:221
+#: catalog/views.py:222
 msgid "Unwatched"
 msgstr "Ungesehen"
 
-#: catalog/views.py:226
+#: catalog/views.py:227
 msgid "Movies"
 msgstr "Filme"
 
-#: catalog/views.py:227
+#: catalog/views.py:228
 msgid "TV shows"
 msgstr "Serien"
 
-#: catalog/views.py:266 core/views.py:80
+#: catalog/views.py:274 core/views.py:80
 #, python-format
 msgid "%(episode)s watched."
 msgstr "%(episode)s gesehen."
 
-#: catalog/views.py:294 core/views.py:124
+#: catalog/views.py:304 core/views.py:139
 #, python-format
 msgid "%(code)s watched"
 msgstr "%(code)s gesehen"
 
-#: catalog/views.py:309
+#: catalog/views.py:319
 msgid "List renamed."
 msgstr "Liste umbenannt."
 
-#: catalog/views.py:321
+#: catalog/views.py:331
 #, python-format
 msgid "List “%(name)s” deleted."
 msgstr "Liste „%(name)s“ gelöscht."
 
-#: catalog/views.py:384
+#: catalog/views.py:394
 #, python-format
 msgid "“%(name)s” removed"
 msgstr "„%(name)s“ entfernt"
 
-#: catalog/views.py:524 catalog/views.py:577 core/views.py:160
+#: catalog/views.py:448 catalog/views.py:691
+msgid "Watched."
+msgstr "Gesehen."
+
+#: catalog/views.py:525 catalog/views.py:941 core/views.py:101
+#, python-format
+msgid "%(code)s watched."
+msgstr "%(code)s gesehen."
+
+#: catalog/views.py:553 catalog/views.py:607 core/views.py:175
 #: imports/views.py:38
 msgid "The administrator has not set up TMDB yet."
 msgstr "Der Administrator hat TMDB noch nicht eingerichtet."
 
-#: catalog/views.py:570
+#: catalog/views.py:600
 msgid "Too many refreshes in a short time. Please wait a moment."
 msgstr "Zu viele Aktualisierungen in kurzer Zeit. Bitte warte einen Moment."
 
-#: catalog/views.py:582
+#: catalog/views.py:612
 msgid "Refreshed from TMDB."
 msgstr "Von TMDB aktualisiert."
 
-#: catalog/views.py:635
+#: catalog/views.py:665
 #, python-format
 msgid "Please enter a name (at most %(max)s characters)."
 msgstr "Bitte gib einen Namen ein (höchstens %(max)s Zeichen)."
 
-#: catalog/views.py:974
+#: catalog/views.py:1026
 #, python-format
 msgid "%(count)s episode marked as watched."
 msgid_plural "%(count)s episodes marked as watched."
 msgstr[0] "%(count)s Folge gesehen."
 msgstr[1] "%(count)s Folgen gesehen."
+
+#: catalog/views.py:1095
+#, python-format
+msgid "Rating saved: %(rating)s"
+msgstr "Bewertung gespeichert: %(rating)s"
 
 #: core/templates/core/_backup_problem.html:4
 #, python-format
@@ -1889,11 +1967,11 @@ msgstr ""
 "Noch keine Termine bekannt. Neue Staffeln und Folgen erscheinen hier, sobald "
 "TMDB ein Datum für sie hat."
 
-#: core/views.py:155
+#: core/views.py:170
 msgid "Everything was just refreshed. Please wait a few minutes."
 msgstr "Gerade erst aktualisiert. Bitte warte ein paar Minuten."
 
-#: core/views.py:169
+#: core/views.py:184
 #, python-format
 msgid ""
 "%(updated)s of %(total)s show refreshed. The others could not be loaded."
@@ -1906,14 +1984,14 @@ msgstr[1] ""
 "%(updated)s von %(total)s Serien aktualisiert. Die übrigen konnten nicht "
 "geladen werden."
 
-#: core/views.py:178
+#: core/views.py:193
 #, python-format
 msgid "%(count)s show refreshed."
 msgid_plural "%(count)s shows refreshed."
 msgstr[0] "%(count)s Serie aktualisiert."
 msgstr[1] "%(count)s Serien aktualisiert."
 
-#: core/views.py:221
+#: core/views.py:236
 msgid "Your watchlist for movies and TV shows"
 msgstr "Deine Watchlist für Filme und Serien"
 

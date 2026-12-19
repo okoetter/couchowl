@@ -5,9 +5,10 @@
   replaced by the next action. The answer's "Undo" message disappears like other toasts.
 {% endcomment %}
 
-{# The #toast region (base.html), replaced "out of band"; empty without a question #}
+{# The #toast region (base.html), replaced "out of band"; empty without a question. #}
+{# "How did you like …?" (catalog/_rating.html) when the last aired episode was marked #}
 {% partialdef region %}
-  <div hx-swap-oob="innerHTML:#toast">{% if earlier %}{% partial prompt %}{% endif %}</div>
+  <div hx-swap-oob="innerHTML:#toast">{% if earlier %}{% partial prompt %}{% elif rating_prompt %}{% include "catalog/_rating.html#prompt" %}{% endif %}</div>
 {% endpartialdef %}
 
 {% partialdef prompt %}

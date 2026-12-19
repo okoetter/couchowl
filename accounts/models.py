@@ -70,6 +70,15 @@ class User(AbstractUser):
         default=True,
         help_text=_("A list of all shows you follow, shown on the “Lists” page."),
     )
+    # After marking a movie or the last aired episode of a show (catalog.ratings)
+    ask_for_rating = models.BooleanField(
+        _("ask for a rating after watching"),
+        default=True,
+        help_text=_(
+            "After you mark a movie or the last aired episode of a show as watched. "
+            "You can always rate on the detail page."
+        ),
+    )
 
     @property
     def effective_region(self) -> str:

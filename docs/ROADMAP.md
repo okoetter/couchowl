@@ -105,10 +105,9 @@ The reasons behind finished work are in [design.md](design.md).
 - [ ] Automatic updates also for `uv.lock` and the Docker base images (Dependabot or
   Renovate), and a vulnerability scan of the published image (e.g. Trivy) in CI
 - [ ] Clean up the poster cache (posters no longer used by any stored title)
-- [ ] **Own ratings** for movies and shows (reverses "own ratings dropped" in design.md;
-  mainly needed as input for recommendations)
-  - simple scale instead of stars: thumbs down / up, maybe a third level "loved it" for a
-    stronger weight; still to be decided
+- [x] **Own ratings** for movies and shows (reverses "own ratings dropped" in design.md;
+  mainly needed as input for recommendations): "not for me", "I like it", "I love it" on
+  the detail page, optional question after watching
 - [ ] **Recommendations** ("you liked A and D, so maybe X"), needs own ratings
   - no external service: TMDB's `/recommendations` per title (collaborative filtering
     from TMDB's users), aggregated over the titles I liked; titles appearing for several

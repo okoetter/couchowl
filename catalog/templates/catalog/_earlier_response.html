@@ -9,4 +9,5 @@
   {% include "catalog/_seasons.html#season-episodes" with oob=True %}
 {% endfor %}
 {% include "catalog/title_detail.html#show-progress" with oob=True %}
-<div hx-swap-oob="innerHTML:#toast">{% if toast %}{% include "catalog/_earlier.html#done" %}{% endif %}</div>
+{# Everything watched now: "How did you like …?" (with "Undo") instead of the message #}
+<div hx-swap-oob="innerHTML:#toast">{% if rating_prompt %}{% include "catalog/_rating.html#prompt" %}{% elif toast %}{% include "catalog/_earlier.html#done" %}{% endif %}</div>

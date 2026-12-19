@@ -67,6 +67,8 @@
             </form>
           {% endpartialdef %}
         {% endif %}
+        {# The user's own rating: three thumbs (catalog.ratings) #}
+        {% include "catalog/_rating.html#group" %}
       </div>
 
       {% if not title.is_movie %}

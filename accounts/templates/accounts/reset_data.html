@@ -15,6 +15,9 @@
       <li>{% blocktranslate count counter=data.watched_movies %}{{ counter }} watched movie{% plural %}{{ counter }} watched movies{% endblocktranslate %}</li>
       <li>{% blocktranslate count counter=data.watched_episodes %}{{ counter }} watched episode{% plural %}{{ counter }} watched episodes{% endblocktranslate %}</li>
       <li>{% blocktranslate count counter=data.followed_shows %}{{ counter }} followed show{% plural %}{{ counter }} followed shows{% endblocktranslate %}</li>
+      {% if data.ratings %}
+        <li>{% blocktranslate count counter=data.ratings %}{{ counter }} rating{% plural %}{{ counter }} ratings{% endblocktranslate %}</li>
+      {% endif %}
     </ul>
     <p class="muted">{% translate "Your account, password and profile settings stay." %}</p>
     <p class="danger-text">

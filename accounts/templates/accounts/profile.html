@@ -17,6 +17,10 @@
       <label>{{ form.show_followed_list }} {{ form.show_followed_list.label }}</label>
       <div class="helptext" id="id_show_followed_list_helptext">{{ form.show_followed_list.help_text }}</div>
     </div>
+    <div>
+      <label>{{ form.ask_for_rating }} {{ form.ask_for_rating.label }}</label>
+      <div class="helptext" id="id_ask_for_rating_helptext">{{ form.ask_for_rating.help_text }}</div>
+    </div>
     <details{% if form.ui_language.errors or form.tmdb_language.errors %} open{% endif %}>
       <summary>{% translate "Advanced" %}</summary>
       <div>{{ form.ui_language.as_field_group }}</div>
@@ -37,7 +41,7 @@
   {# At the very bottom and apart from the rest: rarely needed, and a misclick would be fatal #}
   <section class="danger-zone" aria-labelledby="danger-zone-title">
     <h2 id="danger-zone-title">{% translate "Danger zone" %}</h2>
-    <p>{% translate "Delete all your lists, watched movies and episodes and followed shows, e.g. to start over after an import. Your account and settings stay." %}</p>
+    <p>{% translate "Delete all your lists, watched movies and episodes, followed shows and ratings, e.g. to start over after an import. Your account and settings stay." %}</p>
     <a href="{% url 'accounts:reset_data' %}" role="button" class="danger outline">{% translate "Reset my data…" %}</a>
   </section>
 {% endblock %}

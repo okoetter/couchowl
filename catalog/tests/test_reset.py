@@ -1,17 +1,26 @@
 from datetime import date
 
-from catalog import lists, reset, shows
-from catalog.models import ListItem, Title, UserSeries, WatchedEpisode, WatchedMovie
+from catalog import lists, ratings, reset, shows
+from catalog.models import (
+    ListItem,
+    Rating,
+    Title,
+    UserSeries,
+    WatchedEpisode,
+    WatchedMovie,
+)
 
 
 def fill(user, movie, show):
-    """A list with two titles, a watched movie, watched episodes and a followed show."""
+    """A list with two titles, a watched movie, watched episodes, a followed show and a
+    rating."""
     watchlist = user.lists.create(name="Watchlist")
     lists.add_to_list(watchlist, movie)
     lists.add_to_list(watchlist, show)
     user.lists.create(name="Empty")
     lists.mark_watched(user, movie, date(2024, 3, 1))
     shows.mark_season(user, show.seasons.get(number=1))  # follows the show automatically
+    ratings.set_rating(user, movie, Rating.Value.LOVE)
 
 
 def test_user_data_counts_what_would_be_lost(user, movie, show):
@@ -24,6 +33,7 @@ def test_user_data_counts_what_would_be_lost(user, movie, show):
         watched_movies=1,
         watched_episodes=show.seasons.get(number=1).episodes.count(),
         followed_shows=1,
+        ratings=1,
     )
     assert not data.is_empty
 
@@ -48,6 +58,7 @@ def test_reset_deletes_all_own_data(user, movie, show):
     assert reset.user_data(user).is_empty
     assert not ListItem.objects.exists()
     assert not UserSeries.objects.exists()
+    assert not Rating.objects.exists()
 
 
 def test_reset_keeps_account_settings_and_titles(user, movie, show):
@@ -74,6 +85,7 @@ def test_reset_leaves_other_users_alone(user, other_user, movie, show):
         watched_movies=1,
         watched_episodes=show.seasons.get(number=1).episodes.count(),
         followed_shows=1,
+        ratings=1,
     )
     assert WatchedMovie.objects.filter(user=other_user).exists()
     assert WatchedEpisode.objects.filter(user=other_user).exists()

@@ -1,0 +1,6 @@
+{% comment %}
+  Answer to the question "How did you like …?" (catalog.views.title_rating): a short
+  confirmation replaces the question; on the detail page the thumbs are updated by id.
+{% endcomment %}
+{% if detail %}{% include "catalog/_rating.html#group" with oob=True %}{% endif %}
+{% include "catalog/_toast.html" %}

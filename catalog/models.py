@@ -417,3 +417,41 @@ class WatchedEpisode(models.Model):
 
     def __str__(self):
         return f"{self.user} ✓ {self.episode}"
+
+
+# --- The user's own ratings -------------------------------------------------------------------
+
+
+class Rating(models.Model):
+    """The user's own opinion of a movie or show (one per user and title; shows as a whole).
+
+    No row = not rated (neutral). Rated on the detail page; after marking a movie or the
+    last aired episode of a show, the user is asked (User.ask_for_rating, see
+    catalog.ratings). Not to be confused with the TMDB rating (Title.vote_average).
+    """
+
+    class Value(models.IntegerChoices):
+        # Numbers so recommendations can weigh them later: "love" counts more than "like"
+        DISLIKE = -1, _("Not for me")
+        LIKE = 1, _("I like it")
+        LOVE = 2, _("I love it")
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("user"),
+        on_delete=models.CASCADE,
+        related_name="ratings",
+    )
+    title = models.ForeignKey(
+        Title, verbose_name=_("title"), on_delete=models.CASCADE, related_name="ratings"
+    )
+    value = models.SmallIntegerField(_("rating"), choices=Value.choices)
+    rated_at = models.DateTimeField(_("rated at"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("rating")
+        verbose_name_plural = _("ratings")
+        constraints = [models.UniqueConstraint(fields=["user", "title"], name="unique_rating")]
+
+    def __str__(self):
+        return f"{self.user} {self.get_value_display()}: {self.title}"

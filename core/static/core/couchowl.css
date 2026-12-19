@@ -1546,6 +1546,81 @@ details.dropdown.sort-menu > summary + ul li button[aria-pressed="true"] {
   margin-bottom: var(--pico-spacing);
 }
 
+/* ---- The user's own rating: three thumbs in one framed group ---------------------- */
+
+/* The chosen rating: the hand in one amber color (fill and outline the same, a second
+   shade for the outline looked blurry). Amber rather than a light yellow, which fades
+   on white. */
+:root {
+  --app-rating-color: #f59e0b;
+}
+
+/* `--rating-background`: what the thumbs sit on. The front thumb of "I love it" cuts a
+   gap into the back one with a copy in this color (.rating-knockout).
+   form.rating[role="group"]: undoes Pico's joined button group (full width, square
+   inner corners, flexible buttons). Set on the form: Pico redefines
+   --pico-background-color inside buttons. */
+form.rating[role="group"] {
+  --rating-background: var(--pico-background-color);
+  display: inline-flex;
+  align-self: center;
+  align-items: center;
+  gap: 0.15rem;
+  width: auto;
+  margin: 0;
+  padding: 0.15rem;
+  border: var(--pico-border-width) solid var(--pico-secondary-border);
+  /* Framed like the buttons next to it; the hover areas follow its corners (a pill
+     with round hover circles didn't match them) */
+  border-radius: var(--pico-border-radius);
+  box-shadow: none;
+}
+
+form.rating[role="group"] > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  /* With the group's padding as high as a Pico button (3rem + border) next to it */
+  width: 2.9rem;
+  height: 2.7rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--pico-border-radius) - 0.1rem);
+  background: transparent;
+  color: var(--pico-secondary);
+}
+
+form.rating[role="group"] > button:focus-visible {
+  box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus);
+}
+
+form.rating[role="group"] > button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* The thumb sticks out of the 24×24 box (up or down from the fist, see _rating.html) */
+.rating-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.rating [aria-pressed="true"] .rating-icon {
+  fill: var(--app-rating-color);
+  stroke: var(--app-rating-color);
+}
+
+.rating-icon .rating-knockout {
+  fill: var(--rating-background);
+  stroke: var(--rating-background);
+  stroke-width: 4.4;
+}
+
 .show-progress p {
   margin-bottom: 0.5rem;
 }
@@ -1835,7 +1910,20 @@ details.episode-watched > summary::after {
 .toast-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
+}
+
+/* "How did you like …?": the thumbs in the toast's colors */
+.toast form.rating[role="group"] {
+  --rating-background: var(--pico-contrast-background);
+  border-color: currentColor;
+}
+
+.toast form.rating[role="group"] > button {
+  width: 2.3rem;
+  height: 2.3rem;
+  color: var(--pico-contrast-inverse);
 }
 
 /* ---- Dashboard -------------------------------------------------------------------- */

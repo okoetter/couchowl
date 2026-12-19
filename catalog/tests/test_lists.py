@@ -472,6 +472,8 @@ def test_empty_filter_result_offers_all(auth_client, user, show):
 
 
 def test_actions_keep_the_filter(auth_client, user, mixed_list):
+    user.ask_for_rating = False  # no "How did you like …?" in the answer
+    user.save()
     item = mixed_list.items.get(title__original_title="Heat")
     url = reverse("catalog:list_item_watched", args=[mixed_list.pk, item.pk])
 
@@ -662,6 +664,8 @@ def test_watched_button_on_other_users_list_is_404(auth_client, user, other_user
 
 
 def test_watched_button_answer_is_only_the_button(auth_client, user, mixed_list):
+    user.ask_for_rating = False  # no "How did you like …?" in the answer
+    user.save()
     item = mixed_list.items.get(title__original_title="Heat")
     url = reverse("catalog:list_item_watched", args=[mixed_list.pk, item.pk])
 

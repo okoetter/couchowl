@@ -185,6 +185,21 @@ def show_movie(page, url):
     page.wait_for_load_state("networkidle")
 
 
+def show_movie_rating_prompt(page, url):
+    """ "How did you like …?" after marking a movie as watched on its detail page."""
+    login(page, url, "anna")
+    page.goto(f"{url}/movie/156/")
+    page.get_by_role("button", name="Als gesehen markieren").click()
+    page.locator(".toast-prompt").wait_for()
+
+
+def show_movie_rating_saved(page, url):
+    """The answer: thumbs on the page updated, a short confirmation."""
+    show_movie_rating_prompt(page, url)
+    page.locator(".toast-prompt").get_by_role("button", name="Liebe ich").click()
+    page.get_by_text("Bewertung gespeichert").wait_for()
+
+
 def show_movie_poster(page, url):
     """The poster enlarged (click on it)."""
     login(page, url, "anna")
@@ -362,6 +377,13 @@ def show_dashboard_toast(page, url):
     page.locator(".toast").wait_for()
 
 
+def show_dashboard_rating_prompt(page, url):
+    """The last aired episode of "Dark": the question comes with "Undo"."""
+    show_dashboard(page, url)
+    page.get_by_role("button", name="S3 E7 von „Dark“ als gesehen markieren").click()
+    page.locator(".toast-prompt").wait_for()
+
+
 def show_dashboard_arrange(page, url):
     """ "Arrange": drag handles and "to the top / bottom" instead of the check buttons."""
     show_dashboard(page, url)
@@ -536,6 +558,12 @@ PAGES = {
     "list-grid-new-season": show_list_grid,
     "list-compact-new-season": show_list_compact,
     "movie": show_movie,
+    "movie-rated": show_movie,
+    "movie-rated-hover": show_hover(
+        show_movie, lambda p: p.get_by_role("button", name="Nicht mein Fall")
+    ),
+    "movie-rating-prompt": show_movie_rating_prompt,
+    "movie-rating-saved": show_movie_rating_saved,
     "movie-poster": show_movie_poster,
     "movie-many-offers": show_movie_many_offers,
     "movie-cinema": show_movie_cinema,
@@ -568,6 +596,7 @@ PAGES = {
     "followed": show_followed,
     "dashboard": show_dashboard,
     "dashboard-toast": show_dashboard_toast,
+    "dashboard-rating-prompt": show_dashboard_rating_prompt,
     "dashboard-arrange": show_dashboard_arrange,
     "dashboard-empty": show_dashboard_empty,
     # anna is an admin and the last backup failed (see backup_failed)
@@ -715,6 +744,25 @@ def watch_dark(user):
         shows.mark_season(user, season)
 
 
+def almost_watch_dark(user):
+    """Everything of "Dark" watched except its last aired episode (S3 E7)."""
+    from catalog import shows
+    from catalog.models import Episode, Title
+
+    watch_dark(user)
+    dark = Title.objects.get(tmdb_id=70523)
+    shows.unmark_episodes(
+        user, [Episode.objects.get(season__show=dark, season__number=3, number=7)]
+    )
+
+
+def rate_dark_knight(user):
+    from catalog import ratings
+    from catalog.models import Rating, Title
+
+    ratings.set_rating(user, Title.objects.get(tmdb_id=155), Rating.Value.LOVE)
+
+
 def unfollow_dark(user):
     from catalog import shows
     from catalog.models import Title
@@ -841,6 +889,10 @@ def test_screenshot(
         unfollow_dark(member)
     if name.endswith("-new-season"):
         new_season_dark(member)
+    if name.endswith("-rated"):
+        rate_dark_knight(member)
+    if name == "dashboard-rating-prompt":
+        almost_watch_dark(member)
     if name.startswith(("dashboard", "upcoming")):
         sample_dashboard(fake_tmdb, member)
     provider_logos(fake_tmdb)

@@ -111,3 +111,17 @@ def test_followed_shows_list_can_be_switched_off_and_on(auth_client, user):
     save_profile(auth_client, show_followed_list="on")
     user.refresh_from_db()
     assert user.show_followed_list
+
+
+def test_rating_question_can_be_switched_off_and_on(auth_client, user):
+    content = auth_client.get(reverse("accounts:profile")).content.decode()
+    assert 'id="id_ask_for_rating" checked' in content
+    assert "Nach dem Ansehen nach einer Bewertung fragen" in content
+
+    save_profile(auth_client)  # unchecked checkboxes are not sent
+    user.refresh_from_db()
+    assert not user.ask_for_rating
+
+    save_profile(auth_client, ask_for_rating="on")
+    user.refresh_from_db()
+    assert user.ask_for_rating
