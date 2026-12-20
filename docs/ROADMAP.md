@@ -117,3 +117,62 @@ The reasons behind finished work are in [design.md](design.md).
   - recommendations per title are stored by the sync like the providers; the page itself
     never asks TMDB. Open: how to show titles that are not stored yet (stubs or the basic
     data the endpoint returns)
+  - decided (December 2026, mockups discussed):
+    - no 6th navigation tab: search and recommendations share the "Search" tab. Search
+      field on top, below it the heading "Discover" with the toggles "For you | Rate (n)"
+      and "All | Movies | Shows"; typing replaces the discover part with the search
+      results, an empty field brings it back. No autofocus on phones (the keyboard would
+      hide the recommendations), still on desktop. Rejected: a combined tab with
+      "Upcoming" (different questions: when do my shows continue vs. what might I like;
+      no fitting name), a 6th tab (labels cut off on 360 px phones), a search field on
+      the dashboard (the tab bar is closer to the thumb, iOS doesn't open the keyboard
+      after a page change, and "Continue watching" stays at the top)
+    - "Rate (n)": watched titles without a rating, with the thumbs in each row; reached
+      via the toggle at the top (not at the end of a long list)
+    - a 4th rating "Okay" (value 0, weight 0) for titles the user deliberately leaves
+      neutral: they leave "Rate", the question after watching isn't asked again, and the
+      detail page shows the choice. Order 👎 · Okay · 👍 · 👍👍. Icon: the thumbs-up turned
+      by 90°, thumb pointing right, arm from below (draw the fist a bit slimmer for this
+      position). Rejected: a hidden "skip" state (invisible on the detail page). Rewrite
+      "Own ratings" in design.md (stars were rejected for their unclear middle; "Okay" is
+      a word with its own icon, not a number to interpret)
+    - data: `append_to_response=recommendations` on the details request, so every load
+      of a title brings its recommendations without an extra request (checked: 20
+      titles, same media type only, localized names, `adult` flag)
+    - titles not stored yet are shown like search results, from the basic data of the
+      response (name, poster, year, rating); a click opens the detail page, which loads
+      the title. Rejected: stub `Title` rows (half-filled data everywhere, hundreds per
+      user, would need cleaning up)
+    - where: the "Search" tab (see above); a dashboard section at the bottom with 6
+      posters, a daily pick from the best ~18 (stable during the day), and "All
+      recommendations", no actions there; "Similar titles" on detail pages: 6 posters from
+      TMDB's list for that title, watched ones with ✓, "not for me" hidden, works without
+      any rating (shows: below the seasons)
+    - up to 40 in the tab. Score = rating weight / (1 + rank/5), summed over the sources,
+      then a 15 % penalty per further pick from the same main source, ties by TMDB rating.
+      With 5 real ratings there was no overlap at all, and a plain sum with "love = 2" put
+      nine Batman movies first. Weights ("love" 2 or 3) are tuned later with real data
+    - computed on every page view from the database (rating takes effect at once).
+      Filtered out: watched movies, followed or started shows, rated titles (also
+      "Okay": the user knows them), TMDB's `adult` titles (pornographic films, not age
+      ratings; like the search, `include_adult=false`)
+    - titles on one of my lists stay, marked "On your list “Watchlist”", not moved down:
+      not every list is a decision ("Maybe some day"), and a watchlist title that fits my
+      taste is a useful reminder
+    - actions on each recommendation in the tab: a click opens the detail page; "+" is
+      the list menu of the search; the four thumbs rate the title (loads it from TMDB
+      first if it isn't stored), the row disappears with a toast and "Undo". 👎 means
+      "not interested", "Okay" "known, no opinion", 👍/👍👍 make the title a new source.
+      Exception to "no thumbs in lists": rating is the main point of this page. No
+      separate "hide" button (👎 does it) and no "watched" button (for shows that would
+      mean marking every episode)
+    - refresh: with every load of a title; the daily sync also loads positively rated
+      titles (movies too) whose recommendations are missing or older than 30 days
+    - empty state: without ratings the tab opens on "Rate (n)", the dashboard shows a short
+      hint with a link. Watched titles don't count as a signal: the reason "Because you
+      liked X" must be true, and watched doesn't mean liked
+    - data model: JSON field `Title.recommendations` like `watch_providers` (per entry ID,
+      type, year, votes; name and poster per language) plus a timestamp. No own table:
+      it is always read as "the recommendations of my positively rated titles" and
+      aggregated in Python. Nothing is stored per user, so "Reset my data" needs no
+      change (ratings go, so do the recommendations; TMDB data stays)
