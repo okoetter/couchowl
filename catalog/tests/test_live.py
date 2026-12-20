@@ -68,3 +68,13 @@ def test_details_include_streaming_providers(settings):
     # "Dark" is a Netflix original; TMDB sends the providers with the details
     offers = title.watch_providers["DE"]
     assert any(p["name"] == "Netflix" for p in offers.get("flatrate", []))
+
+
+@pytest.mark.django_db
+def test_details_include_recommendations():
+    title = services.get_title("movie", 155, "de-DE").title
+
+    # TMDB sends its first page (20 titles) with the details, same type, localized names
+    assert len(title.recommendations) >= 10
+    assert all(entry["type"] == "movie" for entry in title.recommendations)
+    assert all(entry["names"]["de-DE"] for entry in title.recommendations)

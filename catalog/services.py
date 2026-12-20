@@ -242,21 +242,29 @@ def save_title(
     is_movie = media_type == MediaType.MOVIE
     original = data.get("original_title" if is_movie else "original_name") or ""
     regions = provider_regions()
+    defaults = {
+        "original_title": original,
+        "original_language": data.get("original_language") or "",
+        "release_date": _parse_date(data.get("release_date" if is_movie else "first_air_date")),
+        "status": data.get("status") or "",
+        "networks": [n["name"] for n in data.get("networks") or [] if n.get("name")],
+        "watch_providers": watch_providers(data, regions),
+        "release_dates": release_dates(data, regions) if is_movie else {},
+        "certifications": certifications(data, regions, is_movie=is_movie),
+        "vote_average": data.get("vote_average"),
+        "vote_count": data.get("vote_count") or 0,
+    }
+    # Missing in the response (e.g. a request without them): keep the stored ones
+    if "recommendations" in data:
+        stored = (
+            Title.objects.filter(media_type=media_type, tmdb_id=data["id"])
+            .values_list("recommendations", flat=True)
+            .first()
+        )
+        defaults["recommendations"] = recommendations(media_type, data, language, stored or [])
+        defaults["recommendations_at"] = timezone.now()
     title, _created = Title.objects.update_or_create(
-        media_type=media_type,
-        tmdb_id=data["id"],
-        defaults={
-            "original_title": original,
-            "original_language": data.get("original_language") or "",
-            "release_date": _parse_date(data.get("release_date" if is_movie else "first_air_date")),
-            "status": data.get("status") or "",
-            "networks": [n["name"] for n in data.get("networks") or [] if n.get("name")],
-            "watch_providers": watch_providers(data, regions),
-            "release_dates": release_dates(data, regions) if is_movie else {},
-            "certifications": certifications(data, regions, is_movie=is_movie),
-            "vote_average": data.get("vote_average"),
-            "vote_count": data.get("vote_count") or 0,
-        },
+        media_type=media_type, tmdb_id=data["id"], defaults=defaults
     )
     name, overview = localize(data, language, name_field="title" if is_movie else "name")
     translation, _created = TitleTranslation.objects.update_or_create(
@@ -272,6 +280,49 @@ def save_title(
     if seasons is not None:
         save_seasons(title, seasons, language)
     return translation
+
+
+# --- Recommendations -------------------------------------------------------------------------
+
+
+def recommendations(media_type: str, data: dict, language: str, stored: list[dict]) -> list[dict]:
+    """TMDB's recommendations from a details response (`recommendations`), in TMDB's order,
+    for Title.recommendations.
+
+    The response has names and posters in `language` only; those of other languages are
+    kept from `stored` (the title's current list) for titles that are still recommended,
+    so users with different languages share one list. `adult` titles (pornographic
+    films, not age ratings) and `softcore` ones (erotic films) are left out: TMDB hides
+    both by default (`include_adult`, the undocumented `include_softcore`), the search
+    too; this is a safety net in case a response contains them anyway.
+    """
+    known = {(entry["type"], entry["id"]): entry for entry in stored}
+    result = []
+    for item in (data.get("recommendations") or {}).get("results") or []:
+        # TMDB recommends titles of the title's own type; the field is there anyway
+        kind = item.get("media_type") or media_type
+        if item.get("adult") or item.get("softcore"):
+            continue
+        if not item.get("id") or kind not in MediaType.values:
+            continue
+        is_movie = kind == MediaType.MOVIE
+        name = item.get("title" if is_movie else "name") or item.get(
+            "original_title" if is_movie else "original_name"
+        )
+        released = _parse_date(item.get("release_date" if is_movie else "first_air_date"))
+        previous = known.get((kind, item["id"]), {})
+        result.append(
+            {
+                "id": item["id"],
+                "type": kind,
+                "year": released.year if released else None,
+                "rating": item.get("vote_average"),
+                "votes": item.get("vote_count") or 0,
+                "names": previous.get("names", {}) | {language: name or ""},
+                "posters": previous.get("posters", {}) | {language: item.get("poster_path") or ""},
+            }
+        )
+    return result
 
 
 # --- Streaming providers ---------------------------------------------------------------------

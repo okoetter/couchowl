@@ -125,5 +125,67 @@
   }
  },
  "vote_average": 8.523,
- "vote_count": 34121
+ "vote_count": 34121,
+ "recommendations": {
+  "page": 1,
+  "results": [
+   {
+    "adult": false,
+    "id": 268,
+    "title": "Batman",
+    "original_title": "Batman",
+    "media_type": "movie",
+    "poster_path": "/qzLEB9gs673dFe66DDkdf0R02f0.jpg",
+    "release_date": "1989-06-21",
+    "vote_average": 7.237,
+    "vote_count": 9039
+   },
+   {
+    "adult": false,
+    "id": 49026,
+    "title": "The Dark Knight Rises",
+    "original_title": "The Dark Knight Rises",
+    "media_type": "movie",
+    "poster_path": "/9NyCuhyvFKTqGRLcr4r8fWXnu9v.jpg",
+    "release_date": "2012-07-17",
+    "vote_average": 7.802,
+    "vote_count": 25532
+   },
+   {
+    "adult": false,
+    "id": 272,
+    "title": "Batman Begins",
+    "original_title": "Batman Begins",
+    "media_type": "movie",
+    "poster_path": "/b3UIToGx8JIpRqUTGkaoyaNLuU3.jpg",
+    "release_date": "2005-06-10",
+    "vote_average": 7.735,
+    "vote_count": 23736
+   },
+   {
+    "adult": false,
+    "id": 414906,
+    "title": "The Batman",
+    "original_title": "The Batman",
+    "media_type": "movie",
+    "poster_path": "/6zm78OqO4jWCpuaZ7q6Mb5j1beM.jpg",
+    "release_date": "2022-03-01",
+    "vote_average": 7.676,
+    "vote_count": 13109
+   },
+   {
+    "adult": false,
+    "id": 232842,
+    "title": "The Flash",
+    "original_title": "The Flash",
+    "media_type": "movie",
+    "poster_path": "/yzIBlpyufPoL9ujOOizLktHRFev.jpg",
+    "release_date": "1990-11-04",
+    "vote_average": 6.5,
+    "vote_count": 81
+   }
+  ],
+  "total_pages": 18,
+  "total_results": 349
+ }
 }

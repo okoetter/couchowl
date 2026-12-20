@@ -648,7 +648,25 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   the client waits (at most 10 s) and retries up to twice.
 - **One request per title:** details come with translations, seasons
   (`append_to_response=season/1,…`, at most 20 per request), streaming providers,
-  ratings and age ratings.
+  ratings, age ratings and recommendations.
+- **Recommendations** (`Title.recommendations`, `catalog.services.recommendations`):
+  the first page of TMDB's `/recommendations` (20 titles of the same type, names in the
+  requested language) arrives with every details request, so each load of a title
+  refreshes them without an extra request; `recommendations_at` says when (empty =
+  never, for titles stored before v1.4). Stored as JSON on the title, like the streaming
+  providers, in TMDB's order (the position weighs the score): per entry TMDB ID, type,
+  year, rating and votes, name and poster per language. A load in one language keeps the
+  names and posters of other languages for titles still recommended, so users with
+  different languages share one list. `adult` titles (pornographic films, not age
+  ratings) and `softcore` ones (erotic films; the flag is undocumented) are not stored
+  at all. TMDB hides both by default (`include_adult`, `include_softcore`, checked in
+  December 2026: discover with the keyword "softcore" lists ~1,900 more titles with
+  `include_softcore=true`, and only then flagged ones appear; well-known films with sex
+  scenes like "Basic Instinct" are not flagged), so this is a safety net. Rejected for now: a
+  setting to include them (see the backlog). No own table: the list is only ever read as "the
+  recommendations of my liked titles" and aggregated in Python; nothing is stored per
+  user. Titles not stored yet are shown from these basic data. Rejected: stub `Title`
+  rows (half-filled data everywhere, hundreds per user).
 - **Language fallback for titles and descriptions** (from the translations list): exact
   language (`de-AT`) → the language's main country (`de-DE`) → same language, other
   country → English → original title / empty description. TMDB returns no German
@@ -666,8 +684,12 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
      than 24 hours.
   2. **Daily:** `manage.py sync_tmdb` at 03:30 UTC reloads every show someone follows or
      is watching, in all their users' TMDB languages; shows loaded in the last 6 hours
-     are skipped (`--force` reloads all). One failing show doesn't stop the run. Movies
-     aren't synced (only with movie announcements, see backlog).
+     are skipped (`--force` reloads all). Then titles someone liked (👍/👍👍, movies
+     too), if their recommendations are missing, older than 30 days or lack one of
+     those users' languages: they are the sources of the recommendations, and a liked
+     movie is otherwise only loaded when someone opens it. One failing title doesn't
+     stop the run. Other movies aren't synced (only with movie announcements, see
+     backlog).
   3. **Manually:** the ↻ after the date in the data line of detail pages ("Refresh data
      now"; rarely needed, so an icon instead of a button), "Refresh all" on "Upcoming",
      `sync_tmdb` on the command line.
@@ -723,15 +745,16 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   `show_followed_list`, `ask_for_rating`.
 - `Invitation`: token, optional e-mail, note, `created_by`, `expires_at`, `used_by`.
 - `Title` (`tmdb_id` + `media_type`) with language-neutral data (dates, status, networks,
-  streaming providers, movie release dates and age ratings per region, rating); `TitleTranslation` per language (name, description,
-  poster). `Season` and `Episode` (numbers, air dates, runtime, season finale) with translation
+  streaming providers, movie release dates and age ratings per region, rating,
+  TMDB's recommendations with names per language); `TitleTranslation` per language
+  (name, description, poster). `Season` and `Episode` (numbers, air dates, runtime, season finale) with translation
   tables.
 - `UserList` and `ListItem`.
 - `UserSeries`: user, show, `following`, `followed_at`, `status` ("watching" is set on the
   first mark).
 - `WatchedMovie` and `WatchedEpisode`: user, title/episode, `watched_at` (nullable =
   unknown date), unique per user.
-- `Rating`: user, title, `value` (-1, 1, 2; no row = not rated), `rated_at`, unique per
+- `Rating`: user, title, `value` (-1, 0, 1, 2; no row = not rated), `rated_at`, unique per
   user and title.
 - `Import` (one per user: state, target list name, defaults) and `ImportLine` (pasted
   text, query, search status, up to 5 candidates as JSON, choice, watched, follow,

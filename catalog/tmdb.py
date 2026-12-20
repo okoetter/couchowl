@@ -23,10 +23,11 @@ MAX_RETRIES = 2
 MAX_RETRY_WAIT_SECONDS = 10
 # TMDB allows up to 20 items in append_to_response
 MAX_APPENDED_SEASONS = 20
-# Extra data in every details request (no additional requests needed); movies also get
-# their release dates per country (theatrical, digital, ...) with the age ratings, shows
-# their age ratings per country (`content_ratings`)
-DETAILS_APPENDED = "translations,watch/providers"
+# Extra data in every details request (no additional requests needed): texts in all
+# languages, streaming providers, TMDB's recommendations (first page, 20 titles of the
+# same type); movies also get their release dates per country (theatrical, digital, ...)
+# with the age ratings, shows their age ratings per country (`content_ratings`)
+DETAILS_APPENDED = "translations,watch/providers,recommendations"
 MOVIE_DETAILS_APPENDED = f"{DETAILS_APPENDED},release_dates"
 TV_DETAILS_APPENDED = f"{DETAILS_APPENDED},content_ratings"
 
@@ -76,9 +77,9 @@ class TMDBClient:
 
     def details(self, media_type: str, tmdb_id: int, language: str) -> dict:
         """Details of a movie or show, including the texts in all languages, the
-        streaming providers in all regions (`watch/providers`, data from JustWatch) and
-        the age ratings per country: for movies with the release dates (`release_dates`),
-        for shows in `content_ratings`."""
+        streaming providers in all regions (`watch/providers`, data from JustWatch),
+        TMDB's recommendations (in `language`) and the age ratings per country: for
+        movies with the release dates (`release_dates`), for shows in `content_ratings`."""
         appended = MOVIE_DETAILS_APPENDED if media_type == "movie" else TV_DETAILS_APPENDED
         return self.get(
             f"/{media_type}/{int(tmdb_id)}",

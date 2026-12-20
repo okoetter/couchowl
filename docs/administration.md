@@ -68,13 +68,14 @@ is locked for `AXES_COOLOFF_MINUTES` (default 60). Other users are not affected.
 ## TMDB sync
 
 Once a day (03:30 UTC) the container runs `manage.py sync_tmdb`. It reloads every show that
-someone follows or is watching: new seasons and episodes, air dates and streaming providers.
-Shows loaded within the last 6 hours are skipped. The result appears in `docker logs`
-(lines starting with `cron |`). Run it by hand:
+someone follows or is watching: new seasons and episodes, air dates, streaming providers and
+recommendations. Shows loaded within the last 6 hours are skipped. Movies and shows someone
+liked are reloaded too when their recommendations are older than 30 days. The result appears
+in `docker logs` (lines starting with `cron |`). Run it by hand:
 
 ```sh
 docker compose exec couchowl python manage.py sync_tmdb             # summary only
-docker compose exec couchowl python manage.py sync_tmdb --force -v 2 # all shows, one line each
+docker compose exec couchowl python manage.py sync_tmdb --force -v 2 # all titles, one line each
 ```
 
 Users can also reload a single title (the ↻ after the date at the bottom of its page) or all

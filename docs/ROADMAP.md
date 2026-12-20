@@ -105,9 +105,16 @@ The reasons behind finished work are in [design.md](design.md).
 - [ ] Automatic updates also for `uv.lock` and the Docker base images (Dependabot or
   Renovate), and a vulnerability scan of the published image (e.g. Trivy) in CI
 - [ ] Clean up the poster cache (posters no longer used by any stored title)
+- [ ] Optionally include TMDB's `adult` and `softcore` titles (both hidden by default,
+  see design.md "Recommendations"). If ever: per user in the profile rather than an
+  environment variable (one instance serves a family, children included); the same for
+  search, recommendations, similar titles and import (search cache key per setting);
+  store the flags and filter when showing (recommendations are stored without them and
+  reloaded only every 30 days); check that `append_to_response` passes
+  `include_adult`/`include_softcore` on to the recommendations
 - [x] **Own ratings** for movies and shows (reverses "own ratings dropped" in design.md;
-  mainly needed as input for recommendations): "not for me", "I like it", "I love it" on
-  the detail page, optional question after watching
+  mainly needed as input for recommendations): "not for me", "okay", "I like it", "I love
+  it" on the detail page, optional question after watching
 - [ ] **Recommendations** ("you liked A and D, so maybe X"), needs own ratings
   - no external service: TMDB's `/recommendations` per title (collaborative filtering
     from TMDB's users), aggregated over the titles I liked; titles appearing for several
@@ -155,7 +162,8 @@ The reasons behind finished work are in [design.md](design.md).
     - computed on every page view from the database (rating takes effect at once).
       Filtered out: watched movies, followed or started shows, rated titles (also
       "Okay": the user knows them), TMDB's `adult` titles (pornographic films, not age
-      ratings; like the search, `include_adult=false`)
+      ratings; like the search, `include_adult=false`) and `softcore` titles (erotic
+      films, which TMDB also hides by default); both are left out when storing
     - titles on one of my lists stay, marked "On your list “Watchlist”", not moved down:
       not every list is a decision ("Maybe some day"), and a watchlist title that fits my
       taste is a useful reminder

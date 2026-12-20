@@ -62,6 +62,14 @@ class Title(models.Model):
     # only our users' regions and only where one is known: {"DE": "16", "US": "PG-13"}.
     # See catalog.services.certifications and the template tag `certification`.
     certifications = models.JSONField(_("age ratings"), default=dict, blank=True)
+    # TMDB's recommendations for this title ("people who liked this also liked"), in
+    # TMDB's order (the position counts): [{"id": 268, "type": "movie", "year": 1989,
+    # "rating": 7.2, "votes": 9039, "names": {"de-DE": "Batman"}, "posters": {"de-DE":
+    # "/….jpg"}}]. Names and posters per TMDB language that loaded the title; `adult`
+    # and `softcore` titles are left out. See catalog.services.recommendations.
+    recommendations = models.JSONField(_("recommendations"), default=list, blank=True)
+    # When `recommendations` was last loaded; None = never (titles stored before v1.4)
+    recommendations_at = models.DateTimeField(_("recommendations loaded at"), null=True, blank=True)
     # TMDB user rating: average of 0-10 and number of votes (see catalog.templatetags)
     vote_average = models.FloatField(_("TMDB rating"), null=True, blank=True)
     vote_count = models.PositiveIntegerField(_("TMDB votes"), default=0)

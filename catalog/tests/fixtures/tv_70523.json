@@ -133,5 +133,67 @@
   }
  },
  "vote_average": 8.4,
- "vote_count": 7012
+ "vote_count": 7012,
+ "recommendations": {
+  "page": 1,
+  "results": [
+   {
+    "adult": false,
+    "id": 124364,
+    "name": "FROM",
+    "original_name": "FROM",
+    "media_type": "tv",
+    "poster_path": "/pRtJagIxpfODzzb0T0NAvZSzErC.jpg",
+    "first_air_date": "2022-02-20",
+    "vote_average": 8.483,
+    "vote_count": 4550
+   },
+   {
+    "adult": false,
+    "id": 126,
+    "name": "Unsolved Mysteries",
+    "original_name": "Unsolved Mysteries",
+    "media_type": "tv",
+    "poster_path": "/1bOXbWqNsRU2ykPiE586I18coLf.jpg",
+    "first_air_date": "1988-10-05",
+    "vote_average": 7.722,
+    "vote_count": 158
+   },
+   {
+    "adult": false,
+    "id": 253372,
+    "name": "Das Institut",
+    "original_name": "The Institute",
+    "media_type": "tv",
+    "poster_path": "/zv2S0ljjSBRVJGgjJj81zAM0Swz.jpg",
+    "first_air_date": "2025-07-13",
+    "vote_average": 7.49,
+    "vote_count": 241
+   },
+   {
+    "adult": false,
+    "id": 91962,
+    "name": "Emergence",
+    "original_name": "Emergence",
+    "media_type": "tv",
+    "poster_path": "/xqquBr7LURe9CWTbCkMnvXtsilu.jpg",
+    "first_air_date": "2019-09-24",
+    "vote_average": 6.901,
+    "vote_count": 212
+   },
+   {
+    "adult": false,
+    "id": 292741,
+    "name": "Nocturne",
+    "original_name": "Nocturne",
+    "media_type": "tv",
+    "poster_path": "/hnZrbenpcBFvUIaXGNKxBeVwvE6.jpg",
+    "first_air_date": "2026-10-29",
+    "vote_average": 7.616,
+    "vote_count": 95
+   }
+  ],
+  "total_pages": 43,
+  "total_results": 851
+ }
 }
