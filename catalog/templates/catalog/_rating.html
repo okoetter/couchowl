@@ -1,14 +1,16 @@
 {% load i18n %}
 {% comment %}
-  The user's own rating (catalog.ratings): three thumbs in one framed group.
+  The user's own rating (catalog.ratings): four thumbs in one framed group.
   - #group: on the detail page. A click rates; a click on the pressed thumb removes the
     rating (back to "not rated"). The server answers with the group (`oob`: by its id).
   - #prompt: the message after marking a movie or the last aired episode of a show
     ("How did you like …?"), in the #toast region; no timeout, like "Mark earlier
     episodes too?". `rating_prompt` comes from ratings.prompt (message, undo, …).
-  - #icon: one thumb, `value` -1 / 1 / 2. Own drawing (thumb with cuff); "not for me" is
-    the same thumb mirrored. The cuffs ("arms") of all three sit at the same height,
+  - #icon: one thumb, `value` -1 / 0 / 1 / 2. Own drawing (thumb with cuff); "not for me"
+    is the same thumb mirrored. The cuffs ("arms") of these sit at the same height,
     centered in the box; the thumb points up or down out of it (a bit beyond the box).
+    "Okay" (#thumb-side): the thumbs-up turned so the thumb points right and the arm
+    comes from below, with a slimmer fist (turned, it looked bulky); centered in the box.
     "I love it": two smaller hands side by side, the front one cuts a gap into the back
     one with a `.rating-knockout` copy in the background color. CSS fills the chosen one.
 {% endcomment %}
@@ -19,6 +21,8 @@
     {% if value == 2 %}
       <g transform="translate(-1.26 -0.4) scale(0.8)">{% partial thumb %}</g>
       <g transform="translate(5.74 -0.4) scale(0.8)">{% with knockout=True %}{% partial thumb %}{% endwith %}{% partial thumb %}</g>
+    {% elif value == 0 %}
+      {% partial thumb-side %}
     {% elif value == -1 %}
       <g transform="translate(0 3.5) matrix(1 0 0 -1 0 24)">{% partial thumb %}</g>
     {% else %}
@@ -32,6 +36,12 @@
     <path d="M7 11C7 10.4 7.2 9.9 7.6 9.4L10.3 4.6C10.8 3.7 11.9 3.3 12.8 3.8C13.7 4.3 14 5.3 13.7 6.2L12.9 9.5H17.5C19.2 9.5 20.4 11.1 20 12.8L18.8 18.7C18.5 20.1 17.3 21 15.9 21H9C7.9 21 7 20.1 7 19Z"/>
     <path d="M2.6 11.2C2.6 10.5 3.1 10 3.8 10H5.2V21H3.8C3.1 21 2.6 20.5 2.6 19.8Z"/>
   </g>
+{% endpartialdef %}
+
+{# The thumb of #thumb mirrored at the diagonal (x, y → 24 − y, 23.5 − x), fist 1.5 narrower #}
+{% partialdef thumb-side %}
+  <path d="M12.25 16.5C12.85 16.5 13.35 16.3 13.85 15.9L18.65 13.2C19.55 12.7 19.95 11.6 19.45 10.7C18.95 9.8 17.95 9.5 17.05 9.8L13.75 10.6V6C13.75 4.3 12.15 3.1 10.45 3.5L6.05 4.7C4.65 5 3.75 6.2 3.75 7.6V14.5C3.75 15.6 4.65 16.5 5.75 16.5Z"/>
+  <path d="M3.75 18.3H13.25V19.7C13.25 20.4 12.75 20.9 12.05 20.9H4.95C4.25 20.9 3.75 20.4 3.75 19.7Z"/>
 {% endpartialdef %}
 
 {% partialdef group %}

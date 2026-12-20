@@ -431,8 +431,10 @@ class Rating(models.Model):
     """
 
     class Value(models.IntegerChoices):
-        # Numbers so recommendations can weigh them later: "love" counts more than "like"
+        # Numbers so recommendations can weigh them: "love" counts more than "like";
+        # "Okay" (known, no opinion) counts nothing
         DISLIKE = -1, _("Not for me")
+        OKAY = 0, _("Okay")
         LIKE = 1, _("I like it")
         LOVE = 2, _("I love it")
 

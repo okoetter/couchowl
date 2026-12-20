@@ -330,15 +330,21 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
 - **TMDB ratings** ("★ 8.4") in search, lists and on detail pages (with the number of
   votes). Overviews need at least 10 votes (`MIN_VOTES`; "10.0 from 2 votes" says little).
 - **Own ratings** (`catalog/ratings.py`, `Rating`): first dropped as not needed, added
-  for v1.4 as the input for recommendations (see ROADMAP). Three levels plus "not rated":
-  "Not for me" (-1), "I like it" (1), "I love it" (2); not rated is neutral, so a
-  title nobody rated doesn't count as disliked. The values are the weights a
-  recommendation can use directly. Rejected: stars (finer than anyone rates consistently,
-  and 3 of 5 is unclear: good or bad?), only up/down (no way to say "this one really").
+  for v1.4 as the input for recommendations (see ROADMAP). Four choices plus "not rated":
+  "Not for me" (-1), "Okay" (0), "I like it" (1), "I love it" (2), shown in this order.
+  Not rated is neutral, so a title nobody rated doesn't count as disliked. The values are
+  the weights a recommendation can use directly ("Okay" weighs nothing).
+  - **"Okay"** is for titles the user deliberately leaves neutral ("known, no opinion"):
+    unlike "not rated", the question after watching isn't asked again, recommendations
+    treat the title as known, and the detail page shows the choice. It is a word with its
+    own icon, not a point on a scale to interpret. Rejected: a hidden "skip" state for the
+    question (invisible on the detail page, so the user couldn't see or undo it).
+  - Rejected: stars (finer than anyone rates consistently, and 3 of 5 is unclear: good
+    or bad?), only up/down (no way to say "this one really", nor "seen, no opinion").
   - **One rating per title**, shows included (not per season: a show is liked or not;
     per season would be more to click for little gain). Rating doesn't require having
     watched it ("not my thing" from the trailer is useful too).
-  - **Only on the detail page**, as three icon buttons in one framed group
+  - **Only on the detail page**, as four icon buttons in one framed group
     next to "Add to list"/"Follow", with the same frame and corner radius as those
     buttons and as high; the gray hover area is a rectangle with matching corners.
     Rejected: a pill with round hover circles (its round ends didn't match the hover
@@ -355,16 +361,19 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
     marking episodes, and the cards are full already.
   - **Icons are own SVG drawings** (`catalog/_rating.html#icon`): a thumb without visible
     fingers (a smooth fist with a slanted edge and a cuff), "not for me" is the same thumb
-    mirrored. The cuffs ("arms") of all icons sit at the same height, like a hand turned
-    at the wrist; the thumb points up or down out of the fist. "I love it" is two smaller
-    hands side by side at that height, the front one cutting a gap into the back one (a
-    copy in the background color, `.rating-knockout`; set on the group, since Pico
-    redefines `--pico-background-color` in buttons). Rejected: the second hand offset
-    diagonally (arms at different heights, looked restless next to the single thumbs).
+    mirrored. The cuffs ("arms") of these sit at the same height, like a hand turned
+    at the wrist; the thumb points up or down out of the fist. "Okay" is the thumbs-up
+    turned by 90°: the thumb points right (neither up nor down), the arm comes from
+    below, the fist drawn a bit slimmer (turned, it looked bulky); the whole hand is
+    centered in the box. "I love it" is two smaller hands side by side at that height,
+    the front one cutting a gap into the back one (a copy in the background color,
+    `.rating-knockout`; set on the group, since Pico redefines `--pico-background-color`
+    in buttons). Rejected: the second hand offset diagonally (arms at different heights,
+    looked restless next to the single thumbs).
     Rejected: emoji (look different everywhere), icon sets (Tabler/Lucide thumbs with
     fingers looked busy at 24 px and too generic), hearts or stars for "love" (a second
     symbol needs explaining; two thumbs say "more of the same").
-  - **The question after watching** ("Watched. How did you like “X”?" with the three
+  - **The question after watching** ("Watched. How did you like “X”?" with the four
     thumbs and "Not now", in the #toast region like "Mark earlier episodes too?", no
     timeout): after marking a movie as watched (detail page, list check), and after the
     last aired episode of a show (episode, season, "earlier episodes" answer, list check,

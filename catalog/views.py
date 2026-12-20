@@ -1074,7 +1074,7 @@ def _earlier_response(request, show: Title, episodes, toast, rating_prompt=None)
 @require_POST
 def title_rating(request, media_type, tmdb_id):
     """Rate a title (thumbs on the detail page or the question after watching):
-    `rating` = -1 / 1 / 2, empty = remove the rating.
+    `rating` = -1 / 0 / 1 / 2, empty = remove the rating.
 
     From the detail page htmx gets the thumbs; from the question (`prompt`) a short
     confirmation instead of the question, plus the thumbs by id on the detail page
@@ -1092,7 +1092,9 @@ def title_rating(request, media_type, tmdb_id):
     if request.POST.get("prompt"):
         labels = dict(Rating.Value.choices)
         context.update(
-            message=_("Rating saved: %(rating)s") % {"rating": labels[value]} if value else "",
+            message=_("Rating saved: %(rating)s") % {"rating": labels[value]}
+            if value is not None
+            else "",
             detail=bool(request.POST.get("detail")),
         )
         response = render(request, "catalog/_rating_response.html", context)

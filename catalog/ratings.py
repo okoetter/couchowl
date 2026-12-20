@@ -1,9 +1,11 @@
-"""The user's own ratings: "not for me", "I like it", "I love it" (or not rated).
+"""The user's own ratings: "not for me", "okay", "I like it", "I love it" (or not rated).
 
-Rated on the detail page (a group of three thumbs). After marking a movie, or the last
+Rated on the detail page (a group of four thumbs). After marking a movie, or the last
 aired episode of a show, a message asks for a rating, if the user hasn't rated the title
 yet and hasn't switched the question off (User.ask_for_rating). Shows are rated as a
-whole, not per season. Ratings will feed recommendations later (see ROADMAP.md).
+whole, not per season. "Okay" is a deliberate choice ("known, no opinion"), unlike not
+rated: the question isn't asked again. Ratings will feed recommendations later (see
+ROADMAP.md).
 """
 
 from django.template.loader import render_to_string
@@ -26,7 +28,7 @@ def set_rating(user, title: Title, value: int | None) -> None:
 
 
 def parse_value(raw: str) -> int | None:
-    """A rating from a form: "-1", "1" or "2"; "" = remove. ValueError for anything else."""
+    """A rating from a form: "-1", "0", "1" or "2"; "" = remove. ValueError for anything else."""
     if raw == "":
         return None
     value = int(raw)

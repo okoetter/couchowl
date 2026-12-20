@@ -559,6 +559,8 @@ PAGES = {
     "list-compact-new-season": show_list_compact,
     "movie": show_movie,
     "movie-rated": show_movie,
+    # "Okay": the sideways thumb filled
+    "movie-rated-okay": show_movie,
     "movie-rated-hover": show_hover(
         show_movie, lambda p: p.get_by_role("button", name="Nicht mein Fall")
     ),
@@ -756,11 +758,11 @@ def almost_watch_dark(user):
     )
 
 
-def rate_dark_knight(user):
+def rate_dark_knight(user, value="LOVE"):
     from catalog import ratings
     from catalog.models import Rating, Title
 
-    ratings.set_rating(user, Title.objects.get(tmdb_id=155), Rating.Value.LOVE)
+    ratings.set_rating(user, Title.objects.get(tmdb_id=155), Rating.Value[value])
 
 
 def unfollow_dark(user):
@@ -891,6 +893,8 @@ def test_screenshot(
         new_season_dark(member)
     if name.endswith("-rated"):
         rate_dark_knight(member)
+    if name.endswith("-rated-okay"):
+        rate_dark_knight(member, "OKAY")
     if name == "dashboard-rating-prompt":
         almost_watch_dark(member)
     if name.startswith(("dashboard", "upcoming")):

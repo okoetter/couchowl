@@ -51,23 +51,34 @@ def test_ratings_are_per_user(user, other_user, movie):
     assert ratings.rating_of(user, movie) is None
 
 
-@pytest.mark.parametrize("raw", ["0", "3", "-2", "x", "1.5"])
+@pytest.mark.parametrize("raw", ["3", "-2", "x", "1.5"])
 def test_invalid_values_are_rejected(raw):
     with pytest.raises(ValueError):
         ratings.parse_value(raw)
 
 
+def test_okay_is_a_rating_of_its_own(user, movie):
+    assert ratings.parse_value("0") == Rating.Value.OKAY
+
+    ratings.set_rating(user, movie, Rating.Value.OKAY)
+
+    assert ratings.rating_of(user, movie) == Rating.Value.OKAY
+
+
 # --- Detail page ------------------------------------------------------------------------------
 
 
-def test_detail_page_shows_three_thumbs(auth_client, user, movie):
+def test_detail_page_shows_four_thumbs(auth_client, user, movie):
     ratings.set_rating(user, movie, Rating.Value.LIKE)
 
     content = auth_client.get(movie.get_absolute_url()).content.decode()
 
     assert 'id="rating"' in content
     assert 'aria-label="Deine Bewertung"' in content
-    assert 'value="-1" aria-pressed="false"' in content
+    # In the order of the choices: 👎 · Okay · 👍 · 👍👍
+    assert content.index('value="-1"') < content.index('value="0"') < content.index('value=""')
+    assert 'value="0" aria-pressed="false"' in content
+    assert 'aria-label="Okay" title="Okay"' in content
     # The pressed thumb removes the rating
     assert 'value="" aria-pressed="true" aria-label="Gefällt mir"' in content
     assert "Gefällt mir – zum Entfernen klicken" in content
@@ -78,7 +89,7 @@ def test_shows_can_be_rated_too(auth_client, user, show):
     content = auth_client.get(show.get_absolute_url()).content.decode()
 
     assert 'id="rating"' in content
-    assert content.count('aria-pressed="false"') >= 3
+    assert content.count('aria-pressed="false"') >= 4
 
 
 def test_click_rates_and_answers_with_the_thumbs(auth_client, user, movie):
@@ -89,6 +100,15 @@ def test_click_rates_and_answers_with_the_thumbs(auth_client, user, movie):
     assert content.lstrip().startswith('<form id="rating"')
     assert 'value="" aria-pressed="true" aria-label="Liebe ich"' in content
     assert "HX-Request" in response["Vary"]
+
+
+def test_okay_is_shown_as_pressed(auth_client, user, movie):
+    response = auth_client.post(rating_url(movie), {"rating": "0"}, headers=HTMX)
+
+    assert ratings.rating_of(user, movie) == Rating.Value.OKAY
+    content = response.content.decode()
+    assert 'value="" aria-pressed="true" aria-label="Okay"' in content
+    assert content.count('aria-pressed="true"') == 1
 
 
 def test_click_on_the_pressed_thumb_removes_the_rating(auth_client, user, movie):
@@ -135,6 +155,10 @@ def test_marking_a_movie_asks_for_a_rating(auth_client, user, movie):
 
     assert 'hx-swap-oob="innerHTML:#toast"' in content
     assert "Gesehen. Wie fandest du „The Dark Knight“?" in content
+    # Four thumbs, "Okay" included
+    assert content.count('aria-pressed="false"') == 4
+    assert 'value="0" aria-pressed="false"' in content
+    assert 'aria-label="Okay" title="Okay"' in content
     # The answer also updates the thumbs on the detail page
     assert '<input type="hidden" name="detail" value="1">' in content
     assert "Später" in content
@@ -142,6 +166,15 @@ def test_marking_a_movie_asks_for_a_rating(auth_client, user, movie):
 
 def test_no_question_once_rated(auth_client, user, movie):
     ratings.set_rating(user, movie, Rating.Value.LIKE)
+    url = reverse("catalog:movie_watched", args=[movie.tmdb_id])
+
+    content = auth_client.post(url, {"action": "mark"}, headers=HTMX).content.decode()
+
+    assert QUESTION not in content
+
+
+def test_no_question_once_rated_okay(auth_client, user, movie):
+    ratings.set_rating(user, movie, Rating.Value.OKAY)
     url = reverse("catalog:movie_watched", args=[movie.tmdb_id])
 
     content = auth_client.post(url, {"action": "mark"}, headers=HTMX).content.decode()
@@ -172,6 +205,16 @@ def test_answer_saves_the_rating_and_confirms(auth_client, user, movie):
     # The thumbs on the detail page, by their id
     assert 'id="rating" class="rating"' in content
     assert 'hx-swap-oob="true"' in content
+
+
+def test_answer_okay_confirms_too(auth_client, user, movie):
+    # 0 is falsy in Python: the confirmation used to be missing for "Okay"
+    content = auth_client.post(
+        rating_url(movie), {"rating": "0", "prompt": "1"}, headers=HTMX
+    ).content.decode()
+
+    assert ratings.rating_of(user, movie) == Rating.Value.OKAY
+    assert "Bewertung gespeichert: Okay" in content
 
 
 def test_answer_on_other_pages_leaves_the_thumbs_out(auth_client, user, movie):

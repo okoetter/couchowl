@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Couch Owl\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 21:30+0100\n"
+"POT-Creation-Date: 2026-12-20 14:25+0100\n"
 "PO-Revision-Date: 2026-11-06 18:50+0100\n"
 "Last-Translator: \n"
 "Language-Team: German\n"
@@ -706,7 +706,7 @@ msgid "updated at"
 msgstr "aktualisiert am"
 
 #: catalog/models.py:71 catalog/models.py:109 catalog/models.py:192
-#: catalog/models.py:446
+#: catalog/models.py:448
 msgid "title"
 msgstr "Titel"
 
@@ -780,7 +780,7 @@ msgid "Pilot"
 msgstr "Pilotfolge"
 
 #: catalog/models.py:161 catalog/models.py:217 catalog/models.py:367
-#: catalog/models.py:401 catalog/models.py:441 imports/models.py:22
+#: catalog/models.py:401 catalog/models.py:443 imports/models.py:22
 msgid "user"
 msgstr "Benutzer"
 
@@ -917,27 +917,31 @@ msgstr "gesehene Folge"
 msgid "watched episodes"
 msgstr "gesehene Folgen"
 
-#: catalog/models.py:435
+#: catalog/models.py:436
 msgid "Not for me"
 msgstr "Nicht mein Fall"
 
-#: catalog/models.py:436
+#: catalog/models.py:437
+msgid "Okay"
+msgstr "Okay"
+
+#: catalog/models.py:438
 msgid "I like it"
 msgstr "Gefällt mir"
 
-#: catalog/models.py:437
+#: catalog/models.py:439
 msgid "I love it"
 msgstr "Liebe ich"
 
-#: catalog/models.py:448 catalog/models.py:452
+#: catalog/models.py:450 catalog/models.py:454
 msgid "rating"
 msgstr "Bewertung"
 
-#: catalog/models.py:449
+#: catalog/models.py:451
 msgid "rated at"
 msgstr "bewertet am"
 
-#: catalog/models.py:453
+#: catalog/models.py:455
 msgid "ratings"
 msgstr "Bewertungen"
 
@@ -1021,7 +1025,7 @@ msgid "No"
 msgstr "Nein"
 
 #: catalog/templates/catalog/_earlier.html:49
-#: catalog/templates/catalog/_rating.html:81
+#: catalog/templates/catalog/_rating.html:94
 #: catalog/templates/catalog/_toast.html:23
 msgid "Undo"
 msgstr "Rückgängig"
@@ -1110,22 +1114,22 @@ msgstr "Ganz nach unten"
 msgid "%(watched)s of %(aired)s episodes watched"
 msgstr "%(watched)s von %(aired)s Folgen gesehen"
 
-#: catalog/templates/catalog/_rating.html:38
-#: catalog/templates/catalog/_rating.html:63
+#: catalog/templates/catalog/_rating.html:51
+#: catalog/templates/catalog/_rating.html:76
 msgid "Your rating"
 msgstr "Deine Bewertung"
 
-#: catalog/templates/catalog/_rating.html:43
+#: catalog/templates/catalog/_rating.html:56
 #, python-format
 msgid "%(label)s – click to remove"
 msgstr "%(label)s – zum Entfernen klicken"
 
-#: catalog/templates/catalog/_rating.html:60
+#: catalog/templates/catalog/_rating.html:73
 #, python-format
 msgid "How did you like “%(name)s”?"
 msgstr "Wie fandest du „%(name)s“?"
 
-#: catalog/templates/catalog/_rating.html:85
+#: catalog/templates/catalog/_rating.html:98
 msgid "Not now"
 msgstr "Später"
 
