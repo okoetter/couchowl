@@ -4,8 +4,8 @@ Rated on the detail page (a group of four thumbs). After marking a movie, or the
 aired episode of a show, a message asks for a rating, if the user hasn't rated the title
 yet and hasn't switched the question off (User.ask_for_rating). Shows are rated as a
 whole, not per season. "Okay" is a deliberate choice ("known, no opinion"), unlike not
-rated: the question isn't asked again. Ratings will feed recommendations later (see
-ROADMAP.md).
+rated: the question isn't asked again. Liked titles are the sources of the
+recommendations (catalog.recommendations), where titles can be rated too ("Discover").
 """
 
 from django.template.loader import render_to_string

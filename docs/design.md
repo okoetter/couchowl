@@ -327,6 +327,13 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   TMDB ranks heavily by popularity ("Dark" was fourth when searching "dark"). Sorting
   everything by year was rejected: unknown new titles would push out the known ones.
   The live search waits 300 ms after the last keystroke.
+- **The page:** the search field on top, below it "Discover" (see "Recommendations")
+  while the field is empty or has a single letter; typing replaces it with the results,
+  emptying the field brings it back in the same view (the toggles are kept as hidden
+  fields of the search form). The field gets the focus only on devices with a mouse
+  (`(pointer: fine)` in `couchowl.js`, instead of `autofocus`): on phones the keyboard
+  would cover "Discover". Rejected: a 6th navigation tab for recommendations (labels cut
+  off on 360 px phones), a search field on the dashboard (see ROADMAP).
 - **TMDB ratings** ("★ 8.4") in search, lists and on detail pages (with the number of
   votes). Overviews need at least 10 votes (`MIN_VOTES`; "10.0 from 2 votes" says little).
 - **Own ratings** (`catalog/ratings.py`, `Rating`): first dropped as not needed, added
@@ -344,7 +351,7 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   - **One rating per title**, shows included (not per season: a show is liked or not;
     per season would be more to click for little gain). Rating doesn't require having
     watched it ("not my thing" from the trailer is useful too).
-  - **Only on the detail page**, as four icon buttons in one framed group
+  - **On the detail page**, as four icon buttons in one framed group
     next to "Add to list"/"Follow", with the same frame and corner radius as those
     buttons and as high; the gray hover area is a rectangle with matching corners.
     Rejected: a pill with round hover circles (its round ends didn't match the hover
@@ -358,7 +365,9 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
     at 24 px, the double thumb got restless); a lighter yellow (`#fbbf24`, fades on
     white).
     Not in lists or on the dashboard: rating is rare compared to
-    marking episodes, and the cards are full already.
+    marking episodes, and the cards are full already. The exception is "Discover" on the
+    search page, where rating is the point (small thumbs in each row, see
+    "Recommendations").
   - **Icons are own SVG drawings** (`catalog/_rating.html#icon`): a thumb without visible
     fingers (a smooth fist with a slanted edge and a cuff), "not for me" is the same thumb
     mirrored. The cuffs ("arms") of these sit at the same height, like a hand turned
@@ -433,6 +442,55 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   titles get them on their next reload. Not shown in lists and search (for now).
 - TMDB statuses are translated ("Ended" → "Beendet").
 
+### Recommendations
+
+"Because you liked A and D, so maybe X" (`catalog/recommendations.py`), on the search
+page as "Discover". Computed on every page view from the database, never from TMDB, so a
+rating takes effect at once. The data are TMDB's recommendations stored per title (see
+"TMDB integration"); nothing is stored per user.
+
+- **Sources:** the titles the user rated 👍 (weight 1) or 👍👍 (weight 2); the rating
+  values are the weights (to be tuned with real data, "love" may become 3). Watched
+  titles without a rating are no signal: the reason "Because you liked X" must be true,
+  and watched doesn't mean liked.
+- **Score** of a recommended title: weight / (1 + rank / 5) per source, rank = its
+  position in that source's list (the 6th gets half), summed over the sources. Then the
+  titles are picked one by one, best first; a pick whose main source (the one that gave
+  it the most points) was picked from before keeps 85 % of its score per earlier pick.
+  Ties go to the better TMDB rating. At most 40. Why: with 5 real ratings there was no
+  overlap at all between the sources, and a plain sum with "love = 2" put nine Batman
+  movies first.
+- **Left out:** watched movies, followed or started shows, every rated title ("Okay" and
+  👎 too: the user knows them). `adult`/`softcore` titles are not even stored.
+  **Titles on a list stay**, marked "On your list “Watchlist”", in their place: not every
+  list is a decision ("Maybe some day"), and a watchlist title that fits is a useful
+  reminder.
+- **Reason:** "Because you liked “A” and “D”", the two strongest sources, then "and 2
+  more"; names in the user's language from the stored translations.
+- **Name and poster** of a recommendation come from the stored basic data, in the best
+  stored language (`services.language_rank`, the same order as everywhere). Titles that
+  aren't stored yet are shown like search results; a click opens the detail page, which
+  loads them. Rejected: stub `Title` rows (see "TMDB integration").
+- **"Discover"** below the search field: the toggles "For you | Rate (n)" and "All |
+  Movies | TV shows" are links (bookmarkable, without JavaScript too), like the filters
+  of a list. Without a liked title it opens on "Rate (n)" (nothing to recommend yet);
+  "For you" then explains where recommendations come from.
+  - **"Rate (n)":** watched movies and started shows without a rating, the most recently
+    watched first (undated ones, e.g. imported, last), at most 50 at a time (an import
+    can mark hundreds as watched; rating them brings the next ones). Reached by the
+    toggle at the top, not at the end of a long list.
+  - **Rows** like search results (poster, name, type, year, TMDB rating, the reason, the
+    lists), with four small thumbs; "For you" also has the "+" of the search (list
+    menu); "Rate" doesn't (watched titles rarely go on a list). Phones: the thumbs on a
+    second line below the text (next to it the name would get too little room); wider
+    screens: one line.
+  - **Rating** removes the row with a toast "Rated “X”: I like it" and "Undo" (removes the
+    rating and reloads "Discover", so the row is back in its place); the count of "Rate
+    (n)" is updated. 👎 means "not interested", "Okay" "known, no opinion", 👍/👍👍 make
+    the title a new source. A title that isn't stored is loaded from TMDB first (if TMDB
+    is down, the row stays and the toast says so). No separate "hide" button (👎 does
+    it) and no "watched" button (for shows that would mean marking every episode).
+
 ### Batch import
 
 - **Why:** without it, moving to Couch Owl means entering a whole watch history by hand.
@@ -454,8 +512,8 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   (depends on the language), ignoring articles ("The Batman" vs. "Batman") and roman
   numerals ("Rocky II" = "Rocky 2"): each would match different titles silently, while
   an ambiguous line costs one click.
-- **Paste → preview → import**, all on page `/import/` (linked from the search page below
-  the empty field ("Many titles at once? Import a list"), the empty states of lists (an
+- **Paste → preview → import**, all on page `/import/` (linked from the search page at
+  the end of "Discover" ("Many titles at once? Import a list"), the empty states of lists (an
   empty list preselects itself), and the empty "Continue watching" as long as the user
   has no data at all; not hidden in the profile). The search page fits because an import
   is a search for many titles at once and doesn't always go into a list (watched or

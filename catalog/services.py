@@ -216,14 +216,22 @@ def best_texts(translations, language: str, *, owner: str) -> dict:
     """
     best: dict[int, tuple[int, object]] = {}
     for translation in translations:
-        lang, _sep, country = translation.language.partition("-")
-        rank = _language_rank({"iso_639_1": lang, "iso_3166_1": country}, language)
-        rank = 5 if rank is None else rank
+        rank = language_rank(translation.language, language)
         key = getattr(translation, owner)
         current = best.get(key)
         if current is None or rank < current[0]:
             best[key] = (rank, translation)
     return {key: translation for key, (_rank, translation) in best.items()}
+
+
+def language_rank(stored: str, language: str) -> int:
+    """How well a stored language code ("de-DE") fits `language`; lower is better.
+
+    Same order as `localize`; any other language comes last, but is better than nothing.
+    """
+    lang, _sep, country = stored.partition("-")
+    rank = _language_rank({"iso_639_1": lang, "iso_3166_1": country}, language)
+    return 5 if rank is None else rank
 
 
 def is_outdated(translation: TitleTranslation) -> bool:

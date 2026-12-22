@@ -1,0 +1,108 @@
+{% load i18n catalog %}
+{% comment %}
+  "Discover" on the search page (without a query), see catalog.views._discover_context:
+  the toggles "For you | Rate (n)" and "All | Movies | TV shows" (links, so they work
+  without JavaScript; htmx morphs #search-results), then the rows.
+  - "For you": recommendations (catalog.recommendations.for_you) with the reason, the
+    list they are on, "+" (the list menu of the search) and the four thumbs.
+  - "Rate": watched titles without a rating (catalog.recommendations.to_rate), thumbs only.
+  Rating removes the row (#row); the answer brings a toast with "Undo" and the new count.
+  #thumb: the small poster of a row (also used by the search results).
+{% endcomment %}
+{% url 'catalog:search' as search_url %}
+<section class="discover" aria-labelledby="discover-heading">
+  <h2 id="discover-heading">{% translate "Discover" %}</h2>
+  <div class="list-toolbar">
+    <div role="group" class="list-filter" aria-label="{% translate 'Show' %}">
+      {% for value, label, query in discover.view_links %}
+        <a href="{{ search_url }}{{ query }}" role="button" class="outline secondary"
+           hx-get="{{ search_url }}{{ query }}" hx-target="#search-results" hx-swap="morph:innerHTML" hx-replace-url="true"
+           {% if discover.view == value %}aria-current="true"{% endif %}>{{ label }}{% if value == "rate" %} ({% partial rate-count %}){% endif %}</a>
+      {% endfor %}
+    </div>
+    <div role="group" class="list-filter" aria-label="{% translate 'Type' %}">
+      {% for value, label, query in discover.type_links %}
+        <a href="{{ search_url }}{{ query }}" role="button" class="outline secondary"
+           hx-get="{{ search_url }}{{ query }}" hx-target="#search-results" hx-swap="morph:innerHTML" hx-replace-url="true"
+           {% if discover.type == value %}aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if discover.picks %}
+    <ul class="search-results discover-list">
+      {% for item in discover.picks %}
+        {% partial row %}
+      {% endfor %}
+    </ul>
+    {% if discover.view == "rate" and discover.rate_count > discover.rate_shown %}
+      <p class="muted">
+        {% blocktranslate count counter=discover.rate_shown %}The most recently watched title is shown; rate it to see the next ones.{% plural %}The {{ counter }} most recently watched titles are shown; rate them to see the next ones.{% endblocktranslate %}
+      </p>
+    {% endif %}
+  {% elif discover.view == "rate" %}
+    <p class="muted">{% translate "Nothing to rate. Watched movies and shows without a rating show up here." %}</p>
+  {% elif discover.has_sources %}
+    <p class="muted">{% translate "No recommendations right now. They come from the titles you liked: rate more of them with a thumbs-up." %}</p>
+  {% else %}
+    <p class="muted">
+      {% blocktranslate trimmed %}
+        Recommendations come from the titles you liked. Rate titles you watched with a
+        thumbs-up and they appear here.
+      {% endblocktranslate %}
+    </p>
+  {% endif %}
+
+  {# Importing is a search for many titles at once (and not always into a list), so it's linked here #}
+  <p class="muted discover-import">
+    {% url 'imports:page' as import_url %}
+    {% blocktranslate %}Many titles at once?<br><a href="{{ import_url }}">Import a list</a>{% endblocktranslate %}
+  </p>
+</section>
+
+{% partialdef rate-count %}<span id="rate-count"{% if oob %} hx-swap-oob="true"{% endif %}>{{ discover.rate_count }}</span>{% endpartialdef %}
+
+{% partialdef row %}
+  {# The id lets "morph" recognize rows that stay (posters don't reload) #}
+  <li id="discover-{{ item.key }}" class="discover-row">
+    <a class="result-link" href="{% url 'catalog:title_detail' item.media_type item.tmdb_id %}">
+      {% partial thumb %}
+      <div>
+        <strong>{{ item.title }}</strong>
+        <small>
+          {{ item.media_type_label }}{% if item.year %} · {{ item.year }}{% endif %}{% rating item as stars %}{% if stars %} · {{ stars }}{% endif %}
+        </small>
+        {% if item.because %}<small>{{ item.because }}</small>{% endif %}
+        {% if item.on_lists %}<small class="discover-on-list">{{ item.on_lists }}</small>{% endif %}
+      </div>
+    </a>
+    {% url 'catalog:title_rating' item.media_type item.tmdb_id as rating_url %}
+    {% blocktranslate asvar rating_label with name=item.title %}Rate “{{ name }}”{% endblocktranslate %}
+    <form class="rating rating-compact" method="post" action="{{ rating_url }}" role="group" aria-label="{{ rating_label }}"
+          hx-post="{{ rating_url }}" hx-target="closest li" hx-swap="outerHTML">
+      {% csrf_token %}
+      {% for name, value in discover.fields.items %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+      {% endfor %}
+      {% for value, label in discover.rating_choices %}
+        <button type="submit" name="rating" value="{{ value }}" aria-label="{{ label }}" title="{{ label }}">
+          {% include "catalog/_rating.html#icon" %}
+        </button>
+      {% endfor %}
+    </form>
+    {% if discover.view == "for" %}
+      {% include "catalog/_list_dropdown.html" with media_type=item.media_type tmdb_id=item.tmdb_id name=item.title lazy=True compact=True only %}
+    {% endif %}
+  </li>
+{% endpartialdef %}
+
+{% partialdef thumb %}
+  {% poster item.poster_path "w92" as small %}
+  {% if small %}
+    {% poster item.poster_path "w185" as small_2x %}
+    <img src="{{ small }}" srcset="{{ small }} 1x, {{ small_2x }} 2x"
+         alt="" width="46" height="69" loading="lazy" class="poster">
+  {% else %}
+    <span class="poster poster-missing" aria-hidden="true"></span>
+  {% endif %}
+{% endpartialdef %}

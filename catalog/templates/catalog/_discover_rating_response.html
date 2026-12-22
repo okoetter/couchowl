@@ -1,0 +1,7 @@
+{% comment %}
+  Answer to a rating in "Discover" (catalog.views.title_rating): empty, so the row is
+  removed (hx-target="closest li", outerHTML); "out of band" the new count of "Rate (n)"
+  and the toast with "Undo".
+{% endcomment %}
+{% include "catalog/_discover.html#rate-count" with oob=True %}
+{% include "catalog/_toast.html" %}

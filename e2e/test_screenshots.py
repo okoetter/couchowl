@@ -83,6 +83,23 @@ def show_search_menu(page, url):
     page.get_by_label("Watchlist").wait_for()
 
 
+def show_discover(page, url):
+    """ "Discover" with recommendations ("For you"), see discover_sources."""
+    login(page, url, "anna")
+    page.goto(f"{url}/search/")
+    page.locator(".discover-list img").first.wait_for()
+    page.wait_for_load_state("networkidle")  # all poster thumbnails loaded
+
+
+def show_discover_toast(page, url):
+    """A recommendation rated: the row is gone, the toast offers "Undo"."""
+    show_discover(page, url)
+    page.get_by_role("group", name="„Batman Begins“ bewerten").get_by_role(
+        "button", name="Gefällt mir"
+    ).click()
+    page.locator(".toast").wait_for()
+
+
 def show_lists(page, url):
     login(page, url, "anna")
     page.goto(f"{url}/lists/")
@@ -534,6 +551,10 @@ PAGES = {
     "search-empty": show_search_empty,
     "search-error": show_search_error,
     "search-menu": show_search_menu,
+    # Without a liked title "Discover" opens on "Rate (n)"; search-empty shows that
+    "search-discover": show_discover,
+    "search-discover-toast": show_discover_toast,
+    "search-discover-hover": show_hover(show_discover, lambda p: p.locator(".result-link").nth(1)),
     "lists": show_lists,
     "list-grid": show_list_grid,
     "list-grid-hover": show_list_grid_hover,
@@ -765,6 +786,35 @@ def rate_dark_knight(user, value="LOVE"):
     ratings.set_rating(user, Title.objects.get(tmdb_id=155), Rating.Value[value])
 
 
+def discover_sources(fake_tmdb, user):
+    """ "The Dark Knight" loved and "Dark" liked: their recommendations (from the
+    fixtures) fill "For you"; "Batman" is on the list "Mit Familie"."""
+    from catalog import lists as list_rules
+    from catalog import ratings
+    from catalog.models import Rating, Title
+
+    rate_dark_knight(user)
+    ratings.set_rating(user, Title.objects.get(tmdb_id=70523), Rating.Value.LIKE)
+    batman = Title.objects.create(media_type="movie", tmdb_id=268, original_title="Batman")
+    list_rules.add_to_list(user.lists.get(name="Mit Familie"), batman)
+    # Rating "Batman Begins" (not stored yet) loads it first
+    begins = load_tmdb_fixture("movie_155")
+    begins.update(id=272, original_title="Batman Begins")
+    for translation in begins["translations"]["translations"]:
+        translation["data"]["title"] = ""  # use the original title as name
+    fake_tmdb.add("/3/movie/272", json=begins)
+    colors = [(26, 43, 74), (120, 40, 40), (40, 100, 60), (90, 70, 20), (30, 90, 110)]
+    for name in ("movie_155", "tv_70523"):
+        recommended = load_tmdb_fixture(name)["recommendations"]["results"]
+        for item, color in zip(recommended, colors, strict=True):
+            for size in ("w92", "w185"):
+                fake_tmdb.add(
+                    f"/t/p/{size}{item['poster_path']}",
+                    content=tiny_png(color),
+                    headers={"Content-Type": "image/png"},
+                )
+
+
 def unfollow_dark(user):
     from catalog import shows
     from catalog.models import Title
@@ -897,6 +947,8 @@ def test_screenshot(
         rate_dark_knight(member, "OKAY")
     if name == "dashboard-rating-prompt":
         almost_watch_dark(member)
+    if name.startswith("search-discover"):
+        discover_sources(fake_tmdb, member)
     if name.startswith(("dashboard", "upcoming")):
         sample_dashboard(fake_tmdb, member)
     provider_logos(fake_tmdb)

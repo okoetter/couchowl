@@ -39,6 +39,8 @@ Design decisions and their reasons: `docs/design.md`. Milestones and backlog: `d
   language fallback, seasons/episodes), `posters.py` (poster proxy), `lists.py` (lists, watched
   movies, system list "Followed shows"), `shows.py` (follow, watched episodes, progress, next episode),
   `dashboard.py` (continue watching, announcements, upcoming; database only, never asks TMDB),
+  `recommendations.py` ("Discover" on the search page: recommendations from liked titles,
+  titles to rate; database only),
   `providers.py` (streaming providers per region for display, stored in `Title.watch_providers`),
   `sync.py` (bulk reload: `manage.py sync_tmdb`, "Refresh all").
 - Batch import lives in the `imports` app: `parsing.py` (pasted text → lines, year rules),

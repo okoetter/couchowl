@@ -19,7 +19,17 @@ from accounts.models import User
 from accounts.regions import country_name
 from accounts.throttle import hit
 
-from . import dashboard, posters, providers, ratings, services, shows, sorting, tmdb
+from . import (
+    dashboard,
+    posters,
+    providers,
+    ratings,
+    recommendations,
+    services,
+    shows,
+    sorting,
+    tmdb,
+)
 from . import lists as list_rules
 from .forms import ListForm, RestoreItemForm, WatchedDateForm
 from .models import (
@@ -51,20 +61,22 @@ def search(request):
     """Search page. Live search (htmx) only gets the results fragment.
 
     Also works without JavaScript: the form submits ?q=… and gets the full page.
+    Without a query the page shows "Discover" (recommendations, titles to rate).
     """
     query = services.normalize_query(request.GET.get("q", ""))
+    if len(query) < services.MIN_QUERY_LENGTH:
+        return _render_search(request, {"query": query, **_discover_context(request, request.GET)})
     results, error = [], None
-    if len(query) >= services.MIN_QUERY_LENGTH:
-        if not hit(f"search:{request.user.pk}", settings.SEARCH_RATE_LIMIT, 60):
-            error = _("Too many searches in a short time. Please wait a moment.")
-        else:
-            try:
-                results = services.search(query, request.user.effective_tmdb_language)
-            except tmdb.TMDBNotConfigured:
-                error = _("Search is not available: the administrator has not set up TMDB yet.")
-            except tmdb.TMDBError:
-                logger.exception("TMDB search failed")
-                error = _("TMDB can't be reached right now. Please try again later.")
+    if not hit(f"search:{request.user.pk}", settings.SEARCH_RATE_LIMIT, 60):
+        error = _("Too many searches in a short time. Please wait a moment.")
+    else:
+        try:
+            results = services.search(query, request.user.effective_tmdb_language)
+        except tmdb.TMDBNotConfigured:
+            error = _("Search is not available: the administrator has not set up TMDB yet.")
+        except tmdb.TMDBError:
+            logger.exception("TMDB search failed")
+            error = _("TMDB can't be reached right now. Please try again later.")
 
     movie_ids = [r.tmdb_id for r in results if r.media_type == MediaType.MOVIE]
     show_ids = [r.tmdb_id for r in results if r.media_type == MediaType.TV]
@@ -75,15 +87,82 @@ def search(request):
         "results": results,
         "watched": watched,
         "error": error,
-        "min_query_length": services.MIN_QUERY_LENGTH,
+        # Keep the choices of "Discover" for when the field is emptied again
+        "discover_state": _discover_choice(request.GET),
     }
+    return _render_search(request, context)
+
+
+def _render_search(request, context: dict):
     template = "catalog/search.html"
     if _is_htmx_fragment_request(request):
         template += "#results"
+        # The toggles of "Discover" may have changed: update the form's hidden fields
+        context["oob_state"] = True
     response = render(request, template, context)
     # Browsers must not mix up cached fragment and full page (e.g. on "back")
     patch_vary_headers(response, ["HX-Request"])
     return response
+
+
+# "Discover" on the search page: what it shows ("view") and which titles ("type")
+DISCOVER_VIEWS = ("for", "rate")
+DISCOVER_TYPES = ("all", MediaType.MOVIE, MediaType.TV)
+
+
+def _discover_choice(params) -> dict:
+    """The choices made with the toggles (from the query string or a form): `view` only
+    if chosen (the default depends on the ratings), `type` only if not "all".
+    """
+    choice = {}
+    if params.get("view") in DISCOVER_VIEWS:
+        choice["view"] = params["view"]
+    if params.get("type") in DISCOVER_TYPES and params["type"] != "all":
+        choice["type"] = params["type"]
+    return choice
+
+
+def _discover_context(request, params) -> dict:
+    """Context of "Discover": recommendations ("For you") or titles to rate ("Rate (n)").
+
+    Without a liked title there is nothing to recommend, so it opens on "Rate".
+    """
+    user = request.user
+    language = user.effective_tmdb_language
+    choice = _discover_choice(params)
+    has_sources = recommendations.has_sources(user)
+    view = choice.get("view") or ("for" if has_sources else "rate")
+    media_type = choice.get("type", "all")
+    only = None if media_type == "all" else media_type
+    to_rate, rate_count = recommendations.to_rate(user, language, only)
+
+    def link(**changes) -> str:
+        return _filter_query({"view": view, "type": media_type} | changes)
+
+    return {
+        "discover": {
+            "view": view,
+            "type": media_type,
+            "picks": recommendations.for_you(user, language, only) if view == "for" else to_rate,
+            "has_sources": has_sources,
+            "rate_count": rate_count,
+            "rate_shown": len(to_rate),
+            "rating_choices": Rating.Value.choices,
+            "view_links": [
+                ("for", _("For you"), link(view="for")),
+                ("rate", _("Rate"), link(view="rate")),
+            ],
+            "type_links": [
+                ("all", _("All"), link(type="all")),
+                (MediaType.MOVIE, _("Movies"), link(type=MediaType.MOVIE)),
+                (MediaType.TV, _("TV shows"), link(type=MediaType.TV)),
+            ],
+            # Hidden fields of the search form ("out of band" after a toggle)
+            "state": choice,
+            "fields": {"discover": view, "type": media_type},
+        },
+        "discover_state": choice,
+    }
 
 
 @require_GET
@@ -1073,19 +1152,30 @@ def _earlier_response(request, show: Title, episodes, toast, rating_prompt=None)
 
 @require_POST
 def title_rating(request, media_type, tmdb_id):
-    """Rate a title (thumbs on the detail page or the question after watching):
+    """Rate a title (thumbs on the detail page, the question after watching, "Discover"):
     `rating` = -1 / 0 / 1 / 2, empty = remove the rating.
 
     From the detail page htmx gets the thumbs; from the question (`prompt`) a short
     confirmation instead of the question, plus the thumbs by id on the detail page
-    (`detail`).
+    (`detail`). From "Discover" (`discover` = its view) the row disappears with a toast
+    ("Undo"); recommended titles may not be stored yet and are loaded first.
     """
-    title = get_object_or_404(Title, media_type=media_type, tmdb_id=tmdb_id)
     try:
         value = ratings.parse_value(request.POST.get("rating", ""))
     except ValueError:
         return HttpResponseBadRequest()
+    discover = request.POST.get("discover") in DISCOVER_VIEWS
+    title = Title.objects.filter(media_type=media_type, tmdb_id=tmdb_id).first()
+    if title is None:
+        if not discover:
+            raise Http404
+        translation, error = _load_title(request, media_type, tmdb_id)
+        if translation is None:
+            return _discover_rating_error(request, error)
+        title = translation.title
     ratings.set_rating(request.user, title, value)
+    if discover:
+        return _discover_rating_response(request, title, value)
     if not _is_htmx_fragment_request(request):
         return redirect(title)
     context = ratings.context(request.user, title)
@@ -1100,5 +1190,56 @@ def title_rating(request, media_type, tmdb_id):
         response = render(request, "catalog/_rating_response.html", context)
     else:
         response = render(request, "catalog/_rating.html#group", context)
+    patch_vary_headers(response, ["HX-Request"])
+    return response
+
+
+def _discover_url(request) -> str:
+    """The search page with the toggles of "Discover" as they were (no JavaScript)."""
+    choice = {"view": request.POST.get("discover"), "type": request.POST.get("type")}
+    return reverse("catalog:search") + _filter_query(_discover_choice(choice))
+
+
+def _discover_rating_error(request, error: str):
+    """The title couldn't be loaded: the row stays, a toast says why."""
+    if not _is_htmx_fragment_request(request):
+        messages.error(request, error)
+        return redirect(_discover_url(request))
+    response = render(request, "catalog/_toast.html", {"message": error})
+    response["HX-Reswap"] = "none"
+    return response
+
+
+def _discover_rating_response(request, title: Title, value: int | None):
+    """A rating from "Discover": the row disappears, a toast with "Undo" appears, the
+    count of "Rate (n)" is updated. "Undo" (rating removed) brings "Discover" back as it
+    is now, with the title in its place.
+    """
+    if not _is_htmx_fragment_request(request):
+        return redirect(_discover_url(request))
+    params = {"view": request.POST["discover"], "type": request.POST.get("type")}
+    if value is None:
+        context = _discover_context(request, params)
+        response = render(request, "catalog/search.html#results", context)
+    else:
+        user = request.user
+        language = user.effective_tmdb_language
+        media_type = _discover_choice(params).get("type")
+        _picks, rate_count = recommendations.to_rate(user, language, media_type)
+        translation = services.best_translations([title], language).get(title.pk)
+        name = translation.name if translation else title.original_title
+        context = {
+            "discover": {"rate_count": rate_count},
+            "message": _("Rated “%(name)s”: %(rating)s")
+            % {"name": name, "rating": Rating.Value(value).label},
+            "undo_url": reverse("catalog:title_rating", args=[title.media_type, title.tmdb_id]),
+            "undo_fields": {
+                "rating": "",
+                "discover": params["view"],
+                "type": media_type or "all",
+            },
+            "undo_target": "#search-results",
+        }
+        response = render(request, "catalog/_discover_rating_response.html", context)
     patch_vary_headers(response, ["HX-Request"])
     return response

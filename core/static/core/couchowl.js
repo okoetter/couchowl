@@ -39,6 +39,13 @@ document.addEventListener("click", (event) => {
   details.open = !details.open;
 });
 
+// Fields marked with data-autofocus (the search field) get the focus only on devices with
+// a mouse: on phones the keyboard would cover the page below it ("Discover"). The
+// script is loaded with "defer", so the page is parsed already.
+if (matchMedia("(pointer: fine)").matches) {
+  document.querySelector("[data-autofocus]")?.focus();
+}
+
 // Forms marked with data-busy may take a few seconds ("Refresh all" asks TMDB for every
 // followed show): show Pico's spinner on the button and prevent a second click.
 document.addEventListener("submit", (event) => {

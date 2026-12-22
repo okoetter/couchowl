@@ -25,8 +25,17 @@ def test_search_page_without_query(auth_client, fake_tmdb):
     content = response.content.decode()
     assert response.status_code == 200
     assert 'name="q"' in content
-    assert "Gib einen Titel ein" in content
+    # Without a query: "Discover" (see test_recommendations.py), never a TMDB request
+    assert "Entdecken" in content
     assert fake_tmdb.requests == []
+
+
+def test_search_field_is_focused_only_with_a_mouse(auth_client):
+    """No `autofocus`: the phone keyboard would cover "Discover" (couchowl.js)."""
+    content = auth_client.get(SEARCH).content.decode()
+
+    assert "data-autofocus" in content
+    assert " autofocus" not in content
 
 
 def test_results_replace_the_import_hint(auth_client, search_response):

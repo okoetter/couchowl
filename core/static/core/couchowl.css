@@ -685,6 +685,58 @@ svg.followed-icon {
   margin: 0;
 }
 
+/* "Discover" on the search page (catalog/_discover.html): rows like search results with
+   four small thumbs. Phones: the thumbs on a second line below the text (next to the
+   name they would leave it too little room), "+" on the right of the first line.
+   Wider screens: one line, thumbs before "+". */
+.discover h2 {
+  margin-bottom: calc(var(--pico-spacing) * 0.75);
+  font-size: 1.25rem;
+}
+
+/* ".search-results li" would win over a plain ".discover-row" (display: flex) */
+.search-results li.discover-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: 0.4rem;
+}
+
+.discover-row > .result-link {
+  grid-area: 1 / 1;
+}
+
+.discover-row > .list-dropdown {
+  grid-area: 1 / 2;
+}
+
+.discover-row > form.rating {
+  grid-area: 2 / 1 / auto / -1;
+  justify-self: start;
+  /* Below the text: poster width, its margin and the gap */
+  margin-left: calc(46px + 0.25em + var(--pico-spacing));
+}
+
+@media (min-width: 576px) {
+  /* The column of "+" only exists in rows that have it ("Rate" rows don't) */
+  .search-results li.discover-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-columns: auto;
+  }
+
+  .discover-row > form.rating {
+    grid-area: 1 / 2;
+    margin-left: 0;
+  }
+
+  .discover-row > .list-dropdown {
+    grid-area: 1 / 3;
+  }
+}
+
+.discover-import {
+  margin-top: calc(var(--pico-spacing) * 1.5);
+}
+
 /* ---- "Add to list" dropdown ------------------------------------------------------ */
 
 .list-dropdown {
@@ -1924,6 +1976,17 @@ details.episode-watched > summary::after {
   width: 2.3rem;
   height: 2.3rem;
   color: var(--pico-contrast-inverse);
+}
+
+/* Small thumbs in the rows of "Discover" (search page) */
+form.rating.rating-compact > button {
+  width: 2.3rem;
+  height: 2.3rem;
+}
+
+form.rating.rating-compact .rating-icon {
+  width: 1.3rem;
+  height: 1.3rem;
 }
 
 /* ---- Dashboard -------------------------------------------------------------------- */

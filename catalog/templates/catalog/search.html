@@ -6,22 +6,41 @@
 {% block content %}
   <h1>{% translate "Search" %}</h1>
 
-  {# Without JavaScript the form reloads the page; with htmx only the results are replaced #}
+  {% comment %}
+    Without JavaScript the form reloads the page; with htmx only the results are replaced.
+    No `autofocus`: couchowl.js focuses the field on devices with a mouse only, so the
+    phone keyboard doesn't cover "Discover".
+  {% endcomment %}
   <form role="search" action="{% url 'catalog:search' %}" method="get"
         hx-get="{% url 'catalog:search' %}" hx-target="#search-results" hx-swap="morph:innerHTML"
         hx-replace-url="true" hx-sync="this:replace">
     <input type="search" name="q" value="{{ query }}" id="search-q"
            placeholder="{% translate 'Movie or TV show' %}"
            aria-label="{% translate 'Search for movies and TV shows' %}"
-           autocomplete="off" autofocus
+           autocomplete="off" data-autofocus
            hx-get="{% url 'catalog:search' %}" hx-target="#search-results" hx-swap="morph:innerHTML"
            hx-trigger="input changed delay:300ms, search" hx-replace-url="true"
-           hx-sync="closest form:replace" hx-indicator="#search-results">
+           hx-sync="closest form:replace" hx-indicator="#search-results"
+           hx-include="closest form">
+    {% partialdef discover-state inline %}
+      {% comment %}
+        The toggles of "Discover", so emptying the field brings back the same view
+        (htmx sends a form's other fields with GET only via hx-include)
+      {% endcomment %}
+      <span id="discover-state"{% if oob_state %} hx-swap-oob="true"{% endif %}>
+        {% for name, value in discover_state.items %}
+          <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
+      </span>
+    {% endpartialdef %}
   </form>
 
   <div id="search-results" aria-live="polite">
     {% partialdef results inline %}
-      {% if error %}
+      {% if oob_state %}{% partial discover-state %}{% endif %}
+      {% if discover %}
+        {% include "catalog/_discover.html" %}
+      {% elif error %}
         <article class="message message-error" role="alert">{{ error }}</article>
       {% elif results %}
         <ul class="search-results">
@@ -29,14 +48,7 @@
             {# The id lets "morph" recognize entries that stay, so their posters aren't reloaded #}
             <li id="result-{{ result.media_type }}-{{ result.tmdb_id }}">
               <a class="result-link" href="{% url 'catalog:title_detail' result.media_type result.tmdb_id %}">
-                {% poster result.poster_path "w92" as thumb %}
-                {% if thumb %}
-                  {% poster result.poster_path "w185" as thumb_2x %}
-                  <img src="{{ thumb }}" srcset="{{ thumb }} 1x, {{ thumb_2x }} 2x"
-                       alt="" width="46" height="69" loading="lazy" class="poster">
-                {% else %}
-                  <span class="poster poster-missing" aria-hidden="true"></span>
-                {% endif %}
+                {% include "catalog/_discover.html#thumb" with item=result %}
                 <div>
                   <strong>{{ result.title }}</strong>
                   <small>
@@ -52,15 +64,8 @@
             </li>
           {% endfor %}
         </ul>
-      {% elif query|length >= min_query_length %}
-        <p>{% blocktranslate %}Nothing found for “{{ query }}”.{% endblocktranslate %}</p>
       {% else %}
-        <p class="muted">{% translate "Type a title to search movies and TV shows." %}</p>
-        {# Importing is a search for many titles at once (and not always into a list), so it's linked here #}
-        <p class="muted">
-          {% url 'imports:page' as import_url %}
-          {% blocktranslate %}Many titles at once?<br><a href="{{ import_url }}">Import a list</a>{% endblocktranslate %}
-        </p>
+        <p>{% blocktranslate %}Nothing found for “{{ query }}”.{% endblocktranslate %}</p>
       {% endif %}
     {% endpartialdef %}
   </div>
