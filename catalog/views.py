@@ -78,14 +78,10 @@ def search(request):
             logger.exception("TMDB search failed")
             error = _("TMDB can't be reached right now. Please try again later.")
 
-    movie_ids = [r.tmdb_id for r in results if r.media_type == MediaType.MOVIE]
-    show_ids = [r.tmdb_id for r in results if r.media_type == MediaType.TV]
-    watched = {f"movie-{i}" for i in list_rules.watched_movie_ids(request.user, movie_ids)}
-    watched |= {f"tv-{i}" for i in shows.watched_show_ids(request.user, show_ids)}
     context = {
         "query": query,
         "results": results,
-        "watched": watched,
+        "watched": list_rules.watched_keys(request.user, results),
         "error": error,
         # Keep the choices of "Discover" for when the field is emptied again
         "discover_state": _discover_choice(request.GET),
@@ -643,6 +639,7 @@ def title_detail(request, media_type, tmdb_id):
     if translation is None:
         return render(request, "catalog/title_error.html", {"error": error}, status=503)
     title = translation.title
+    language = request.user.effective_tmdb_language
     region = request.user.effective_region
     offers = providers.offers(title, region)
     context = {
@@ -653,9 +650,11 @@ def title_detail(request, media_type, tmdb_id):
         "availability": (
             None if offers else providers.availability(title, region, timezone.localdate())
         ),
-        "tmdb_link": title.tmdb_url(request.user.effective_tmdb_language),
+        "tmdb_link": title.tmdb_url(language),
         "region": region,
         "region_name": country_name(region, get_language()),
+        "similar": recommendations.similar(request.user, title, language),
+        "might_like": recommendations.might_like(request.user, title, language),
         **_menu_context(request, media_type, tmdb_id, title),
         **ratings.context(request.user, title),
     }

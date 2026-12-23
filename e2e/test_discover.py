@@ -11,7 +11,7 @@ pytestmark = pytest.mark.e2e
 
 
 @pytest.fixture
-def watched(member, fake_tmdb):
+def watched(member):
     """ "The Dark Knight" loved (its recommendations fill "For you"), two movies to rate."""
     from datetime import date
 
@@ -28,9 +28,6 @@ def watched(member, fake_tmdb):
     for title, day in zip(titles, (1, 2, 3), strict=True):
         lists.mark_watched(member, title, date(2026, 1, day))
     ratings.set_rating(member, titles[0], Rating.Value.LOVE)
-    for item in load_tmdb_fixture("movie_155")["recommendations"]["results"]:
-        for size in ("w92", "w185"):
-            fake_tmdb.add_image(size, item["poster_path"].lstrip("/"))
     return titles
 
 

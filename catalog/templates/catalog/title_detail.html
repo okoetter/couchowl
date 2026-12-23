@@ -159,6 +159,13 @@
         {% endpartialdef %}
       {% endif %}
 
+      {% comment %}
+        Only for titles the user doesn't know yet (catalog.recommendations.might_like).
+        Stays until the page is loaded again after rating or marking: removing it would
+        move everything below.
+      {% endcomment %}
+      {% if might_like %}<p class="might-like muted">{{ might_like }}</p>{% endif %}
+
       {% if translation.overview %}
         <p class="title-detail-overview">{{ translation.overview|linebreaksbr }}</p>
       {% else %}
@@ -247,5 +254,13 @@
 
   {% if not title.is_movie and seasons %}
     {% include "catalog/_seasons.html" %}
+  {% endif %}
+
+  {# TMDB's recommendations for this title (catalog.recommendations.similar) #}
+  {% if similar %}
+    <section class="similar-titles" aria-labelledby="similar-heading">
+      <h2 id="similar-heading">{% translate "Similar titles" %}</h2>
+      {% include "catalog/_poster_row.html" with picks=similar only %}
+    </section>
   {% endif %}
 {% endblock %}

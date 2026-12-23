@@ -309,6 +309,8 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   the networks and the subscription/free streaming providers of the user's region
   (variants of an already named provider are dropped: "Netflix Standard with Ads" after
   "Netflix", but "ZDFneo" after "ZDF" stays).
+- **Recommendations** at the bottom: six posters, a pick of the day (see
+  "Recommendations").
 - **"Upcoming" page:** all known season starts of followed shows without a time limit,
   plus the next episode of seasons currently airing, grouped by month. "Refresh all"
   reloads the user's followed shows (ended and cancelled ones excluded) in the request.
@@ -445,8 +447,9 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
 ### Recommendations
 
 "Because you liked A and D, so maybe X" (`catalog/recommendations.py`), on the search
-page as "Discover". Computed on every page view from the database, never from TMDB, so a
-rating takes effect at once. The data are TMDB's recommendations stored per title (see
+page as "Discover" and as a small section on the dashboard; "Similar titles" on detail
+pages use the same data. Computed on every page view from the database, never from TMDB,
+so a rating takes effect at once. The data are TMDB's recommendations stored per title (see
 "TMDB integration"); nothing is stored per user.
 
 - **Sources:** the titles the user rated 👍 (weight 1) or 👍👍 (weight 2); the rating
@@ -490,6 +493,34 @@ rating takes effect at once. The data are TMDB's recommendations stored per titl
     the title a new source. A title that isn't stored is loaded from TMDB first (if TMDB
     is down, the row stays and the toast says so). No separate "hide" button (👎 does
     it) and no "watched" button (for shows that would mean marking every episode).
+- **Dashboard:** the last section shows six posters (name, type, year, TMDB rating, the
+  reason) and "All recommendations"; no actions there, a click opens the detail page.
+  - **Reason in short:** "Because of “A”", only the strongest source, two lines at most.
+    Without it the posters look arbitrary; the full sentence would take four or five lines
+    below a poster on a phone. Rejected: the full sentence as a tooltip (phones have none).
+  - **A pick of the day** from the best 18, best first: the same all day, others tomorrow,
+    so the section doesn't always show the same top six. Each title draws a number (a hash
+    of user, date and title) and the six smallest win. Rejected: a random sample seeded
+    with user and date; one new rating changes the 18 and with them the whole sample,
+    while the draw only replaces the titles concerned.
+  - Without a liked title: a short hint with a link to "Rate". Liked titles but nothing to
+    recommend (their recommendations aren't loaded yet, or everything is known already):
+    no section. There is nothing to do about it on the dashboard, and "Discover" explains
+    it.
+- **"You might like this because you liked “A”, “B” and “C”."** above the description on
+  detail pages, wherever the user comes from, if a liked title recommends this one (also
+  beyond the 40 of "For you"). Not for titles the user knows (the rule of "Left out").
+  Up to five names, the strongest first, then "and 2 more": the names help to decide and
+  there is more room than in a row of "Discover" (two names); the limit only catches
+  outliers like movie series with many liked parts. After rating or marking the title the
+  sentence stays until the page is loaded again: removing it would move everything below,
+  and every such action would have to update it.
+- **"Similar titles"** on detail pages (shows: below the seasons): the first six of
+  TMDB's recommendations for that title, in TMDB's order, without any rating needed. Not
+  the filter of "For you": the question is "what is like this one?", so known titles stay,
+  watched ones (shows: completely) with "✓ Watched"; only 👎 is left out. No section if
+  TMDB has none. The "✓ Watched" is text below the poster like in the search: a round
+  check on the poster would look like the button in lists.
 
 ### Batch import
 
@@ -711,7 +742,8 @@ rating takes effect at once. The data are TMDB's recommendations stored per titl
   the first page of TMDB's `/recommendations` (20 titles of the same type, names in the
   requested language) arrives with every details request, so each load of a title
   refreshes them without an extra request; `recommendations_at` says when (empty =
-  never, for titles stored before v1.4). Stored as JSON on the title, like the streaming
+  never, for titles stored before v1.4; opening such a title loads it once more, for
+  "Similar titles"). Stored as JSON on the title, like the streaming
   providers, in TMDB's order (the position weighs the score): per entry TMDB ID, type,
   year, rating and votes, name and poster per language. A load in one language keeps the
   names and posters of other languages for titles still recommended, so users with
@@ -738,8 +770,8 @@ rating takes effect at once. The data are TMDB's recommendations stored per titl
 - **Seasons and episodes are identified by their numbers.** Those TMDB no longer lists
   are deleted, together with their watched marks.
 - **Three ways data is refreshed:**
-  1. **On demand:** opening a detail page or adding a title loads it if missing or older
-     than 24 hours.
+  1. **On demand:** opening a detail page or adding a title loads it if missing, older
+     than 24 hours, or without the providers of the user's region or recommendations.
   2. **Daily:** `manage.py sync_tmdb` at 03:30 UTC reloads every show someone follows or
      is watching, in all their users' TMDB languages; shows loaded in the last 6 hours
      are skipped (`--force` reloads all). Then titles someone liked (👍/👍👍, movies

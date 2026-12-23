@@ -11,17 +11,24 @@ rating weight / (1 + rank / RANK_STEP), rank = its position in that source's lis
 one that gave it the most points) was picked from before loses DIVERSITY_PENALTY per
 earlier pick, so one liked title can't fill the page with its sequels. Ties go to the
 better TMDB rating.
+
+Shown on the search page ("Discover", for_you), as a daily pick on the dashboard (daily)
+and, for one title instead of all liked ones, as "Similar titles" on its page (similar).
+A detail page also says why the user might like the title (might_like).
 """
 
+import hashlib
 from collections import Counter
 from dataclasses import dataclass
 
 from django.db.models import Max
 from django.db.models.functions import Lower
+from django.utils import timezone
+from django.utils.text import get_text_list
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from . import services
+from . import lists, services
 from .models import (
     ListItem,
     MediaType,
@@ -40,11 +47,18 @@ RANK_STEP = 5
 DIVERSITY_PENALTY = 0.15
 # "Rate": at most this many titles at once (an import can mark hundreds as watched)
 MAX_TO_RATE = 50
+# Dashboard: this many posters per day, drawn from the best DAILY_POOL recommendations
+DAILY_PICKS = 6
+DAILY_POOL = 18
+# "Similar titles" on a detail page
+MAX_SIMILAR = 6
+# "You might like this because you liked …" on a detail page: names before "and 2 more"
+MAX_REASON_NAMES = 5
 
 
 @dataclass
 class Pick:
-    """A row on the search page's "Discover" part: a recommendation or a title to rate.
+    """A recommendation, a title to rate ("Discover" on the search page) or a similar title.
 
     Field names like SearchResult's, so the template tags `poster` and `rating` work.
     """
@@ -58,8 +72,12 @@ class Pick:
     vote_count: int
     # "Because you liked “A” and “D”" (recommendations only)
     because: str = ""
+    # "Because of “A”": the strongest source only, for the dashboard's narrow posters
+    because_short: str = ""
     # "On your list “Watchlist”" (recommendations only)
     on_lists: str = ""
+    # The user has watched it (similar titles only; the others leave these out)
+    watched: bool = False
 
     @property
     def key(self) -> str:
@@ -91,8 +109,8 @@ class _Candidate:
     def add(self, source_id: int, points: float, entry: dict) -> None:
         self.points[source_id] = self.points.get(source_id, 0) + points
         # Sources loaded in different languages bring different names and posters
-        self.names |= {lang: name for lang, name in entry.get("names", {}).items() if name}
-        self.posters |= {lang: path for lang, path in entry.get("posters", {}).items() if path}
+        self.names |= _filled(entry.get("names"))
+        self.posters |= _filled(entry.get("posters"))
 
     @property
     def score(self) -> float:
@@ -128,11 +146,11 @@ def for_you(user, language: str, media_type: str | None = None) -> list[Pick]:
             candidate = candidates.get(key)
             if candidate is None:
                 candidate = candidates[key] = _Candidate(entry)
-            candidate.add(rating.title_id, rating.value / (1 + rank / RANK_STEP), entry)
+            candidate.add(rating.title_id, _points(rating, rank), entry)
 
     picked = _pick(list(candidates.values()), MAX_PICKS)
     source_names = _names([rating.title for rating in sources], language)
-    lists = _lists_of(user, [c.entry for c in picked])
+    names_of_lists = _lists_of(user, [c.entry for c in picked])
     return [
         Pick(
             media_type=c.entry["type"],
@@ -143,10 +161,86 @@ def for_you(user, language: str, media_type: str | None = None) -> list[Pick]:
             vote_average=c.entry.get("rating"),
             vote_count=c.entry.get("votes") or 0,
             because=because_text([source_names[source] for source in c.sources]),
-            on_lists=on_lists_text(lists.get((c.entry["type"], c.entry["id"]), [])),
+            because_short=_("Because of %(name)s") % {"name": _quoted(source_names[c.main_source])},
+            on_lists=on_lists_text(names_of_lists.get((c.entry["type"], c.entry["id"]), [])),
         )
         for c in picked
     ]
+
+
+def _points(rating: Rating, rank: int) -> float:
+    """What a liked title gives to the title at position `rank` of its recommendations."""
+    return rating.value / (1 + rank / RANK_STEP)
+
+
+def might_like(user, title: Title, language: str) -> str:
+    """ "You might like this because you liked “A”, “B” and “C”." for the page of `title`,
+    the strongest sources first. Empty if no liked title recommends it, or if the user
+    knows it already (the same rule as for_you).
+    """
+    key = (title.media_type, title.tmdb_id)
+    points: dict[Title, float] = {}
+    for rating in Rating.objects.filter(user=user, value__gt=0).select_related("title"):
+        for rank, entry in enumerate(rating.title.recommendations or []):
+            if (entry["type"], entry["id"]) == key:
+                points[rating.title] = _points(rating, rank)
+                break
+    if not points or key in _known_titles(user):
+        return ""
+    sources = sorted(points, key=lambda source: (-points[source], source.pk))
+    names = _names(sources, language)
+    return might_like_text([names[source.pk] for source in sources])
+
+
+def daily(user, language: str) -> list[Pick]:
+    """The dashboard's pick of the day: DAILY_PICKS of the best DAILY_POOL
+    recommendations, best first; the same all day, others tomorrow.
+
+    Each title draws a number from user, day and title, and the smallest win. So when the
+    pool changes during the day (a new rating), only the titles concerned are replaced; a
+    random sample of the pool would be a completely different one.
+    """
+    today = timezone.localdate()
+
+    def draw(pick: Pick) -> str:
+        return hashlib.sha256(f"{user.pk}/{today}/{pick.key}".encode()).hexdigest()
+
+    pool = for_you(user, language)[:DAILY_POOL]
+    drawn = {pick.key for pick in sorted(pool, key=draw)[:DAILY_PICKS]}
+    return [pick for pick in pool if pick.key in drawn]
+
+
+def similar(user, title: Title, language: str) -> list[Pick]:
+    """ "Similar titles" on the page of `title`: the first MAX_SIMILAR of TMDB's
+    recommendations for it, in TMDB's order, whether the user rated anything or not.
+    Watched ones stay (marked), those rated "not for me" are left out.
+    """
+    disliked = set(
+        Rating.objects.filter(user=user, value=Rating.Value.DISLIKE).values_list(
+            "title__media_type", "title__tmdb_id"
+        )
+    )
+    entries = [
+        entry
+        for entry in title.recommendations or []
+        if (entry["type"], entry["id"]) not in disliked
+    ][:MAX_SIMILAR]
+    picks = [
+        Pick(
+            media_type=entry["type"],
+            tmdb_id=entry["id"],
+            title=_best(_filled(entry.get("names")), language),
+            year=entry.get("year"),
+            poster_path=_best(_filled(entry.get("posters")), language),
+            vote_average=entry.get("rating"),
+            vote_count=entry.get("votes") or 0,
+        )
+        for entry in entries
+    ]
+    watched = lists.watched_keys(user, picks)
+    for pick in picks:
+        pick.watched = pick.key in watched
+    return picks
 
 
 def _pick(candidates: list[_Candidate], limit: int) -> list[_Candidate]:
@@ -209,10 +303,15 @@ def _lists_of(user, entries: list[dict]) -> dict[tuple[str, int], list[str]]:
         .order_by(Lower("user_list__name"))
         .values_list("title__media_type", "title__tmdb_id", "user_list__name")
     )
-    lists: dict[tuple[str, int], list[str]] = {}
+    names: dict[tuple[str, int], list[str]] = {}
     for media_type, tmdb_id, name in items:
-        lists.setdefault((media_type, tmdb_id), []).append(name)
-    return lists
+        names.setdefault((media_type, tmdb_id), []).append(name)
+    return names
+
+
+def _filled(texts: dict[str, str] | None) -> dict[str, str]:
+    """Without the languages TMDB has no name or poster for (stored as "")."""
+    return {lang: text for lang, text in (texts or {}).items() if text}
 
 
 def _best(texts: dict[str, str], language: str) -> str:
@@ -253,6 +352,22 @@ def because_text(names: list[str]) -> str:
         "Because you liked %(first)s, %(second)s and %(count)s more",
         more,
     ) % {"first": quoted[0], "second": quoted[1], "count": more}
+
+
+def might_like_text(names: list[str]) -> str:
+    """ "You might like this because you liked “A”, “B” and “C”.": a detail page has room
+    for more names than a row of "Discover" (MAX_REASON_NAMES, then a count).
+    """
+    parts = [_quoted(name) for name in names[:MAX_REASON_NAMES]]
+    more = len(names) - MAX_REASON_NAMES
+    if more > 0:
+        parts.append(ngettext("%(count)s more", "%(count)s more", more) % {"count": more})
+    # The number of names matters in German ("gefallen hat" / "gefallen haben")
+    return ngettext(
+        "You might like this because you liked %(names)s.",
+        "You might like this because you liked %(names)s.",
+        len(names),
+    ) % {"names": get_text_list(parts, _("and"))}
 
 
 def on_lists_text(names: list[str]) -> str:

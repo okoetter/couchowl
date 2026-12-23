@@ -383,6 +383,39 @@ def show_dashboard(page, url):
     page.wait_for_load_state("networkidle")
 
 
+def load_poster_row(page):
+    """The posters at the bottom only load when they come into view (loading="lazy")."""
+    page.locator(".poster-row").scroll_into_view_if_needed()
+    page.locator(".poster-row img").last.scroll_into_view_if_needed()
+    page.wait_for_load_state("networkidle")
+    page.evaluate("window.scrollTo(0, 0)")
+
+
+def show_dashboard_recommendations(page, url):
+    """The pick of the day at the bottom (without liked titles: "dashboard")."""
+    show_dashboard(page, url)
+    load_poster_row(page)
+
+
+def show_movie_similar(page, url):
+    login(page, url, "anna")
+    page.goto(f"{url}/movie/155/")
+    load_poster_row(page)
+
+
+def show_movie_recommended(page, url):
+    """ "You might like this because you liked …" with five names and "2 more"."""
+    login(page, url, "anna")
+    page.goto(f"{url}/movie/156/")
+    load_poster_row(page)
+
+
+def show_show_similar(page, url):
+    """ "Similar titles" below the seasons."""
+    show_show(page, url)
+    load_poster_row(page)
+
+
 def show_admin(page, url):
     login(page, url, "anna")
     page.goto(f"{url}/admin/")
@@ -590,7 +623,10 @@ PAGES = {
     "movie-poster": show_movie_poster,
     "movie-many-offers": show_movie_many_offers,
     "movie-cinema": show_movie_cinema,
+    "movie-similar": show_movie_similar,
+    "movie-recommended": show_movie_recommended,
     "show": show_show,
+    "show-similar": show_show_similar,
     "show-starts": show_show_starts,
     "show-long-title": show_show_long_title,
     "show-details": show_show_details,
@@ -621,6 +657,7 @@ PAGES = {
     "dashboard-toast": show_dashboard_toast,
     "dashboard-rating-prompt": show_dashboard_rating_prompt,
     "dashboard-arrange": show_dashboard_arrange,
+    "dashboard-recommendations": show_dashboard_recommendations,
     "dashboard-empty": show_dashboard_empty,
     # anna is an admin and the last backup failed (see backup_failed)
     "dashboard-backup-failed": show_dashboard,
@@ -803,16 +840,36 @@ def discover_sources(fake_tmdb, user):
     for translation in begins["translations"]["translations"]:
         translation["data"]["title"] = ""  # use the original title as name
     fake_tmdb.add("/3/movie/272", json=begins)
-    colors = [(26, 43, 74), (120, 40, 40), (40, 100, 60), (90, 70, 20), (30, 90, 110)]
-    for name in ("movie_155", "tv_70523"):
-        recommended = load_tmdb_fixture(name)["recommendations"]["results"]
-        for item, color in zip(recommended, colors, strict=True):
-            for size in ("w92", "w185"):
-                fake_tmdb.add(
-                    f"/t/p/{size}{item['poster_path']}",
-                    content=tiny_png(color),
-                    headers={"Content-Type": "image/png"},
-                )
+
+
+def similar_titles(user):
+    """ "Similar titles" of "The Dark Knight": "Batman" watched, a sixth one with a long
+    name and no poster."""
+    from catalog import lists as list_rules
+    from catalog.models import Title
+
+    batman = Title.objects.create(media_type="movie", tmdb_id=268, original_title="Batman")
+    list_rules.mark_watched(user, batman)
+    movie = Title.objects.get(tmdb_id=155)
+    long_name = "Ein sehr langer Filmtitel, der über mehrere Zeilen umbricht"
+    movie.recommendations.append(
+        movie.recommendations[0] | {"id": 999, "names": {"de-DE": long_name}, "posters": {}}
+    )
+    movie.save()
+
+
+def recommended_movie(user):
+    """The unwatched movie 156 is recommended by seven liked titles ("and 2 more")."""
+    from catalog import ratings
+    from catalog.models import Rating, Title
+
+    entry = Title.objects.get(tmdb_id=155).recommendations[0] | {"id": 156}
+    names = ["Batman Begins", "Heat", "Inception", "The Prestige", "Tenet", "Dunkirk", "Memento"]
+    for number, name in enumerate(names, start=2001):
+        source = Title.objects.create(
+            media_type="movie", tmdb_id=number, original_title=name, recommendations=[entry]
+        )
+        ratings.set_rating(user, source, Rating.Value.LIKE)
 
 
 def unfollow_dark(user):
@@ -947,7 +1004,11 @@ def test_screenshot(
         rate_dark_knight(member, "OKAY")
     if name == "dashboard-rating-prompt":
         almost_watch_dark(member)
-    if name.startswith("search-discover"):
+    if name == "movie-recommended":
+        recommended_movie(member)
+    if name == "movie-similar":
+        similar_titles(member)
+    if name.startswith(("search-discover", "dashboard-recommendations")):
         discover_sources(fake_tmdb, member)
     if name.startswith(("dashboard", "upcoming")):
         sample_dashboard(fake_tmdb, member)

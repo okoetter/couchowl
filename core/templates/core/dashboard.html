@@ -119,4 +119,21 @@
       <p class="muted">{% translate "Follow shows to see their new seasons here. Use the “Follow” button on a show's page." %}</p>
     {% endif %}
   </section>
+
+  {% comment %}
+    A pick of the day (catalog.recommendations.daily), without actions: a click opens the
+    detail page. Liked titles but nothing to recommend: no section (nothing to do here).
+  {% endcomment %}
+  {% if recommendations or not has_liked_titles %}
+    <section class="dashboard-section" aria-labelledby="recommendations-heading">
+      <h2 id="recommendations-heading">{% translate "Recommendations" %}</h2>
+      {% url 'catalog:search' as search_url %}
+      {% if recommendations %}
+        {% include "catalog/_poster_row.html" with picks=recommendations only %}
+        <p><a href="{{ search_url }}?view=for">{% translate "All recommendations" %}</a></p>
+      {% else %}
+        <p class="muted">{% blocktranslate with rate_url=search_url|add:"?view=rate" %}Recommendations come from the titles you liked. <a href="{{ rate_url }}">Rate titles you watched</a> with a thumbs-up and they appear here.{% endblocktranslate %}</p>
+      {% endif %}
+    </section>
+  {% endif %}
 {% endblock %}

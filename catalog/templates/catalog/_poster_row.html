@@ -1,0 +1,31 @@
+{% load i18n catalog %}
+{% comment %}
+  One row of posters (two on phones) that only link to the detail pages: recommendations
+  on the dashboard, "Similar titles" on detail pages. `picks`: catalog.recommendations.Pick;
+  the titles may not be stored yet (the detail page loads them). Tiles like the poster grid
+  of a list. "✓ Watched" is text as in the search results: a round check on the poster
+  would look like the button in lists. Recommendations name the liked title they come from
+  (only the strongest one, the posters are narrow; "Discover" has the full reason).
+{% endcomment %}
+<ul class="poster-grid poster-row">
+  {% for item in picks %}
+    <li>
+      <a href="{% url 'catalog:title_detail' item.media_type item.tmdb_id %}">
+        <span class="poster-frame">
+          {% poster item.poster_path "w185" as thumb %}
+          {% if thumb %}
+            {% poster item.poster_path "w342" as thumb_2x %}
+            <img src="{{ thumb }}" srcset="{{ thumb }} 1x, {{ thumb_2x }} 2x"
+                 alt="" width="185" height="278" loading="lazy">
+          {% else %}
+            <span class="poster-missing" aria-hidden="true"></span>
+          {% endif %}
+        </span>
+        <strong>{{ item.title }}</strong>
+        <small>{{ item.media_type_label }}{% if item.year %} · {{ item.year }}{% endif %}{% rating item as stars %}{% if stars %} · {{ stars }}{% endif %}</small>
+        {% if item.because_short %}<small class="poster-reason">{{ item.because_short }}</small>{% endif %}
+        {% if item.watched %}<small><span class="watched-badge">✓ {% translate "Watched" %}</span></small>{% endif %}
+      </a>
+    </li>
+  {% endfor %}
+</ul>

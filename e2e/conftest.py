@@ -8,12 +8,29 @@ import os
 import pytest
 
 from accounts.models import User
+from conftest import load_tmdb_fixture, tiny_png
 
 # Playwright's sync API runs an asyncio event loop in the test thread. Django refuses
 # database access from such threads unless explicitly allowed (fine in tests).
 os.environ.setdefault("DJANGO_ALLOW_ASYNC_UNSAFE", "true")
 
 PASSWORD = "Long-enough-Pa55word"  # noqa: S105
+
+
+@pytest.fixture(autouse=True)
+def recommendation_posters(fake_tmdb):
+    """Colored posters for the recommendations in the fixtures: "Similar titles" on every
+    detail page, the dashboard, "Discover"."""
+    colors = [(26, 43, 74), (120, 40, 40), (40, 100, 60), (90, 70, 20), (30, 90, 110)]
+    for name in ("movie_155", "tv_70523"):
+        recommended = load_tmdb_fixture(name)["recommendations"]["results"]
+        for item, color in zip(recommended, colors, strict=True):
+            for size in ("w92", "w185", "w342"):
+                fake_tmdb.add(
+                    f"/t/p/{size}{item['poster_path']}",
+                    content=tiny_png(color),
+                    headers={"Content-Type": "image/png"},
+                )
 
 
 @pytest.fixture

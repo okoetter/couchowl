@@ -187,6 +187,13 @@ def test_the_reason_names_the_strongest_sources(user):
     assert pick.because == "Weil dir „A“, „B“ und 2 weitere gefallen haben"
 
 
+def test_the_short_reason_names_only_the_strongest_source(user):
+    ratings.set_rating(user, stored(1, "Gemocht", recs=[entry(10)]), LIKE)
+    ratings.set_rating(user, stored(2, "Geliebt", recs=[entry(10)]), LOVE)
+
+    assert recommendations.for_you(user, "de-DE")[0].because_short == "Wegen „Geliebt“"
+
+
 def test_titles_to_rate(user, show):
     old = stored(1, "Alt")
     new = stored(2, "Neu")
@@ -217,6 +224,268 @@ def test_titles_to_rate_are_limited(user, settings, monkeypatch):
     picks, count = recommendations.to_rate(user, "de-DE")
 
     assert (len(picks), count) == (2, 3)
+
+
+# --- Dashboard: pick of the day --------------------------------------------------------------
+
+DASHBOARD = reverse("core:dashboard")
+
+
+@pytest.fixture
+def liked(user):
+    """A liked title with 20 recommendations (100 to 119, best first)."""
+    title = stored(1, "Quelle", recs=[entry(i) for i in range(100, 120)])
+    ratings.set_rating(user, title, LIKE)
+    return title
+
+
+def on_day(monkeypatch, day):
+    monkeypatch.setattr(recommendations.timezone, "localdate", lambda: day)
+
+
+def test_the_daily_pick_comes_from_the_best_18_best_first(user, liked, monkeypatch):
+    seen = set()
+    for day in range(1, 29):
+        on_day(monkeypatch, datetime.date(2026, 12, day))
+        picks = ids(recommendations.daily(user, "de-DE"))
+        assert len(picks) == 6
+        assert picks == sorted(picks)
+        seen.update(picks)
+
+    assert seen <= set(range(100, 118))
+    assert len(seen) > 6
+
+
+def test_the_daily_pick_stays_the_same_all_day(user, other_user, liked, monkeypatch):
+    ratings.set_rating(other_user, liked, LIKE)
+    on_day(monkeypatch, datetime.date(2026, 12, 22))
+    today = ids(recommendations.daily(user, "de-DE"))
+
+    assert ids(recommendations.daily(user, "de-DE")) == today
+    assert ids(recommendations.daily(other_user, "de-DE")) != today
+    on_day(monkeypatch, datetime.date(2026, 12, 23))
+    assert ids(recommendations.daily(user, "de-DE")) != today
+
+
+def test_a_rating_replaces_only_that_title_in_the_daily_pick(user, liked, monkeypatch):
+    on_day(monkeypatch, datetime.date(2026, 12, 22))
+    before = ids(recommendations.daily(user, "de-DE"))
+
+    ratings.set_rating(user, stored(before[0], "Nein"), Rating.Value.DISLIKE)
+
+    after = ids(recommendations.daily(user, "de-DE"))
+    assert len(after) == 6
+    assert before[0] not in after
+    # One title gone, one moved up into the best 18: at least four of the others stay
+    assert len(set(before[1:]) & set(after)) >= 4
+
+
+def test_the_dashboard_shows_the_pick_of_the_day(auth_client, liked, fake_tmdb):
+    response = auth_client.get(DASHBOARD)
+
+    content = response.content.decode()
+    assert content.count('src="/posters/w185/p1') == 6
+    assert 'href="/search/?view=for">Alle Empfehlungen</a>' in content
+    assert content.count("Wegen „Quelle“") == 6
+    assert "rating-compact" not in content  # no actions here
+    assert fake_tmdb.requests == []
+
+
+def test_the_dashboard_without_liked_titles_links_to_rate(auth_client, user):
+    ratings.set_rating(user, stored(1, "Okay", recs=[entry(10)]), Rating.Value.OKAY)
+
+    content = auth_client.get(DASHBOARD).content.decode()
+
+    assert 'href="/search/?view=rate"' in content
+    assert "Alle Empfehlungen" not in content
+
+
+def test_the_dashboard_with_nothing_to_recommend_has_no_section(auth_client, user):
+    ratings.set_rating(user, stored(1, "Quelle"), LIKE)
+
+    assert "recommendations-heading" not in auth_client.get(DASHBOARD).content.decode()
+
+
+# --- "You might like this because …" on the detail page --------------------------------------
+
+
+def liked_sources(user, *names, target=50, kind="movie"):
+    """Liked titles (ids from 1) that all recommend `target`."""
+    titles = [
+        stored(number, name, kind=kind, recs=[entry(target, kind=kind)])
+        for number, name in enumerate(names, start=1)
+    ]
+    for title in titles:
+        ratings.set_rating(user, title, LIKE)
+    return titles
+
+
+@pytest.mark.parametrize(
+    ("names", "text"),
+    [
+        ("A", "Könnte dir gefallen, weil dir „A“ gefallen hat."),
+        ("AB", "Könnte dir gefallen, weil dir „A“ und „B“ gefallen haben."),
+        ("ABCDE", "Könnte dir gefallen, weil dir „A“, „B“, „C“, „D“ und „E“ gefallen haben."),
+        (
+            "ABCDEFG",
+            "Könnte dir gefallen, weil dir „A“, „B“, „C“, „D“, „E“ und 2 weitere gefallen haben.",
+        ),
+    ],
+)
+def test_might_like_names_up_to_five_sources(user, names, text):
+    liked_sources(user, *names)
+
+    assert recommendations.might_like(user, stored(50, "Neu"), "de-DE") == text
+
+
+def test_might_like_names_the_strongest_source_first(user):
+    far_down = stored(1, "Weit unten", recs=[*(entry(i) for i in range(10, 20)), entry(50)])
+    ratings.set_rating(user, far_down, LOVE)  # 2 / (1 + 10 / 5) = 0.67
+    ratings.set_rating(user, stored(2, "Oben", recs=[entry(50)]), LIKE)  # 1
+
+    text = recommendations.might_like(user, stored(50, "Neu"), "de-DE")
+
+    assert "„Oben“ und „Weit unten“" in text
+
+
+def test_might_like_only_from_own_liked_titles(user, other_user):
+    title = stored(50, "Neu")
+    ratings.set_rating(user, stored(1, "Okay", recs=[entry(50)]), Rating.Value.OKAY)
+    ratings.set_rating(other_user, stored(2, "Eves Film", recs=[entry(50)]), LOVE)
+    ratings.set_rating(user, stored(3, "Serie", kind="tv", recs=[entry(50, kind="tv")]), LIKE)
+
+    assert recommendations.might_like(user, title, "de-DE") == ""
+
+
+def test_might_like_not_for_known_movies(user):
+    liked_sources(user, "A")
+    title = stored(50, "Neu")
+    assert recommendations.might_like(user, title, "de-DE")
+
+    lists.mark_watched(user, title)
+    assert recommendations.might_like(user, title, "de-DE") == ""
+
+    lists.unmark_watched(user, title)
+    ratings.set_rating(user, title, Rating.Value.OKAY)
+    assert recommendations.might_like(user, title, "de-DE") == ""
+
+
+def test_might_like_not_for_followed_or_started_shows(user, show):
+    liked_sources(user, "A", target=show.tmdb_id, kind="tv")
+    assert recommendations.might_like(user, show, "de-DE")
+
+    shows.set_following(user, show, True)
+    assert recommendations.might_like(user, show, "de-DE") == ""
+
+    shows.set_following(user, show, False)
+    shows.mark_episodes(user, [show.seasons.get(number=1).episodes.first()])
+    assert recommendations.might_like(user, show, "de-DE") == ""
+
+
+def test_the_detail_page_says_why_you_might_like_it(auth_client, user, movie):
+    assert "might-like" not in auth_client.get(movie.get_absolute_url()).content.decode()
+    liked_sources(user, "Heat", target=movie.tmdb_id)
+
+    content = auth_client.get(movie.get_absolute_url()).content.decode()
+
+    assert "Könnte dir gefallen, weil dir „Heat“ gefallen hat." in content
+
+
+# --- "Similar titles" on the detail page ------------------------------------------------------
+
+
+def test_similar_titles_in_tmdbs_order_without_any_rating(user):
+    # A better TMDB rating doesn't count here
+    title = stored(1, "Film", recs=[entry(i, rating=i / 10) for i in range(20, 30)])
+
+    assert ids(recommendations.similar(user, title, "de-DE")) == [20, 21, 22, 23, 24, 25]
+
+
+def test_similar_titles_leave_out_not_for_me_and_mark_watched(user, other_user):
+    title = stored(1, "Film", recs=[entry(i) for i in range(20, 28)])
+    ratings.set_rating(user, stored(20, "Nein"), Rating.Value.DISLIKE)
+    ratings.set_rating(user, stored(21, "Okay"), Rating.Value.OKAY)
+    lists.mark_watched(user, stored(22, "Gesehen"))
+    lists.mark_watched(other_user, stored(23, "Von Eve gesehen"))
+
+    picks = recommendations.similar(user, title, "de-DE")
+
+    assert ids(picks) == [21, 22, 23, 24, 25, 26]
+    assert [pick.tmdb_id for pick in picks if pick.watched] == [22]
+
+
+def test_similar_shows_are_watched_when_complete(user, show):
+    title = stored(1, "Serie", kind="tv", recs=[entry(show.tmdb_id, kind="tv")])
+    seasons = list(show.seasons.filter(number__gt=0))
+
+    shows.mark_season(user, seasons[0])
+    assert not recommendations.similar(user, title, "de-DE")[0].watched
+    for season in seasons[1:]:
+        shows.mark_season(user, season)
+    assert recommendations.similar(user, title, "de-DE")[0].watched
+
+
+def test_a_movie_isnt_mixed_up_with_a_show_of_the_same_id(user):
+    title = stored(1, "Film", recs=[entry(20)])
+    ratings.set_rating(user, stored(20, "Serie", kind="tv"), Rating.Value.DISLIKE)
+
+    assert ids(recommendations.similar(user, title, "de-DE")) == [20]
+
+
+def test_similar_titles_in_the_best_language(user):
+    both = entry(10, "English", language="en-US", poster="/en.jpg")
+    both["names"]["de-DE"] = "Deutsch"
+    both["posters"]["de-DE"] = ""  # no German poster: the English one
+    title = stored(1, "Film", recs=[both])
+
+    pick = recommendations.similar(user, title, "de-AT")[0]
+
+    assert (pick.title, pick.poster_path) == ("Deutsch", "/en.jpg")
+
+
+def test_the_detail_page_shows_similar_titles(auth_client, user, movie):
+    lists.mark_watched(user, stored(268, "Batman"))
+
+    content = auth_client.get(movie.get_absolute_url()).content.decode()
+
+    section = content[content.index("similar-heading") :]
+    assert "Ähnliche Titel" in section
+    assert "poster-reason" not in section  # the reason would always be this title
+    assert 'href="/movie/268/"' in section
+    assert section.count("✓ Gesehen") == 1
+
+
+def test_similar_titles_of_a_show_come_below_the_seasons(auth_client, show):
+    content = auth_client.get(show.get_absolute_url()).content.decode()
+
+    assert content.index('id="seasons"') < content.index("similar-heading")
+
+
+def test_without_similar_titles_there_is_no_section(auth_client, movie):
+    Title.objects.filter(pk=movie.pk).update(recommendations=[])
+
+    assert "similar-heading" not in auth_client.get(movie.get_absolute_url()).content.decode()
+
+
+def test_titles_from_before_v1_4_are_loaded_once(auth_client, movie, fake_tmdb):
+    Title.objects.filter(pk=movie.pk).update(recommendations=[], recommendations_at=None)
+    fake_tmdb.add("/3/movie/155", json=load_tmdb_fixture("movie_155"))
+
+    first = auth_client.get(movie.get_absolute_url()).content.decode()
+    auth_client.get(movie.get_absolute_url())
+
+    assert "similar-heading" in first
+    assert fake_tmdb.paths() == ["/3/movie/155"]
+
+
+def test_titles_from_before_v1_4_when_tmdb_is_down(auth_client, movie, fake_tmdb):
+    Title.objects.filter(pk=movie.pk).update(recommendations=[], recommendations_at=None)
+    fake_tmdb.add("/3/movie/155", json={}, status=503)
+
+    response = auth_client.get(movie.get_absolute_url())
+
+    assert response.status_code == 200
+    assert "similar-heading" not in response.content.decode()
 
 
 # --- "Discover" on the search page ------------------------------------------------------------

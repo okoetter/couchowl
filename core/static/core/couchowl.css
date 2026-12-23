@@ -1147,6 +1147,18 @@ body.sorting * {
   }
 }
 
+/* Six posters (dashboard: recommendations, detail page: similar titles): always full
+   rows, two of three or one of six (_poster_row.html) */
+.poster-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+  .poster-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
 .poster-grid li {
   list-style: none;
   margin: 0;
@@ -1691,11 +1703,13 @@ form.rating[role="group"] > button:hover {
 
 /* ---- Seasons and episodes -------------------------------------------------------- */
 
-.seasons {
+.seasons,
+.similar-titles {
   margin-top: calc(var(--pico-spacing) * 2);
 }
 
-.seasons h2 {
+.seasons h2,
+.similar-titles h2 {
   font-size: 1.25rem;
 }
 
@@ -2094,9 +2108,10 @@ form.rating.rating-compact .rating-icon {
 
 /* Show name and episode line wrap to two lines at most, then "…". On one line, a phone
    only had room for about 15 characters of the episode name. The episode code stays
-   together (.nowrap). */
+   together (.nowrap). Same for the reason below a recommendation ("Because of “…”"). */
 .watching-text > a,
-.watching-next {
+.watching-next,
+.poster-grid .poster-reason {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;

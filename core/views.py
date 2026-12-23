@@ -15,7 +15,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from accounts.throttle import hit
 from catalog import dashboard as dashboard_rules
-from catalog import ratings, reset, shows, sync, tmdb
+from catalog import ratings, recommendations, reset, shows, sync, tmdb
 from catalog.models import Episode, MediaType, Title
 
 
@@ -45,8 +45,16 @@ def _dashboard_context(request) -> dict:
 
 @require_GET
 def dashboard(request):
-    """Start page: shows to continue watching and announced seasons (database only)."""
-    return render(request, "core/dashboard.html", _dashboard_context(request))
+    """Start page: shows to continue watching, announced seasons and a few recommendations
+    (database only)."""
+    # Not in _dashboard_context: the htmx answers only need "Continue watching"
+    context = _dashboard_context(request) | {
+        "recommendations": recommendations.daily(
+            request.user, request.user.effective_tmdb_language
+        ),
+        "has_liked_titles": recommendations.has_sources(request.user),
+    }
+    return render(request, "core/dashboard.html", context)
 
 
 @require_POST

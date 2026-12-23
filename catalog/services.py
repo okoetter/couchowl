@@ -157,8 +157,9 @@ def get_title(
 
     Data older than TMDB_MAX_AGE is refreshed; `force=True` always refreshes
     ("refresh now" button). Also refreshed if the providers of `region` are missing
-    (e.g. after the user changed the region). If TMDB is unreachable, outdated data is
-    better than none.
+    (e.g. after the user changed the region) or, also only with `region`, if its
+    recommendations were never loaded (stored before v1.4; "Similar titles" on its page).
+    If TMDB is unreachable, outdated data is better than none.
     Raises tmdb.TMDBNotFound if the title does not exist, tmdb.TMDBError if it can't be loaded.
     """
     translation = (
@@ -170,7 +171,7 @@ def get_title(
         translation
         and not force
         and not is_outdated(translation)
-        and (region is None or region in translation.title.watch_providers)
+        and (region is None or _is_complete(translation.title, region))
     ):
         return translation
 
@@ -183,6 +184,11 @@ def get_title(
             raise
         logger.warning("Showing outdated data for %s %s: TMDB unavailable", media_type, tmdb_id)
         return translation
+
+
+def _is_complete(title: Title, region: str) -> bool:
+    """Whether everything the detail page shows was loaded once."""
+    return region in title.watch_providers and title.recommendations_at is not None
 
 
 def fetch_title(media_type: str, tmdb_id: int, language: str) -> TitleTranslation:

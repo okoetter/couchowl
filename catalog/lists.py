@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from . import services, shows, sorting
-from .models import ListItem, Title, UserList, WatchedMovie
+from .models import ListItem, MediaType, Title, UserList, WatchedMovie
 
 
 class FollowedShows:
@@ -195,3 +195,13 @@ def watched_movie_ids(user, tmdb_ids) -> set[int]:
             user=user, title__media_type="movie", title__tmdb_id__in=list(tmdb_ids)
         ).values_list("title__tmdb_id", flat=True)
     )
+
+
+def watched_keys(user, items) -> set[str]:
+    """Keys ("movie-155") of the given search results or recommendations that `user` has
+    watched: movies marked as watched, shows with every aired episode watched.
+    """
+    movie_ids = [item.tmdb_id for item in items if item.media_type == MediaType.MOVIE]
+    show_ids = [item.tmdb_id for item in items if item.media_type == MediaType.TV]
+    watched = {f"movie-{i}" for i in watched_movie_ids(user, movie_ids)}
+    return watched | {f"tv-{i}" for i in shows.watched_show_ids(user, show_ids)}
