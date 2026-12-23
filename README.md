@@ -20,7 +20,11 @@ A self-hosted watchlist for movies and TV shows, for you and the people you invi
 - Dashboard with the next episode of every show you are watching, one click to mark it
 - Follow shows and see announcements of new seasons, an "Upcoming" page and where
   each title streams in your country
-- TMDB ratings in search, lists and on detail pages
+- TMDB ratings in search, lists and on detail pages, and your own: from "Not for me" to
+  "I love it"
+- Recommendations based on what you like, with the reason ("Because you liked …"), and
+  similar titles on detail pages; computed on your server from TMDB's data, without
+  another external service
 - Invite-only accounts; interface in English and German, picked from your country
 - Privacy-friendly: no CDNs, no tracking, your browser never talks to third parties
   (Couch Owl fetches data and posters from TMDB itself)

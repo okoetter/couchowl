@@ -318,9 +318,10 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
 ### Search, ratings and streaming providers
 
 - **Search results aren't stored**; TMDB's response is cached for an hour per query and
-  language. Titles enter the database only when needed (detail page, list). Results show
-  title, type, year, poster, original title if different, rating and watched state, but
-  no description (the search API has no language fallback; the list stays compact).
+  language. Titles enter the database only when needed (detail page, list, import, rating
+  a recommendation). Results show title, type, year, poster, original title if different,
+  rating and watched state, but no description (the search API has no language fallback;
+  the list stays compact).
 - **Ordering:** exact title matches first (translated or original title, comparing only
   letters and digits: case, accents, spaces and punctuation don't count, so
   "Der Hobbit - Eine unerwartete Reise" matches "Der Hobbit: Eine unerwartete Reise" and
@@ -335,14 +336,17 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   fields of the search form). The field gets the focus only on devices with a mouse
   (`(pointer: fine)` in `couchowl.js`, instead of `autofocus`): on phones the keyboard
   would cover "Discover". Rejected: a 6th navigation tab for recommendations (labels cut
-  off on 360 px phones), a search field on the dashboard (see ROADMAP).
+  off on 360 px phones); a combined tab with "Upcoming" (different questions: when do my
+  shows continue, and what might I like; no fitting name); a search field on the
+  dashboard (the tab bar is closer to the thumb, iOS doesn't open the keyboard after a
+  page change, and "Continue watching" stays at the top).
 - **TMDB ratings** ("★ 8.4") in search, lists and on detail pages (with the number of
   votes). Overviews need at least 10 votes (`MIN_VOTES`; "10.0 from 2 votes" says little).
 - **Own ratings** (`catalog/ratings.py`, `Rating`): first dropped as not needed, added
-  for v1.4 as the input for recommendations (see ROADMAP). Four choices plus "not rated":
+  for v1.4 as the input for recommendations. Four choices plus "not rated":
   "Not for me" (-1), "Okay" (0), "I like it" (1), "I love it" (2), shown in this order.
   Not rated is neutral, so a title nobody rated doesn't count as disliked. The values are
-  the weights a recommendation can use directly ("Okay" weighs nothing).
+  the weights the recommendations use directly ("Okay" weighs nothing).
   - **"Okay"** is for titles the user deliberately leaves neutral ("known, no opinion"):
     unlike "not rated", the question after watching isn't asked again, recommendations
     treat the title as known, and the detail page shows the choice. It is a word with its
@@ -453,7 +457,7 @@ so a rating takes effect at once. The data are TMDB's recommendations stored per
 "TMDB integration"); nothing is stored per user.
 
 - **Sources:** the titles the user rated 👍 (weight 1) or 👍👍 (weight 2); the rating
-  values are the weights (to be tuned with real data, "love" may become 3). Watched
+  values are the weights (tuning them with real ratings is in the backlog). Watched
   titles without a rating are no signal: the reason "Because you liked X" must be true,
   and watched doesn't mean liked.
 - **Score** of a recommended title: weight / (1 + rank / 5) per source, rank = its
@@ -783,8 +787,9 @@ so a rating takes effect at once. The data are TMDB's recommendations stored per
   3. **Manually:** the ↻ after the date in the data line of detail pages ("Refresh data
      now"; rarely needed, so an icon instead of a button), "Refresh all" on "Upcoming",
      `sync_tmdb` on the command line.
-- **Lists, dashboard and "Upcoming" never ask TMDB**; loading many titles at once would be
-  too slow. They show the stored texts, in the nearest stored language if needed.
+- **Lists, dashboard, "Upcoming" and "Discover" never ask TMDB** when shown; loading many
+  titles at once would be too slow. They show the stored texts, in the nearest stored
+  language if needed.
 - **When TMDB is unreachable**, stale data from the database is shown instead of an error.
   Without a token, search shows a notice.
 - **Poster proxy** (`/posters/<size>/<file>`): only sizes `w92`, `w185`, `w342`, `w500`,

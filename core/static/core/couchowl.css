@@ -685,6 +685,12 @@ svg.followed-icon {
   margin: 0;
 }
 
+/* Search page: Pico only rounds the right end of the last element in a search form, and
+   the field is followed by the hidden #discover-state */
+#search-q {
+  border-radius: 5rem;
+}
+
 /* "Discover" on the search page (catalog/_discover.html): rows like search results with
    four small thumbs. Phones: the thumbs on a second line below the text (next to the
    name they would leave it too little room), "+" on the right of the first line.

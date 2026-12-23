@@ -11,6 +11,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "I love it" (click again to remove). After you mark a movie or the last aired episode
   of a show as watched, Couch Owl asks how you liked it; you can switch that off in your
   profile. "Reset my data" deletes ratings too
+- Recommendations from the titles you like. The search page shows "Discover" while the
+  search field is empty: "For you" lists up to 40 movies and shows with the reason
+  ("Because you liked …"), to rate or add to a list right there; "Rate" lists what you
+  have watched but not rated yet. Titles you have watched or rated and shows you follow
+  aren't recommended. The recommendations come from TMDB's data and are computed by Couch
+  Owl itself; your ratings aren't sent anywhere
+- Dashboard: six recommendations at the bottom, others every day
+- Detail pages: "Similar titles", and for titles you don't know yet which of the titles
+  you like speak for them ("You might like this because you liked …")
+
+### Changed
+- The daily TMDB sync also reloads movies and shows someone likes when their
+  recommendations are missing or older than 30 days. Titles stored before this version
+  get their recommendations with the next sync (shows someone follows or watches, and
+  liked titles) or when someone opens their page
+- Search page: on phones the search field no longer gets the focus by itself, since the
+  keyboard would cover "Discover"
 
 ## [1.3.0-rc.1] - 2026-12-17
 
