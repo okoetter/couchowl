@@ -13,4 +13,5 @@ urlpatterns = [
     path("about/", views.about, name="about"),
     path("healthz/", views.health, name="health"),
     path("manifest.webmanifest", views.manifest, name="manifest"),
+    path("favicon.ico", views.favicon, name="favicon"),
 ]

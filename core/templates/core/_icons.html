@@ -1,0 +1,5 @@
+{% load static %}{# Icons for the browser tab and the home screen (base.html and admin) #}
+{# Browsers prefer the SVG; the .ico is for programs that can't show SVG icons #}
+<link rel="icon" href="{% url 'core:favicon' %}" sizes="32x32">
+<link rel="icon" href="{% static 'core/icon.svg' %}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{% static 'core/apple-touch-icon.png' %}">

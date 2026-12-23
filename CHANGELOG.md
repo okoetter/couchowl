@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dashboard: six recommendations at the bottom, others every day
 - Detail pages: "Similar titles", and for titles you don't know yet which of the titles
   you like speak for them ("You might like this because you liked …")
+- `/favicon.ico` for programs that can't show the SVG icon, and the owl as tab icon in the
+  admin
 
 ### Changed
 - The daily TMDB sync also reloads movies and shows someone likes when their

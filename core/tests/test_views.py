@@ -59,3 +59,20 @@ def test_manifest_is_valid_pwa_manifest(client):
     sizes = {icon["sizes"] for icon in data["icons"]}
     assert {"192x192", "512x512"} <= sizes
     assert any(icon.get("purpose") == "maskable" for icon in data["icons"])
+
+
+def test_favicon_ico_is_served_at_the_fixed_address(client):
+    response = client.get("/favicon.ico")
+
+    assert response.status_code == 200
+    assert response["Content-Type"] == "image/x-icon"
+    # Type 1 (icon) with three images: 16, 32 and 48 px
+    assert b"".join(response.streaming_content)[:6] == b"\x00\x00\x01\x00\x03\x00"
+
+
+def test_pages_and_admin_link_the_icons(auth_client, admin_client):
+    for client, url_name in ((auth_client, "core:dashboard"), (admin_client, "admin:index")):
+        content = client.get(reverse(url_name)).content.decode()
+
+        assert '<link rel="icon" href="/favicon.ico"' in content
+        assert "core/icon.svg" in content

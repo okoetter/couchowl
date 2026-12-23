@@ -1,8 +1,10 @@
+from pathlib import Path
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_not_required
 from django.db import connection
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.templatetags.static import static
@@ -11,7 +13,7 @@ from django.utils.cache import patch_vary_headers
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.cache import cache_control
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_POST, require_safe
 
 from accounts.throttle import hit
 from catalog import dashboard as dashboard_rules
@@ -261,3 +263,13 @@ def manifest(request):
         ],
     }
     return JsonResponse(data, content_type="application/manifest+json")
+
+
+@login_not_required
+@require_safe
+@cache_control(max_age=86400)
+def favicon(request):
+    """Browsers and other programs ask for /favicon.ico without reading the HTML first, so
+    it needs this fixed address (static files have a hash in their name)."""
+    path = Path(__file__).resolve().parent / "static" / "core" / "favicon.ico"
+    return FileResponse(path.open("rb"), content_type="image/x-icon")

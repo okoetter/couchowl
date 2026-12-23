@@ -25,8 +25,8 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   Validity: `INVITATION_EXPIRY_DAYS` (default 7). Invitation e-mails use the inviting
   admin's language.
 - **Every page requires login** (Django's `LoginRequiredMiddleware`). Public are only
-  login, registration by invitation, password reset, the About page, the health check and
-  the PWA manifest.
+  login, registration by invitation, password reset, the About page, the health check,
+  the PWA manifest and `/favicon.ico`.
 - **E-mail is optional.** The address in the profile is optional but unique if set
   (otherwise a reset mail could go to several accounts). Without `EMAIL_URL`, "Forgot
   password" is replaced by "ask your administrator"; admins create reset links via an
@@ -705,6 +705,9 @@ so a rating takes effect at once. The data are TMDB's recommendations stored per
 - Pico CSS (classless, no build step), color scheme follows the system and can be set in
   the profile. Installable as a PWA (manifest, icons, standalone mode; browsers install
   it only over HTTPS).
+- **Tab icon:** browsers use `icon.svg`. `/favicon.ico` (16, 32 and 48 px, built from the SVG)
+  is for programs that can't show SVG icons or ask for that address without reading the
+  HTML. Django serves it itself, since static files have a hash in their name.
 - **Update only what changes:** htmx responses replace the smallest element (a button,
   one card's text) or remove one entry; re-rendering a whole list rebuilds every poster
   and makes them flicker. Where a region is refreshed but most entries stay (live search,

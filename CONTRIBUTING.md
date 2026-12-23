@@ -139,8 +139,8 @@ Commit both the `.po` and the compiled `.mo` file. To add a language, also add i
 
 ## App icon
 
-`core/static/core/icon.svg` and `icon-maskable.svg` are the sources. Regenerate the PNGs with
-`rsvg-convert` (librsvg):
+`core/static/core/icon.svg` and `icon-maskable.svg` are the sources. Regenerate the PNGs and
+`favicon.ico` with `rsvg-convert` (librsvg):
 
 ```sh
 cd core/static/core
@@ -148,6 +148,7 @@ rsvg-convert -w 192 -h 192 icon.svg -o icon-192.png
 rsvg-convert -w 512 -h 512 icon.svg -o icon-512.png
 rsvg-convert -w 180 -h 180 icon-maskable.svg -o apple-touch-icon.png
 rsvg-convert -w 512 -h 512 icon-maskable.svg -o icon-maskable-512.png
+uv run python ../../../scripts/make_favicon.py
 ```
 
 ## Conventions

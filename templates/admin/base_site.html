@@ -1,5 +1,9 @@
 {% extends "admin/base_site.html" %}
-{# Django's own admin/base_site.html, plus the backup notice for admins #}
+{# Django's own admin/base_site.html, plus our icons and the backup notice for admins #}
+{% block extrahead %}
+  {{ block.super }}
+  {% include "core/_icons.html" %}
+{% endblock extrahead %}
 {% block messages %}
   {% if backup_problem %}
     <ul class="messagelist"><li class="error">{% include "core/_backup_problem.html" %}</li></ul>

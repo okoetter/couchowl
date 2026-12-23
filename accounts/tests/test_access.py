@@ -27,7 +27,14 @@ def test_pages_redirect_anonymous_users_to_login(client, url_name):
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(
-    "url_name", ["accounts:login", "accounts:password_reset", "core:health", "core:manifest"]
+    "url_name",
+    [
+        "accounts:login",
+        "accounts:password_reset",
+        "core:health",
+        "core:manifest",
+        "core:favicon",
+    ],
 )
 def test_public_pages_are_reachable_without_login(client, url_name):
     assert client.get(reverse(url_name)).status_code == 200
