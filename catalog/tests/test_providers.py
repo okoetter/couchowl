@@ -5,11 +5,13 @@ from datetime import date, timedelta
 import pytest
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import override
 
 from accounts.models import User
 from catalog import providers, services
 from catalog.models import MediaType, Title
 from catalog.providers import Availability
+from catalog.templatetags.catalog import origin
 from conftest import load_tmdb_fixture
 
 
@@ -315,6 +317,50 @@ def test_age_rating_tooltip_names_the_country(auth_client, fake_tmdb):
 
     assert 'title="Altersfreigabe (Deutschland)"' in content
     assert "Altersfreigabe (Deutschland): FSK 16" in content  # for screen readers
+
+
+# --- Country of origin -------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("codes", "language", "expected"),
+    [
+        (["US"], "de", "USA"),
+        (["GB"], "de", "Großbritannien"),
+        (["GB"], "en", "UK"),
+        (["KR"], "de", "Südkorea"),
+        (["KR"], "en", "South Korea"),
+        (["XC"], "de", "Tschechoslowakei"),  # former state, unknown to Babel
+        (["GR", "CH", "SE"], "de", "Griechenland, Schweiz"),  # two at most
+        (["ZZZ", "DK"], "de", "Dänemark"),  # no name known: left out
+        ([], "de", ""),
+    ],
+)
+def test_origin_names_the_countries(codes, language, expected):
+    with override(language):
+        assert origin(Title(origin_countries=codes)) == expected
+
+
+def test_detail_page_shows_the_country_after_the_year(auth_client, fake_tmdb):
+    data = load_tmdb_fixture("movie_155")
+    data["origin_country"] = ["US"]
+    fake_tmdb.add("/3/movie/155", json=data)
+
+    content = auth_client.get(reverse("catalog:title_detail", args=["movie", 155])).content
+
+    assert Title.objects.get().origin_countries == ["US"]
+    assert "Film · 2008 · USA · " in content.decode()
+
+
+def test_detail_page_without_a_country(auth_client, fake_tmdb):
+    data = load_tmdb_fixture("movie_155")
+    data.pop("origin_country", None)
+    fake_tmdb.add("/3/movie/155", json=data)
+
+    content = auth_client.get(reverse("catalog:title_detail", args=["movie", 155])).content
+
+    assert Title.objects.get().origin_countries == []
+    assert "Film · 2008 · Veröffentlicht" in content.decode()
 
 
 # --- Availability without offers ---------------------------------------------------------------

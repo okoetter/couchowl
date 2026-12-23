@@ -43,6 +43,9 @@ class Title(models.Model):
     tmdb_id = models.PositiveIntegerField(_("TMDB ID"))
     original_title = models.CharField(_("original title"), max_length=500)
     original_language = models.CharField(_("original language"), max_length=10, blank=True)
+    # Where it comes from: country codes as TMDB sends them, usually one: ["US"].
+    # See the template tag `origin`.
+    origin_countries = models.JSONField(_("countries of origin"), default=list, blank=True)
     # Movies: release date; shows: date of the first episode
     release_date = models.DateField(_("release date"), null=True, blank=True)
     # TMDB status, e.g. "Released", "Returning Series", "Ended" (not translated by TMDB)

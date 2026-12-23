@@ -446,6 +446,13 @@ change. For what's planned next see [ROADMAP.md](ROADMAP.md); for setup and oper
   Shows have one rating per country (`append_to_response=content_ratings`). Stored per
   region in `Title.certifications` like the providers (only regions with a rating);
   titles get them on their next reload. Not shown in lists and search (for now).
+- **Country of origin** on detail pages, in the subtitle after the year ("Show · 2023 · USA").
+  From TMDB's `origin_country` (`Title.origin_countries`), at most two countries. Rejected:
+  `production_countries`, which also lists countries that only co-financed a title or where
+  it was filmed ("Germany, USA" for "Inglourious Basterds"). Names come from Babel in the
+  interface language, except the short "USA" and "UK" and four former states that only TMDB
+  has codes for (e.g. Czechoslovakia). Titles get it on their next reload. Not shown in
+  lists and search: the line gets too long on phones.
 - TMDB statuses are translated ("Ended" → "Beendet").
 
 ### Recommendations
@@ -843,7 +850,7 @@ so a rating takes effect at once. The data are TMDB's recommendations stored per
   `show_followed_list`, `ask_for_rating`.
 - `Invitation`: token, optional e-mail, note, `created_by`, `expires_at`, `used_by`.
 - `Title` (`tmdb_id` + `media_type`) with language-neutral data (dates, status, networks,
-  streaming providers, movie release dates and age ratings per region, rating,
+  countries of origin, streaming providers, movie release dates and age ratings per region, rating,
   TMDB's recommendations with names per language); `TitleTranslation` per language
   (name, description, poster). `Season` and `Episode` (numbers, air dates, runtime, season finale) with translation
   tables.

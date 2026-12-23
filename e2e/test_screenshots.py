@@ -742,6 +742,7 @@ def sample_lists(fake_tmdb, user):
         data = load_tmdb_fixture("movie_155")
         data.update(id=155 + index, original_title=name, poster_path=f"/sample{index}.jpg")
         data["release_date"] = f"{2008 + index * 3}-07-16"
+        data["origin_country"] = ["GB", "US"] if index == 1 else ["US"]
         for translation in data["translations"]["translations"]:
             translation["data"]["title"] = ""  # use the original title as name
         if index == 3:
@@ -753,6 +754,7 @@ def sample_lists(fake_tmdb, user):
     show = load_tmdb_fixture("tv_70523")
     show["poster_path"] = "/sample9.jpg"
     show["content_ratings"] = {"results": [{"iso_3166_1": "DE", "rating": "16"}]}
+    show["origin_country"] = ["DE"]
     dark = services.save_title("tv", show, "de-DE", seasons=dark_seasons("de-DE")).title
     titles.append(dark)
     fake_tmdb.add_show(show)

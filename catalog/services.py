@@ -259,6 +259,7 @@ def save_title(
     defaults = {
         "original_title": original,
         "original_language": data.get("original_language") or "",
+        "origin_countries": data.get("origin_country") or [],
         "release_date": _parse_date(data.get("release_date" if is_movie else "first_air_date")),
         "status": data.get("status") or "",
         "networks": [n["name"] for n in data.get("networks") or [] if n.get("name")],

@@ -4,6 +4,7 @@ from django import template
 from django.utils.formats import number_format
 from django.utils.html import format_html
 from django.utils.translation import get_language, gettext, ngettext
+from django.utils.translation import gettext_lazy as _
 
 from accounts.regions import country_name
 from catalog.models import MIN_VOTES
@@ -50,6 +51,33 @@ def rating(item, votes=False):
         text,
         label,
     )
+
+
+# Countries that are named differently than in Babel's list: the short names people use,
+# and former states (codes only TMDB uses), which Babel doesn't know
+ORIGIN_NAMES = {
+    "US": _("USA"),
+    "GB": _("UK"),
+    "SU": _("Soviet Union"),
+    "XC": _("Czechoslovakia"),
+    "XG": _("East Germany"),
+    "YU": _("Yugoslavia"),
+}
+MAX_ORIGINS = 2
+
+
+@register.simple_tag
+def origin(title):
+    """Where a Title comes from, e.g. "USA" or "Greece, Switzerland" (MAX_ORIGINS at most).
+    Empty if TMDB doesn't know it; countries without a known name are left out.
+    Usage: {% origin title as countries %}{% if countries %} · {{ countries }}{% endif %}
+    """
+    names = []
+    for code in title.origin_countries or []:
+        name = ORIGIN_NAMES.get(code) or country_name(code, get_language())
+        if name != code:  # country_name returns the code if there is no name
+            names.append(str(name))
+    return ", ".join(names[:MAX_ORIGINS])
 
 
 # How age ratings of a region are labeled; elsewhere TMDB's value as is ("PG-13", "TV-MA").
